@@ -1,6 +1,6 @@
 # Hoopr regression test cases
 
-Use the local frontend at http://localhost:5173 and the backend at http://localhost:8080. Use disposable driver and passenger accounts with distinct emails. Use the dedicated `hoopr_test` database for automated PostgreSQL tests. See [SETUP.md](../SETUP.md) for environment setup and build commands.
+Use the local frontend at http://localhost:5173 and the backend at http://localhost:8080. Use disposable driver and passenger accounts with distinct emails. Use the dedicated `hoopr_test` database for automated PostgreSQL tests. See [SETUP.md](SETUP.md) for environment setup and build commands.
 
 | ID | Scenario | Steps and expected result | Coverage |
 | --- | --- | --- | --- |

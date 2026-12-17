@@ -1,0 +1,311 @@
+FLEXIRIDES — COMPLETE PROJECT EXPLANATION
+Prepared: 20 November 2026 | Repository branch: app_v1
+
+1. PROJECT OVERVIEW
+
+FlexiRides is a full-stack carpooling application for drivers and passengers who
+travel between nearby cities. Its initial routes cover Indore, Ujjain, Dewas
+and Pithampur. Drivers can offer available seats, passengers can search and book
+rides, and route-based communities help people coordinate travel.
+
+The project includes a responsive website, a React Native mobile app, a Java
+backend, a PostgreSQL database and a web-only administration panel. It evolved
+from a ride-booking prototype into a broader application with authentication,
+booking concurrency controls, community messaging, document review, notification
+infrastructure, operational analytics and automated release checks.
+
+Current status: working deployed application with continuing production-hardening
+work. It should not be described as fully production-ready or fully verified on
+all devices. This document summarizes repository and recorded test/release
+evidence; writing it did not rerun the application test suite.
+
+2. TECHNOLOGIES AND WHY THEY ARE USED
+
+Web frontend:
+- React 19, TypeScript and Vite for component-based screens, typed client logic
+  and production asset builds.
+- React Router for navigation, protected pages and the web administration area.
+- CSS and a shared design direction for responsive layouts, dark readable text,
+  blue branding, compact ride/chat cards and consistent navigation.
+- Vitest for frontend unit tests.
+- Capacitor dependencies and wrapper scripts exist in the web project. The
+  current native APK workflow uses the separate Expo app, not a claim that both
+  wrappers are the same implementation.
+
+Mobile application:
+- React Native 0.81, React 19, Expo SDK 54 and TypeScript.
+- Expo EAS Build for Android cloud compilation, signing and APK distribution.
+- expo-dev-client for a development build that connects to the local Metro server.
+- Expo SecureStore for native refresh-token storage.
+- Expo Contacts and Location for local contact-name matching and current-city
+  lookup; Expo Notifications and Device for notification/device integration.
+- Expo DocumentPicker for driver verification uploads; Expo Font and Ionicons
+  through @expo/vector-icons for consistent typography and icons.
+- Native Google Sign-In and the community date/time picker.
+- npm with package-lock.json is the package manager convention.
+
+Backend:
+- Java 21 and Spring Boot 3.5.16.
+- Spring Web for REST endpoints; Spring Data JPA and JDBC-backed queries for data
+  access; Spring Validation for request validation.
+- Spring Security and OAuth2 Resource Server for authentication/authorization.
+- Spring Boot Actuator and application health endpoints for service checks.
+- Maven for dependency management, compilation, tests and executable packaging.
+
+Database and operations:
+- PostgreSQL for users, rides, bookings, sessions, messages and operational data.
+- Flyway migrations V1 through V31 for versioned schema evolution in source.
+- Docker multi-stage build: compile the web assets, include them in the Spring
+  Boot executable, then run on a Java 21 runtime image.
+- Render hosts the combined website/API; Render PostgreSQL supplies persistence.
+- Git/GitHub and GitHub Actions provide version control and automated checks.
+- Brevo provides configured email delivery for OTP flows.
+- Firebase/FCM and Expo Push provide the mobile notification delivery path.
+- Razorpay and Stripe gateway code exists, with important limitations below.
+
+3. ARCHITECTURE AND REQUEST FLOW
+
+Website / Expo app -> REST API (/api/v1) -> security and business services
+-> repositories/database -> PostgreSQL.
+
+The backend is a modular monolith: authentication, users, rides, bookings, chat,
+vehicles, push, payments, wallets and administration live in one deployable
+Spring Boot application. It is not a microservice architecture.
+
+The web app and native app have separate UI implementations and use the same
+backend. Render serves the compiled web assets and API under the same domain.
+The native app uses the public HTTPS API. Client-side validation improves user
+experience, while permissions and business invariants are enforced server-side.
+
+Chat messages are persisted and refreshed through polling, including roughly
+three-second open-screen refreshes. This is near-real-time chat, not WebSockets
+or end-to-end encrypted WhatsApp messaging. Background notifications use a
+separate push infrastructure.
+
+4. REGISTRATION, LOGIN AND SESSION SECURITY
+
+- Email/password login and registered mobile-number/password login are supported
+  in the authentication implementation; mobile-number OTP is not configured.
+- Email OTP supports verified account creation and email-code login. Resend
+  timers, server request limits, five-minute expiry, single-use verification
+  and limited incorrect-code attempts protect the flow.
+- Registration collects mobile/travel preferences and legal consent; the final
+  signup creates an account only after successful email verification.
+- Password fields have show/hide controls. Invalid input and failed operations
+  produce validation/error messages.
+- Wrong-password counters and temporary lockouts persist in PostgreSQL.
+- JWT signature, issuer, audience, timestamps and active session/account checks
+  are enforced. Logout revokes the session; refresh tokens rotate, and token
+  replay revokes the token family.
+- Browser access tokens stay in memory, with refresh tokens in protected
+  HttpOnly cookies. Native refresh tokens use SecureStore.
+- Google ID-token verification exists on the backend, with web/native sign-in
+  integration. Real device behavior depends on matching client IDs, package name
+  and signing certificate; moving Expo projects does not automatically move all
+  of those credentials.
+- Consumer roles and staff roles cannot be self-assigned through client payloads.
+
+5. USER TYPES AND RIDE EXPERIENCE
+
+Driver, Passenger and Both determine which ride actions are offered. Staff
+permissions are separate from these travel types.
+
+Search and results:
+- From/to city selection, journey date, Today/Tomorrow/calendar controls, women-
+  only rides, seat count and saved named travel routes.
+- Saved home/office-style route choices populate the journey cities.
+- Current-city lookup uses device location when permission is available.
+- Results follow selected cities/date rather than showing unrelated rides by
+  default. Search includes time preferences, sort controls and applicable filters.
+- Time, price and rating sorting; clear-filter behavior; compact ride cards,
+  twelve-hour display formatting and driver/vehicle detail panels.
+- Current requested design limits seat selection to 1–4 and keeps boarding/drop
+  selection in the booking flow rather than search controls.
+
+Offering a ride:
+- Drivers enter journey, departure, seats, fare, vehicle and offered stops.
+- Preferences include route type, women-only/flexible-drop behavior and relevant
+  vehicle attributes. AC remains vehicle/offer metadata rather than a new search
+  filter in the updated clients.
+- City catalogs include Indore's Aurobindo, Luv Kush and Vijay Nagar; Ujjain's
+  Nanakheda, D-Mart and Lal Gate; and suggested Dewas/Pithampur points.
+- Driver licence, RC and insurance submission, expiry metadata, private access
+  and staff approval are implemented. New offers are gated by required approval.
+- Verification is manual staff review, not government-record verification,
+  DigiLocker integration, liveness checks or automatic fraud detection.
+
+6. BOOKINGS, INVENTORY AND RATINGS
+
+Passengers open a ride, choose offered boarding/drop points, enter/select
+passenger details, review the booking and confirm. Passenger details cover name,
+age and gender choices. Fare is determined from the ride, not arbitrary passenger
+money entry. Direct/QR/Other demo payment preferences do not represent payment.
+
+The backend supports booking approval/lifecycle rules, history, cancellation,
+seat restoration and completed-journey ratings. Ride/booking state determines
+which actions are permitted.
+
+PostgreSQL pessimistic ride-row locks and transactions protect seat inventory.
+The implementation also has idempotent request handling and version checks.
+This prevents two competing requests from both taking the last available seat
+and prevents retries from creating duplicate bookings. Group seat holds and
+payment reconciliation have dedicated backend support.
+
+7. COMMUNITY CHAT
+
+- Group list first, then the selected chat with back navigation.
+- Route groups for Indore–Ujjain, Indore–Dewas and Indore–Pithampur, plus the
+  original community group.
+- Compact previews, unread badges, pin/unpin, membership join/leave, members,
+  mute/unmute and vertical action menus.
+- Quoted replies using Reply controls/swipe gestures, cancellable single-line
+  previews, retained drafts and idempotent message-send retries.
+- Ride attachments let drivers share journey time, seats and fare, with a link
+  to the booking flow; ownership and route compatibility are checked.
+- Today/Yesterday/date separators and a seven-day visible history window.
+- Other users show registered numbers or locally resolved contact names where
+  available. Own-message presentation suppresses redundant sender information.
+- Separate demo display numbers exist only for eligible demo/test accounts;
+  these are not verified phone-login identifiers or callable real contacts.
+  Real users without numbers must add genuine numbers.
+- In-app banners, per-group unread/read state and own-message notification
+  suppression are implemented. Moderation can redact hidden messages/replies.
+- No claim of private direct messages, message encryption or WhatsApp parity.
+
+8. NOTIFICATIONS AND DEVICE PERMISSIONS
+
+First-open setup explains contacts, location and notification access. Mobile
+notification registration, stored push tokens, backend queue/worker delivery and
+group notification preferences exist. Travel preferences also support matching
+ride/travel-buddy alerts.
+
+The original Expo project had an FCM credential connected. The new TRH project
+still needs its credentials migrated/verified. A previous physical-device test
+did not observe background notification delivery; configuration and unit tests
+must not be described as successful end-to-end phone push delivery.
+
+9. ADMINISTRATION
+
+The web-only /admin panel has seven staff roles: Owner, Operations, Customer
+Support, Community Moderator, Finance Viewer, Analyst and Security Auditor.
+
+It includes aggregate metrics; searchable/paginated users, rides, bookings and
+vehicles; user activity history; 7/30/90-day analytics; route/seat aggregates;
+driver-document review; message moderation; configuration/queue checks; finance
+summaries; staff assignment and operational audit events.
+
+The API enforces permissions independently of visible navigation. Sensitive
+changes require reasons and preserve audit history. Ownership, stale review,
+self-review and disabled-account conditions have specific safeguards.
+
+This is operational activity tracking, not live GPS surveillance. Financial
+summary screens are not settlement reconciliation. Staff MFA, an external
+immutable audit store, support/dispute workflows and broader financial approval
+workflows remain future work.
+
+10. PAYMENTS AND WALLET: PRECISE SCOPE
+
+Razorpay and Stripe gateway code supports provider selection and server-verified
+top-up handling, with duplicate-credit protection. Simulated withdrawals reserve
+and settle sandbox balances; they do not make bank payouts.
+
+A separate static demo-card wallet was built for isolated testing, with its own
+ledger, amount limits, row locks and request-key deduplication. It is disabled
+by default and cannot fund real bookings. Current user-facing Wallet is Coming
+soon. Merchant onboarding/test credentials and real provider checkout acceptance
+remain unresolved; do not describe live payments or withdrawals as delivered.
+Car rental is also outside the active carpool release / Coming soon scope.
+
+11. DATA MODEL AND DEMO DATA
+
+Versioned migrations cover users/profiles/travel preferences, authentication
+tokens/sessions/OTP/consent, vehicles and verification documents, rides and
+preferences, bookings/passengers/ratings, payments/holds/wallet ledgers, chat
+groups/messages/replies/membership/read/mute/pin state, push and admin audit.
+
+Demo seed scripts created 100 accounts and multi-route ride/booking fixtures.
+Additional route/day seed batches were added during development. These are test
+records, not evidence of 100 real customers or commercial adoption. Dates were
+shifted on request while preserving booking relationships. Generated numbers are
+limited to demo/test accounts, with actual login/verification fields preserved.
+
+12. TESTING AND DEFECT WORK
+
+Verification includes backend unit/integration tests against PostgreSQL,
+frontend Vitest tests, native Node-based logic tests, TypeScript checks, web
+production builds, Expo JavaScript exports, packaged-server HTTP smoke checks,
+browser flows at multiple viewport widths and selected physical Android tests.
+
+Recorded recent evidence:
+- Release 0.2.8: 201 backend tests, 71 web tests and 37 native tests passed.
+- Later chat changes: 14 focused PostgreSQL chat integration tests passed.
+- Release 0.2.9 GitHub Actions run 44687680978: backend, web and mobile jobs all
+  succeeded. Do not add counts from overlapping runs as unique tests.
+- Packaged smoke exercised document submission/approval using fictional files,
+  publication, search/details, competing last-seat bookings, retry, history,
+  cancellation and seat restoration.
+- Browser tests covered replies across sessions, group controls, responsive
+  layouts, booking points and dark-mode text readability.
+- APK checks verified package/version, signature, API configuration and expected
+  native modules. These checks are not substitutes for full device testing.
+
+Defects addressed include booking race/retry behavior, server permissions,
+authentication/session weaknesses, search relevance, chat replies/icons,
+mobile overflow, contrast, dropdowns, form feedback and driver verification.
+Known device findings still include a keyboard/footer gap and unconfirmed
+background push delivery. Full performance/load/security certification is not
+claimed, nor is strict test-first TDD for every feature.
+
+13. DEPLOYMENT AND CURRENT BUILD STATUS
+
+Web/API: https://rahi-1-c3vn.onrender.com
+Repository: https://github.com/sgrydv11/Rahi_
+Main working/release branch: app_v1.
+
+Render release 0.2.9 application commit a77a1f6 was verified Live. API health,
+temporary demo login/logout, ride search and access-control smoke checks passed;
+the deployed frontend contained version 0.2.9 and updated phone fallback assets.
+The last verified completed Android artifact is 0.2.8 / versionCode 10.
+Version 0.2.9 / code 11 is not yet a completed APK.
+
+After the original Expo team's free Android quota was exhausted, a TRH account
+was created. Local app config points to @ydvssgr11s-team/sagar-yadav. The user
+confirmed limited team CLI access; login and project access were verified.
+expo-dev-client was installed/verified using npm. A development cloud build was
+attempted and stopped at the missing-keystore prompt. The user chose reuse of
+the old signing key; its backup is still required. No replacement key was
+generated. This project migration is local and not yet a completed release.
+
+A development APK includes developer tools and needs a Metro development server
+for normal development. A preview/release APK is a different distribution goal.
+No iOS binary or iOS store release has been completed.
+
+14. PRODUCTION READINESS WORK REMAINING
+
+- Restore the existing signing key, migrate required Expo/Firebase configuration
+  and create/test the latest APK on actual phones.
+- Diagnose and prove foreground/background/terminated-state push delivery.
+- Complete keyboard/safe-area/footer and device gesture regressions.
+- Finish real Google sign-in acceptance for the retained signing certificate.
+- Finalize legal text, identity-document retention/deletion and secure review
+  operations before collecting real documents.
+- Add staff MFA, backup/restore drills, stronger production observability,
+  load/capacity tests and distributed rate-limit strategy where required.
+- Complete merchant onboarding/provider tests before exposing money movement.
+- Conduct independent security and full end-to-end acceptance reviews.
+
+15. INTERVIEW EXPLANATION
+
+"FlexiRides is a carpool platform I worked on across a React website, an Expo
+React Native app and a Java Spring Boot API backed by PostgreSQL. Users search
+city routes, offer rides, book seats and coordinate through route groups. The
+interesting backend problems were preventing last-seat overbooking, making
+retries idempotent, enforcing session and role permissions, and reviewing driver
+documents privately. I also worked on migrations, test automation, responsive UI
+and Render/Expo release workflows. Payments and some device notification checks
+remain incomplete, so I distinguish implemented infrastructure from verified
+production behavior."
+
+Source guide: backend/pom.xml; frontend/package.json; mobile/package.json;
+backend/src/main/java/com/hoopr; backend/src/main/resources/db/migration;
+.github/workflows/checks.yml; docs release, audit and handoff notes.

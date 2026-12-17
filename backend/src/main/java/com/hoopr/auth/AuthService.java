@@ -81,6 +81,8 @@ public class AuthService {
             catch(AuthFailure invalidNumber) { /* Match the same generic credential failure below. */ }
         }
         boolean matches = passwords.matches(password, user == null ? dummyHash : user.passwordHash);
+        // Email ownership does not establish ownership of an entered mobile number.
+        if (!email.contains("@") && user != null && !user.mobileVerified) matches = false;
         Instant now=clock.instant();
         if(user!=null && user.loginLockedUntil!=null && user.loginLockedUntil.isAfter(now))
             throw new AuthFailure(401, "Invalid email or password.");
@@ -90,17 +92,22 @@ public class AuthService {
         if (!matches || user == null || !"ACTIVE".equals(user.status)) {
             if(user!=null && "ACTIVE".equals(user.status)) {
                 user.failedLoginCount++;
-                if(user.failedLoginCount>=5)user.loginLockedUntil=now.plusSeconds(900);
+                if(user.failedLoginCount>=5)user.loginLockedUntil=now.plusSeconds(Math.min(900,30L << Math.min(5,user.failedLoginCount-5)));
                 users.save(user);
             }
             throw new AuthFailure(401, "Invalid email or password.");
         }
+        if (passwords.upgradeEncoding(user.passwordHash)) user.passwordHash=passwords.encode(password);
         user.failedLoginCount=0;user.loginWindowStart=null;user.loginLockedUntil=null;users.save(user);
         return newSession(user);
     }
     Issued newSession(UserAccount user) {
+        return newSession(user,"PASSWORD");
+    }
+    Issued newSession(UserAccount user,String method) {
         if (!"ACTIVE".equals(user.status)) throw new AuthFailure(401, "This account is unavailable.");
         RefreshSession session = new RefreshSession(); session.id = UUID.randomUUID(); session.userId = user.id;
+        session.primaryMethod=method;
         session.expiresAt = clock.instant().plus(settings.refreshLifetime()); sessions.save(session);
         return issue(user, session);
     }

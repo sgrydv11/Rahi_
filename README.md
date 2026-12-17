@@ -2,7 +2,7 @@
 
 The Android and iOS app lives in `mobile/` and uses Expo and React Native. See the [native app setup guide](mobile/README.md).
 
-Start with [SETUP.md](SETUP.md) for prerequisites, versions, permissions, database setup, run/test commands, and Capacitor Android/iOS builds. See [PHASE_SETUP.md](PHASE_SETUP.md) for completed phases, complete reusable prompts and the proposed next-phase prompt.
+Start with [SETUP.md](docs/SETUP.md) for prerequisites, versions, permissions, database setup, run/test commands, and Capacitor Android/iOS builds. See [PHASE_SETUP.md](docs/PHASE_SETUP.md) for completed phases, complete reusable prompts and the proposed next-phase prompt.
 
 Hoopr is a carpooling application with authentication, ride search, transactional seat bookings and Stripe or Razorpay test checkout. It uses React, Vite, TypeScript, Java 21, Spring Boot and PostgreSQL. See [Phase 2 setup and API examples](docs/phase-2-authentication.md).
 
@@ -96,6 +96,8 @@ Create a PostgreSQL database in Render (or use an existing PostgreSQL database),
 | `DB_USERNAME` | Database user |
 | `DB_PASSWORD` | Database password |
 | `JWT_SECRET` | Base64-encoded random secret with at least 32 bytes |
+| `CHAT_ENCRYPTION_ACTIVE_KEY_ID` | Active chat-storage key ID; required before server startup |
+| `CHAT_ENCRYPTION_KEYS` | Private JSON map of IDs to 32-byte Base64 keys; keep old keys for retained messages |
 | `FRONTEND_ORIGINS` | Additional trusted web origins, if needed. The Render service URL is included automatically. |
 
 Generate a JWT secret locally in PowerShell; enter the output in Render without saving it in the repository:
@@ -185,3 +187,7 @@ The login and registration pages use Google Identity Services. The backend verif
 6. Test both login and registration. The frontend reads the client ID from `/api/v1/auth/google/config`; no frontend OAuth secret is needed. This implementation uses the Google popup button callback.
 
 Google sign-in remains unavailable until the client ID and authorized origins are configured. Existing accounts with authoritative Gmail/Workspace addresses can be linked after Google verification. Existing third-party email accounts require their original sign-in method. Production OAuth publication and consent requirements must be completed in Google Cloud before public rollout.
+
+## Documentation
+
+See the [documentation index](docs/README.md) for setup, scope, reports and shareable files.

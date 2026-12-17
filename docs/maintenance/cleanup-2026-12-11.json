@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-11",
+  "moves": {
+    "EMAIL_OTP_SETUP.md": "docs/EMAIL_OTP_SETUP.md",
+    "LOCAL_SETUP.md": "docs/LOCAL_SETUP.md",
+    "PHASE_SETUP.md": "docs/PHASE_SETUP.md",
+    "PRODUCT_PORTFOLIO.txt": "docs/PRODUCT_PORTFOLIO.txt",
+    "PRODUCTION_READINESS_TRACKER.md": "docs/PRODUCTION_READINESS_TRACKER.md",
+    "SETUP.md": "docs/SETUP.md",
+    "TP_cred.txt": "docs/TP_cred.txt",
+    "output/pdf/FlexiRides_Development_Estimate.pdf": "docs/shareable/FlexiRides_Development_Estimate.pdf",
+    "tmp/pdfs/create_estimate.py": "scripts/create-development-estimate-pdf.py"
+  },
+  "updated_link_files": [
+    "docs/test-cases.md"
+  ],
+  "deleted": [
+    {
+      "path": "hoopr-web-build.zip",
+      "bytes": 112450
+    },
+    {
+      "path": "output/apk/FlexiRides-0.2.9-new-key.apk",
+      "bytes": 81075190
+    },
+    {
+      "path": ".tools/android-build-tools.zip",
+      "bytes": 59878107
+    },
+    {
+      "path": ".tools/android-platform-tools.zip",
+      "bytes": 8044989
+    },
+    {
+      "path": ".tools/maven.zip",
+      "bytes": 8993511
+    },
+    {
+      "path": ".tools/postgres.zip",
+      "bytes": 312443312
+    },
+    {
+      "path": ".local/FlexiRides-0.2.6.apk",
+      "bytes": 91676966
+    },
+    {
+      "path": ".local/FlexiRides-0.2.7.apk",
+      "bytes": 91673674
+    },
+    {
+      "path": ".local/FlexiRides-0.2.8.apk",
+      "bytes": 91694698
+    },
+    {
+      "path": ".local/FlexirRides-0.2.2.apk",
+      "bytes": 90575140
+    },
+    {
+      "path": ".local/FlexirRides-0.2.3.apk",
+      "bytes": 91090460
+    },
+    {
+      "path": ".local/FlexirRides-0.2.4.apk",
+      "bytes": 91506719
+    },
+    {
+      "path": ".local/FlexirRides-0.2.5.apk",
+      "bytes": 91511619
+    },
+    {
+      "path": ".local/FlexirRides-328c24d.apk",
+      "bytes": 90532108
+    },
+    {
+      "path": ".local/apk028-part-0",
+      "bytes": 22923675
+    },
+    {
+      "path": ".local/apk028-part-1",
+      "bytes": 22923675
+    },
+    {
+      "path": ".local/apk028-part-2",
+      "bytes": 22923675
+    },
+    {
+      "path": ".local/apk028-part-3",
+      "bytes": 22923673
+    },
+    {
+      "path": "tmp/pdfs/contact-sheet.png",
+      "bytes": 975047
+    },
+    {
+      "path": "tmp/pdfs/estimate-1.png",
+      "bytes": 87500
+    },
+    {
+      "path": "tmp/pdfs/estimate-2.png",
+      "bytes": 98570
+    },
+    {
+      "path": "tmp/pdfs/estimate-3.png",
+      "bytes": 89499
+    },
+    {
+      "path": "tmp/pdfs/estimate-4.png",
+      "bytes": 90540
+    },
+    {
+      "path": "tmp/pdfs/estimate-5.png",
+      "bytes": 100391
+    },
+    {
+      "path": "tmp/pdfs/estimate-6.png",
+      "bytes": 111387
+    }
+  ],
+  "reclaimed_bytes": 1294056575
+}

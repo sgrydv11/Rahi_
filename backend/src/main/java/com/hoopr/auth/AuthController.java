@@ -74,8 +74,8 @@ public class AuthController {
     }
     @PostMapping("/register") @ResponseStatus(HttpStatus.CREATED)
     public AuthService.Profile register(@Valid @RequestBody RegisterRequest body) {
-        otp.requireLegacyRegistrationAllowed();
         if (body.password.length() < 12) throw new AuthFailure(400, "Password must contain at least 12 characters.");
+        otp.requireLegacyRegistrationAllowed();
         return registerAccount(auth, body);
     }
     static AuthService.Profile registerAccount(AuthService auth, RegisterRequest body) {

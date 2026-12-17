@@ -51,7 +51,7 @@ function AuthForm({ registering = false }: { registering?: boolean }) {
     const data = new FormData(event.currentTarget);
     const email = String(data.get('email') || '').trim();
     const password = String(data.get('password') || '');
-    const mobile = String(data.get('mobile') || '').replace(/[ ()-]/g, '');
+    const mobile = String(data.get('mobile') || '').replace(/[ ()-]/g, '').replace(/^00/,'+').replace(/^0(?=[6-9][0-9]{9}$)/,'');
     const invalid = validateCredentials(email, password, registering);
     if (invalid) { setError(invalid); return; }
     if (registering && !/^(?:[6-9][0-9]{9}|\+[1-9][0-9]{7,14})$/.test(mobile)) { setError('Enter a valid mobile number.'); return; }
@@ -79,16 +79,16 @@ function AuthForm({ registering = false }: { registering?: boolean }) {
             <button className="otp-resend" type="button" disabled={busy || now<resendAt} onClick={async()=>{if(!signup)return;setBusy(true);setError('');try{await sendSignup(signup);}catch(e){setError(errorMessage(e));}finally{setBusy(false);}}}>{now<resendAt?`Resend in ${Math.ceil((resendAt-now)/1000)}s`:'Resend OTP'}</button>
             <button type="button" disabled={busy} onClick={()=>{setChallenge('');setCode('');setSignup(undefined);setError('');}}>Change details</button>
           </div> : <>
-          <label>{registering?'Email address':'Email or mobile number'}<input name="email" type={registering?'email':'text'} autoComplete={registering?'email':'username'} required maxLength={254} disabled={busy} /></label>
+          <label>{registering?'Email address':'Email or verified mobile number'}<input name="email" type={registering?'email':'text'} autoComplete={registering?'email':'username'} required maxLength={254} disabled={busy} /></label>
           {registering && <>
             <RegularRoutesEditor value={regularRoutes} change={setRegularRoutes} disabled={busy}/><label>Mobile number<input name="mobile" type="tel" autoComplete="tel" required maxLength={24} disabled={busy} /></label>
             <fieldset disabled={busy}><legend>User type</legend>{(Object.keys(travelPreferenceLabels) as TravelPreference[]).map(value => <label key={value}>
               <input type="radio" name="travelPreference" checked={preference === value} onChange={() => setPreference(value)} />{travelPreferenceLabels[value]}
             </label>)}</fieldset>
           </>}
-          <label htmlFor="account-password">Password</label><div className="password-field"><input id="account-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 12 : undefined} maxLength={72} disabled={busy} />
+          <label htmlFor="account-password">Password</label><div className="password-field"><input id="account-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 15 : undefined} maxLength={72} disabled={busy} />
           <button className="password-eye" type="button" aria-label={showPassword?'Hide password':'Show password'} aria-pressed={showPassword} disabled={busy} onClick={()=>setShowPassword(v=>!v)}><Icon name={showPassword?'eye-off-outline':'eye-outline'}/></button></div>
-          {registering && <p>Use at least 12 characters, up to 72 UTF-8 bytes.</p>}
+          {registering && <p>Use at least 15 characters, up to 72 UTF-8 bytes. Passwords are checked against known breaches using a partial hash.</p>}
           </>}
           <button className="button" type="submit" disabled={busy||(registering&&(!acceptedTerms||!acceptedPrivacy))}>{busy ? 'Please wait…' : challenge?'Verify and create account':registering ? 'Create account' : 'Log in'}</button>
         </form>}

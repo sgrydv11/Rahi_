@@ -1,9 +1,16 @@
 .git
 .local
 .tools
+.maven-repository
 output
 **/node_modules
 **/dist
 **/target
 **/.env
 **/.env.*
+**/*.jks
+**/*.keystore
+**/credentials.json
+**/*service-account*.json
+**/google-services.json
+**/mapping.txt

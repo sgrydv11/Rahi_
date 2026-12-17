@@ -1,0 +1,385 @@
+FLEXIRIDES — MASTER SECURITY AND FEATURE TEST CHECKLIST
+Prepared: 21 November 2026
+
+PURPOSE AND STATUS
+Consolidates the security, feature, UI, database, testing and release requests
+provided so far. Repeated requests are merged; later instructions take priority.
+This checklist was created by reviewing prior evidence, not by running new tests.
+EVERY checkbox is unchecked for the next test run. No item below is a new PASS.
+
+BASELINE LABELS (previous evidence, not a current test result)
+R = recorded implementation/test evidence; rerun on the target release.
+S = latest source/config only; deployment or artifact acceptance still required.
+D = fresh physical-device/manual acceptance needed or not fully covered.
+O = known unresolved issue or verification gap.
+B = blocked by credentials, provider, build or an external prerequisite.
+F = future/deferred feature, not implemented.
+N = not applicable to a feature that does not exist.
+PRIORITY: P0 security/data integrity/release blocker; P1 core function; P2 polish.
+
+LATEST REQUIREMENTS OVERRIDE OLDER DESIGNS
+- Brand: FlexiRides. Dark app-owned text and compact layouts.
+- Boarding/drop selection during booking and driver offer setup, NOT search.
+- Five main navigation destinations, with Chat/Account; old menu variants superseded.
+- Wallet and car rental: Coming soon. Real payments/mobile OTP are not complete.
+- Generated phone numbers: demo/test accounts ONLY, never real accounts.
+
+FILL BEFORE EXECUTION
+Tester/date: ____________________  Environment: QA / staging / live-read-only
+Branch/commit: __________________  API deployed commit: __________________
+Website: ________________________  APK version/code/SHA-256: _____________
+Device/OS: ______________________  Viewports/font size/theme: ____________
+QA users/roles: __________________  Database/schema: _____________________
+Known future ride/date: __________  Providers/credentials ready: __________
+
+RECORD FOR EVERY EXECUTED CASE
+Result: PASS / FAIL / BLOCKED / NOT RUN / NOT APPLICABLE
+Evidence: screenshot/log/test name + timestamp + exact build/commit
+Failure: steps, expected result, actual result, severity, issue reference
+Retest: fixed commit/build and result. Preserve the original failure evidence.
+Use the case ID in defect reports. R does not authorize a live mutation.
+
+CURRENT RECORDED BASELINE
+Last verified web/API: 0.2.9. Last verified completed Android APK: 0.2.8.
+Latest security hardening is LOCAL, not deployed. New APK needs the old signer.
+Backend latest class reports: 205 with zero failures/errors after targeted rerun;
+the full run had one concurrent-login lock timeout. Web 71/native 37 passed.
+Live DB role privileges need reduction. Mobile npm: 17 findings, including 2 high.
+Background phone push, latest native acceptance and legal/IP clearance are open.
+
+01 — REGISTRATION AND LOGIN
+[ ] AUTH-01 | P1 R | Name is not required during initial signup; completion remains usable.
+[ ] AUTH-02 | P1 R | Validate blank/invalid/oversized email, mobile and password input.
+[ ] AUTH-03 | P1 R | Separate Terms/Privacy choices start unchecked; missing consent blocks signup.
+[ ] AUTH-04 | P1 R | Policy links open marked drafts and return safely; consent is versioned.
+[ ] AUTH-05 | P0 R | Signup creates account only after valid email OTP; no early session/account.
+[ ] AUTH-06 | P1 R | Email-code login succeeds; invalid OTP never establishes a session.
+[ ] AUTH-07 | P1 R | Resend timer works; server enforces cooldown even after UI/restart manipulation.
+[ ] AUTH-08 | P1 R | Email/password and registered real mobile/password reach the correct account.
+[ ] AUTH-09 | P1 B | Mobile OTP remains unavailable until SMS setup; no false verification claim.
+[ ] AUTH-10 | P1 D | Real Google sign-in works on the actual new Android signing certificate.
+[ ] AUTH-11 | P1 D | Google cancel/network/duplicate-email cases recover without trapping the user.
+[ ] AUTH-12 | P2 R | Eye icon toggles each password field without clearing/submitting it.
+[ ] AUTH-13 | P1 D | Keyboard keeps login/signup/OTP fields, validation and actions visible.
+[ ] AUTH-14 | P1 R | Regular routes/timings persist after verified registration and profile edits.
+[ ] AUTH-15 | P1 D | Normal restart retains session; logout revokes intended sessions correctly.
+
+02 — ORIGINAL 20-POINT LOGIN/SESSION SECURITY CHECKLIST
+[ ] SEC-01 | P0 R | OTP attempts, resend, email/IP budgets are enforced server-side.
+[ ] SEC-02 | P0 R | No OTP/password in API responses, logs, URLs or client analytics.
+[ ] SEC-03 | P0 R | Expired/replayed OTP fails; valid verification is single-use.
+[ ] SEC-04 | P1 R | Unknown/existing/disabled accounts have generic credential/challenge behavior.
+[ ] SEC-05 | P1 R | Password lockout persists and shares counters across email/mobile aliases.
+[ ] SEC-06 | P0 R | Direct API calls cannot bypass login by changing frontend state.
+[ ] SEC-07 | P0 R | Missing/weak JWT configuration fails; no default runtime secret.
+[ ] SEC-08 | P0 R | Reject altered signature, issuer, audience, subject, expiry, session and role.
+[ ] SEC-09 | P0 R | No browser token localStorage; correct cookie flags and native SecureStore.
+[ ] SEC-10 | P0 R | Refresh rotates; replay revokes family; concurrent refresh is controlled.
+[ ] SEC-11 | P0 R | Logout/suspension/role revocation reject already-issued access tokens.
+[ ] SEC-12 | P0 R | Client isAdmin/role/protected-profile payload cannot grant privileges.
+[ ] SEC-13 | P1 F | Reset link feature absent; future links must expire and be single-use.
+[ ] SEC-14 | P1 F | Future reset tokens must be unpredictable, hashed and kept out of logs.
+[ ] SEC-15 | P0 R | Direct email change is rejected; future changes need reauthentication/verification.
+[ ] SEC-16 | P1 F | Future reset must revoke old sessions and pending challenges.
+[ ] SEC-17 | P0 R | Google claims verified; browser CSRF/origin and native-origin restrictions hold.
+[ ] SEC-18 | P0 R | Direct admin API calls reject anonymous and ordinary users.
+[ ] SEC-19 | P0 R | No default privileged admin/admin123; demo credentials cannot become staff.
+[ ] SEC-20 | P0 O | Staff MFA, recovery and sensitive-action reauthentication remain missing.
+
+03 — BACKEND ISOLATION
+[ ] ISO-01 | P0 R | Default-deny routes, server staff permissions and ownership checks hold.
+[ ] ISO-02 | P0 R | Another user cannot read driver documents, bookings or private account data.
+[ ] ISO-03 | P0 R | Booking transactions/idempotency protect inventory, regardless of client UI.
+[ ] ISO-04 | P0 R | Local tests use dedicated hoopr_test schema, never production data.
+[ ] ISO-05 | P0 O | Replace elevated live runtime role with least-privilege DML-only role.
+[ ] ISO-06 | P0 S | Test isolated profile with separate migration/runtime credentials on same DB.
+[ ] ISO-07 | P0 O | Verify hosting private DB networking, allowed sources and external exposure.
+[ ] ISO-08 | P1 O | Confirm separate dev/staging/prod secrets and tested backup/restore/rollback.
+[ ] ISO-09 | P1 R | Only intended health details public; Actuator environment endpoints closed.
+
+04 — BUILD OBFUSCATION AND RELEASE ARTIFACTS
+[ ] BUILD-01 | P1 S | Generated release Gradle enables R8 and resource shrinking.
+[ ] BUILD-02 | P1 S | Hermes enabled; bytecode is not described as encryption/secret protection.
+[ ] BUILD-03 | P1 R | Web production minifies; no public source-map files.
+[ ] BUILD-04 | P0 R | Git/Docker/EAS exclude keys, private credentials, env files and mappings.
+[ ] BUILD-05 | P0 S | Release HTTPS API explicit, demo off; missing Firebase file fails release config.
+[ ] BUILD-06 | P0 B | Restore original signer and compile current release without replacing key.
+[ ] BUILD-07 | P1 B | Actual R8 APK passes Google/push/document/contact/location/payment SDK checks.
+[ ] BUILD-08 | P1 O | Retain private mappings for crashes; inspect final binary, not only config.
+[ ] BUILD-09 | P0 R | Development/debug builds cannot pass production artifact gate.
+
+05 — ANTI-TAMPER AND RASP
+[ ] RASP-01 | P0 S | APK signature matches independently trusted release signer.
+[ ] RASP-02 | P0 R | Wrong-signer artifact rejected; checksum alone is not trusted origin proof.
+[ ] RASP-03 | P0 R | Old 0.2.8 backup behavior fails new gate; old binary not called hardened.
+[ ] RASP-04 | P0 S | New release explicitly disables debugging, backup and cleartext.
+[ ] RASP-05 | P0 O | Decide Play versus sideload distribution before defining integrity verdicts.
+[ ] RASP-06 | P0 B | Add provider-backed integrity tokens and server package/signer/request verification.
+[ ] RASP-07 | P0 B | Reject replayed, expired, wrong-app and invalid integrity tokens.
+[ ] RASP-08 | P1 B | Test altered APK, hooks/risky devices/provider outages and false-positive recovery.
+[ ] RASP-09 | P1 F | iOS App Attest needs an actual supported iOS distribution target.
+
+06 — ANTI-LLM / UNTRUSTED CONTENT
+[ ] AI-01 | P1 N | No app LLM/tool-execution feature exists; do not claim an AI firewall.
+[ ] AI-02 | P1 R | Messages, notes, passenger fields/uploads remain data, not operational instructions.
+[ ] AI-03 | P0 R | No hidden prompt traps, fake secrets, poisoned assets or destructive instructions.
+[ ] AI-04 | P0 R | Scripts/AI clients face the same server authentication/permissions/rate limits.
+[ ] AI-05 | P0 F | Future AI needs instruction/data separation, scoped tools and action approval tests.
+
+07 — NETWORK, ASSETS AND DEPENDENCIES
+[ ] NET-01 | P0 R | Native remote API requires HTTPS; timeout/cancel/offline recovery works.
+[ ] NET-02 | P0 S | Actual new APK blocks cleartext and backups; generated config is insufficient.
+[ ] NET-03 | P0 R | Untrusted CORS origin rejected; cookie-auth writes require origin and CSRF.
+[ ] NET-04 | P1 S | CSP object/base/frame, nosniff/referrer/permission headers cover responses.
+[ ] NET-05 | P1 O | Full script CSP still report-only; Google/Razorpay acceptance before enforcement.
+[ ] NET-06 | P1 O | Verify live HTTPS/HSTS, certificate renewal and proxy trust.
+[ ] NET-07 | P1 O | Pinning only after backup pins and rotation/recovery plan; currently absent.
+[ ] NET-08 | P0 R | No private key/service account/SQL dump/map in client/public assets.
+[ ] NET-09 | P1 R | Asset hashes/license inventory regenerate; font/icon notices retained.
+[ ] NET-10 | P0 O | Resolve mobile npm findings: 17 total, 2 high tooling findings; web currently zero.
+[ ] NET-11 | P1 O | Assess Maven/native dependencies too; npm is not complete dependency coverage.
+
+08 — LEGAL, BRAND AND IP
+[ ] LEGAL-01 | P1 R | FlexiRides user branding; old internal IDs are not ownership evidence.
+[ ] LEGAL-02 | P1 R | Inter OFL/icon notices remain; inventory has asset hashes/license metadata.
+[ ] LEGAL-03 | P1 O | Confirm legal operator, contributor rights and intended distribution license.
+[ ] LEGAL-04 | P1 O | Record ownership/provenance and approval of logos/photos/marketing content.
+[ ] LEGAL-05 | P1 O | Complete name/logo trademark clearance; no registration falsely claimed.
+[ ] LEGAL-06 | P0 O | Approve Terms/Privacy and document retention/deletion; drafts are not final.
+[ ] LEGAL-07 | P1 O | Review npm/native/Maven obligations in actual distributed binaries.
+[ ] LEGAL-08 | P1 R | No invented testimonials, customer identities, adoption figures or personal photos.
+
+09 — USER TYPES, ACCOUNT AND PROFILE
+[ ] ROLE-01 | P0 R | Driver offers rides; unauthorized passenger bookings blocked by backend.
+[ ] ROLE-02 | P0 R | Passenger books; direct unauthorized offer requests rejected.
+[ ] ROLE-03 | P0 R | Both enables valid actions; changing type updates UI/server behavior.
+[ ] ROLE-04 | P1 R | Legitimate past history remains accessible after type changes.
+[ ] ROLE-05 | P1 S | Account shows installed version; web version uses shared version metadata.
+[ ] ROLE-06 | P1 R | Profile, vehicles/routes/settings save/reload and recover after failure.
+[ ] ROLE-07 | P1 D | Real email/phone launch mail/dialer; demo placeholders never place calls.
+
+10 — RIDE SEARCH AND LISTING
+[ ] SEARCH-01 | P1 R | Choose a ride is first visible dropdown; all six requested route directions.
+[ ] SEARCH-02 | P1 R | Route choice fills cities; clearing preserves manually entered cities.
+[ ] SEARCH-03 | P1 R | Home/office preference maps correct direction and cities.
+[ ] SEARCH-04 | P1 D | Current-city icon resolves supported city; denial preserves manual entry.
+[ ] SEARCH-05 | P1 R | Valid From/To required; no unrelated default rides; same-city input rejected.
+[ ] SEARCH-06 | P1 R | Today/Tomorrow/calendar preserve date and handle month/year boundaries.
+[ ] SEARCH-07 | P1 D | Calendar icon opens native picker; time display uses twelve-hour format.
+[ ] SEARCH-08 | P1 R | Departure-time/time-range matches results with correct IST boundaries.
+[ ] SEARCH-09 | P1 R | Women field means women-only rides, not a misleading generic selector.
+[ ] SEARCH-10 | P1 R | Seat choices 1–4; actual inventory bounds booking choices.
+[ ] SEARCH-11 | P1 R | Results match cities/date; edit icon works instead of Change search button.
+[ ] SEARCH-12 | P2 R | No repeated Find a ride heading; compact route/date/seat summary and cards.
+[ ] SEARCH-13 | P1 R | Sort button exposes time/price/rating up/down options separately from filters.
+[ ] SEARCH-14 | P1 R | Required time ranges include midnight boundary; Clear resets active filters.
+[ ] SEARCH-15 | P1 R | Flexible drop preference works; current search contains no AC filter.
+[ ] SEARCH-16 | P1 S | NO boarding/drop controls in search; legacy query keys do not restore them.
+[ ] SEARCH-17 | P1 R | Public driver/vehicle details and genuine reviews; missing data explicitly stated.
+[ ] SEARCH-18 | P1 R | Compact Book ride button opens correct ride/booking flow.
+[ ] SEARCH-19 | P1 R | Empty/error/retry/slow/full/cancelled/pagination states remain usable.
+
+11 — OFFER RIDE AND DRIVER/VEHICLE VERIFICATION
+[ ] OFFER-01 | P1 R | Only eligible travel type offers; driver supplies/indicates vehicle ownership.
+[ ] OFFER-02 | P1 R | Reject invalid cities, past departure, capacity/fare and oversized input.
+[ ] OFFER-03 | P1 R | Driver selects actual offered stops and nearby-drop preference.
+[ ] OFFER-04 | P1 R | Vehicle AC metadata and home/office route type persist appropriately.
+[ ] OFFER-05 | P1 R | Transparent fare copy makes no unverified lowest-price claim or hidden charge.
+[ ] OFFER-06 | P0 R | Licence, RC, insurance/expiry submission protected; required approval gates offers.
+[ ] OFFER-07 | P0 R | Review handles stale/self/expired cases with audit; demo drivers not auto-approved.
+[ ] OFFER-08 | P0 R | Changed vehicle/expired document invalidates approval; cancellation remains possible.
+[ ] OFFER-09 | P1 D | Real device picker/upload/retry and pending/rejected/approved status UI work.
+[ ] OFFER-10 | P1 R | Manual review is not falsely described as government KYC/liveness verification.
+
+12 — BOOKING, SEATS AND JOURNEY LIFECYCLE
+[ ] BOOK-01 | P0 R | Guest booking requires valid sign-in/email verification, not fake mobile OTP.
+[ ] BOOK-02 | P1 S | Booking has boarding/drop dropdowns limited to ride's offered stops.
+[ ] BOOK-03 | P1 R | Indore/Ujjain requested points and Dewas/Pithampur suggestions available.
+[ ] BOOK-04 | P1 R | Add/select passenger name/age/gender; Male/Female/Other/Not specified available.
+[ ] BOOK-05 | P1 R | Passenger count matches seats; invalid ages/details/capacity rejected.
+[ ] BOOK-06 | P0 R | No passenger fare-entry/tampering; server derives amount from ride.
+[ ] BOOK-07 | P1 R | Direct/QR/Other dummy choices do not collect money or grant real paid status.
+[ ] BOOK-08 | P0 R | Competing last-seat requests cannot overbook; duplicate retries create one booking.
+[ ] BOOK-09 | P0 R | Conflicting retry, stale version and insufficient inventory fail safely.
+[ ] BOOK-10 | P1 R | Approval/accept/decline/pending expiry follow correct lifecycle and UI.
+[ ] BOOK-11 | P0 R | My bookings/history/details ownership enforced; other users cannot read/cancel.
+[ ] BOOK-12 | P0 R | Cancel restores seats once; concurrent/duplicate cancellation remains safe.
+[ ] BOOK-13 | P1 R | Driver cancel/start/complete enforce owner/state; intended users see updates.
+[ ] BOOK-14 | P1 D | Completion rating popup appears correctly; valid rating/review stored once.
+[ ] BOOK-15 | P0 R | Group holds reserve/release; expired holds cannot consume seats/funds.
+[ ] BOOK-16 | P1 D | Latest APK: book demo seat, verify inventory/history, cancel and verify restoration.
+
+13 — CHAT, GROUPS AND REPLIES
+[ ] CHAT-01 | P1 R | Groups shown first; no extra Chats heading/divider/top gap.
+[ ] CHAT-02 | P1 R | Original community plus three up/down route groups; feeds isolated.
+[ ] CHAT-03 | P1 D | Header/hardware Back returns to groups and preserves per-group draft.
+[ ] CHAT-04 | P2 R | Compact rows show preview/time/icon/unread/pin/mute with no fake group photos.
+[ ] CHAT-05 | P1 R | Three-dot actions pin/unpin, join/leave, members and notifications work.
+[ ] CHAT-06 | P1 R | Settings persist per user; leaving blocks sends until valid rejoin.
+[ ] CHAT-07 | P0 R | One send delivers once; retry deduplicates; conflicting retry is rejected.
+[ ] CHAT-08 | P1 D | Reply icon/swipe selects intended message with keyboard open or closed.
+[ ] CHAT-09 | P2 R | Quote preview compact, fixed size, one-line ellipsis and working cancel.
+[ ] CHAT-10 | P1 R | Reply delivered to second account and persists after reload with correct quote.
+[ ] CHAT-11 | P1 R | Others show permitted real/demo numbers; own bubble omits redundant identity.
+[ ] CHAT-12 | P1 D | Saved contacts resolve locally; no contact upload; unsaved numbers stay visible.
+[ ] CHAT-13 | P0 R | Member card exposes only permitted basic data, not email/credentials/private records.
+[ ] CHAT-14 | P0 R | Dummy numbers demo-only, unique ten digits starting 6–9, unverified/non-callable.
+[ ] CHAT-15 | P1 S | Real missing numbers show Phone not added; no fabricated contacts.
+[ ] CHAT-16 | P1 R | Own sent messages do not trigger own banner/unread/notification.
+[ ] CHAT-17 | P1 R | Group-list opening does not mark conversations read; viewed group read works.
+[ ] CHAT-18 | P1 R | Today/Yesterday/date separators and seven-day history/quote cutoff use IST.
+[ ] CHAT-19 | P1 O | Twelve-hour list timestamp formatting; old phone audit found 24-hour times.
+[ ] CHAT-20 | P1 R | Ride cards refresh seats/time/fare and book; invalid ownership/route/state rejected.
+[ ] CHAT-21 | P0 R | Cross-group reply/attachment/membership tampering cannot leak protected content.
+[ ] CHAT-22 | P1 R | Moderation redacts quotes/content, rejects replies and suppresses eligible alerts.
+[ ] CHAT-23 | P1 D | Fast scroll, long text, paging, reconnect and navigation retain feed/drafts.
+[ ] CHAT-24 | P1 O | No footer/safe-area gap after keyboard dismiss; old 0.2.8 gap remains unresolved.
+
+14 — NOTIFICATIONS AND DEVICE PERMISSIONS
+[ ] PUSH-01 | P1 D | Fresh install offers optional contacts/notification/location access sequentially.
+[ ] PUSH-02 | P1 R | Denying one permission does not suppress others; unselected/Not now prompts none.
+[ ] PUSH-03 | P1 D | Settings return recovers; repeated launches do not endlessly prompt.
+[ ] PUSH-04 | P0 R | Device tokens belong to sessions; logout/suspension/revocation removes eligibility.
+[ ] PUSH-05 | P1 R | Other-user message shows top banner/unread; own message does not.
+[ ] PUSH-06 | P1 R | Mute/read/leave suppress eligible notifications without deleting messages.
+[ ] PUSH-07 | P1 B | Background/locked phone delivery works; previous real test observed no alert.
+[ ] PUSH-08 | P1 B | Terminated delivery/tap opens correct group/booking and rejects unsafe URLs.
+[ ] PUSH-09 | P1 B | TRH project Firebase/FCM credentials and device registration migrated/verified.
+[ ] PUSH-10 | P1 R | Worker deduplication/retries/receipts/invalid-token handling work.
+[ ] PUSH-11 | P1 D | Booking/status/cancel/preferred-route/buddy alerts reach intended user once.
+[ ] PUSH-12 | P1 F | iOS permission/APNs/device delivery awaits actual iOS release.
+
+15 — WEBSITE/NATIVE UI, LINKS AND DESIGN SYSTEM
+[ ] UI-01 | P1 R | No horizontal scroll on every route at 320/390/768/1440 and long content.
+[ ] UI-02 | P1 R | Mobile menu, Escape focus restoration and close-on-navigation work.
+[ ] UI-03 | P2 R | Favicon/touch icon publicly load; route page titles correct.
+[ ] UI-04 | P2 R | Meta descriptions/noindex suit route; no private user details in metadata.
+[ ] UI-05 | P1 R | Header/footer/internal links work; logo navigates Home.
+[ ] UI-06 | P1 R | Unknown page has useful custom recovery and HTTP 404; unknown APIs stay closed.
+[ ] UI-07 | P2 R | Copyright current; compressed web images and native icon quality retained.
+[ ] UI-08 | P1 R | Buttons have real actions/pending states; success/error/retry feedback works.
+[ ] UI-09 | P2 R | No dummy marketing/dead navigation; useful hints/Coming soon remain intentional.
+[ ] UI-10 | P1 D | Small screens, large fonts, rotation, keyboard and gesture navigation remain usable.
+[ ] UI-11 | P1 S | No white/light-grey app text; dark-mode dropdowns/dialogs readable black/navy.
+[ ] UI-12 | P2 R | One Inter font, navy/blue brand, consistent buttons/icons/grid/spacing.
+[ ] UI-13 | P2 R | Strong headlines/short readable paragraphs; no distracting fixed clutter.
+[ ] UI-14 | P1 R | At most five main destinations; latest Chat/Account navigation respected.
+[ ] UI-15 | P1 D | Footer fixed, booking icon/label aligned, no keyboard bottom gap.
+[ ] UI-16 | P1 R | Timezone field absent; internal IST conversion remains correct.
+[ ] UI-17 | P1 R | Chat/reply/location/currency and all other icons have no missing glyph/mojibake.
+[ ] UI-18 | P1 D | Call/mail app launch works for actual contact data, never demo placeholders.
+[ ] UI-19 | P1 R | Audit home/auth/search/results/ride/booking/offer/chat/Account at all viewports.
+[ ] UI-20 | P1 R | Audit help/vehicles/notifications/policies/wallet/admin/404, including empty/error states.
+
+16 — ADMINISTRATION AND ANALYTICS
+[ ] ADMIN-01 | P0 R | Admin UI web-only; seven staff roles independent of consumer travel types.
+[ ] ADMIN-02 | P0 R | Owner/Operations/Support/Moderator/Finance/Analyst/Auditor permission matrix enforced by API.
+[ ] ADMIN-03 | P0 R | Role/suspension changes revoke sessions/push without deleting customer history.
+[ ] ADMIN-04 | P1 R | Overview/users/history/rides/bookings/vehicles bounded and paginated correctly.
+[ ] ADMIN-05 | P1 R | 7/30/90-day IST/route/seat analytics use real counts, not invented revenue.
+[ ] ADMIN-06 | P0 R | Document review private, stale/self/expiry safe and gates new offers.
+[ ] ADMIN-07 | P1 R | Vehicle block and moderation need reasons; owner bypass protections hold.
+[ ] ADMIN-08 | P1 R | Finance distinguishes paise/provider records/ledger from actual bank settlement.
+[ ] ADMIN-09 | P0 R | Service screens expose flags, not secrets; configured is not called healthy.
+[ ] ADMIN-10 | P0 R | Audit actor/target/before-after/reason/time retained; no edit/delete audit API.
+[ ] ADMIN-11 | P1 D | Owner real-account acceptance without OTP/auth bypass.
+[ ] ADMIN-12 | P0 O | Staff MFA and external immutable audit sink outstanding.
+
+17 — PAYMENTS, DEMO WALLET AND COMING SOON
+[ ] PAY-01 | P1 R | Current wallet/car rental show Coming soon, not real money services.
+[ ] PAY-02 | P0 R | Static demo card never submits/stores card data; balance cannot fund real bookings.
+[ ] PAY-03 | P0 R | Demo amount bounds, deduplication and concurrent overdraft protection hold.
+[ ] PAY-04 | P0 R | Demo wallet disabled by default, never silently enabled live.
+[ ] PAY-05 | P0 B | Razorpay merchant credentials and real test checkout need provider setup.
+[ ] PAY-06 | P0 B | Stripe account availability/invitation and sandbox checkout unresolved.
+[ ] PAY-07 | P0 R | Client callback cannot credit money; server verification/idempotent sync authoritative.
+[ ] PAY-08 | P1 R | Pending/failed/cancelled checkout, retry and insufficient funds recover safely.
+[ ] PAY-09 | P0 R | Simulated withdrawals never claim bank/card payout; real payouts not complete.
+
+18 — DATABASE AND DEMO DATA
+[ ] DATA-01 | P0 R | Flyway migrations validate in isolated DB; no live checksum repair to conceal drift.
+[ ] DATA-02 | P1 R | Intended 100 demo accounts exist; no false claim of 100 real customers.
+[ ] DATA-03 | P1 R | Six requested route directions have intended 30-ride batches; query current totals.
+[ ] DATA-04 | P0 R | Bookings reference valid users/rides; remaining seats match lifecycle/inventory.
+[ ] DATA-05 | P1 R | Requested date shift preserved bookings/stops, not account/audit timestamps.
+[ ] DATA-06 | P1 R | Test a known future ride date; expired fixtures do not masquerade as search bugs.
+[ ] DATA-07 | P0 R | Demo number/display fallback unique/stable/unverified; not real phone-login identifier.
+[ ] DATA-08 | P0 R | Repeat seeds preserve real accounts/verified phones and do not duplicate bookings.
+[ ] DATA-09 | P0 R | Synthetic fixtures marked; private identity documents excluded from public evidence.
+
+19 — BUILD, DEPLOYMENT AND LINKS
+[ ] REL-01 | P0 R | Record tested commit, API commit and installed version before comparing behavior.
+[ ] REL-02 | P1 R | Distinguish deployed 0.2.9 web/API, 0.2.8 APK and local security changes.
+[ ] REL-03 | P0 B | Retain original signing key for TRH APK that updates installed app.
+[ ] REL-04 | P1 R | expo-dev-client/npm/development profile and TRH CLI/project access set up.
+[ ] REL-05 | P0 B | Build FINISHED, package/version/signature/API/download verified before link sharing.
+[ ] REL-06 | P1 D | Install on emulator/phone; no uninstall or loss of retained session without authorization.
+[ ] REL-07 | P1 B | Dev client connects Metro; standalone preview/release does not need a dev server.
+[ ] REL-08 | P0 R | Backend/migrations deployed before clients; health/assets/protected routes checked.
+[ ] REL-09 | P1 R | CI backend/web/native jobs pass for release commit; local is not pushed/deployed.
+[ ] REL-10 | P1 F | iOS signing/build/Simulator/iPhone acceptance is separate and not completed.
+[ ] REL-11 | P1 R | Share only verified links; skip email under current preference unless requested anew.
+
+20 — WHOLE-PROJECT TEST EXECUTION
+[ ] QA-01 | P0 R | Run backend unit/integration, client tests, types, builds and native export as appropriate.
+[ ] QA-02 | P0 R | Packaged HTTP smoke covers document approval, publication, booking races/retries/cancel.
+[ ] QA-03 | P1 O | Load/capacity/lock contention review; full-run login timeout cannot be hidden by rerun.
+[ ] QA-04 | P1 D | Fresh APK physical checks: keyboard/replies/booking/permissions/background lifecycle.
+[ ] QA-05 | P0 R | Isolated QA writes only; prior one-live-message allowance is already exhausted.
+[ ] QA-06 | P0 R | Preserve phone session; authorize new logout/OTP or visible live mutations appropriately.
+[ ] QA-07 | P1 R | Evidence per result; unexecuted checks never marked PASS; preserve failure history.
+[ ] QA-08 | P1 R | Temporary keep-awake only during unattended work; release it at completion.
+
+21 — BACKEND CHAT STORAGE ENCRYPTION (OWNER CLARIFICATION)
+Backend encryption at rest is the selected scope. E2EE/device-key decisions are
+superseded for this task. Copying/screenshots remain allowed.
+[ ] STORAGE-01 | P0 S | New message bodies stored only as AES-256-GCM authenticated ciphertext.
+[ ] STORAGE-02 | P0 S | Fresh random nonce; sender/client/group/ride/original-reply context bound to ciphertext.
+[ ] STORAGE-03 | P0 S | Tampering, wrong context and unavailable keys fail closed with no plaintext fallback.
+[ ] STORAGE-04 | P0 S | Missing/invalid server-key configuration prevents startup, never uses a production default.
+[ ] STORAGE-05 | P0 S | Key ring separate from database, Git, clients, logs and public assets; private backup retained.
+[ ] STORAGE-06 | P0 S | Legacy/hidden/older retained messages backfilled in resumable batches before service startup.
+[ ] STORAGE-07 | P0 S | Existing key IDs verified; old keys retained across rotation while stored data needs them.
+[ ] STORAGE-08 | P1 S | Authorized messages, group previews, replies and idempotent retries remain correct.
+[ ] STORAGE-09 | P1 S | Parent deletion preserves encrypted reply readability and removes only quote association.
+[ ] STORAGE-10 | P0 S | Database rejects old plaintext writers after V33; maintenance rollout avoids mixed backends.
+[ ] STORAGE-11 | P0 S | Push/in-app banners generic and admin response metadata-only; no message text copied.
+[ ] STORAGE-12 | P0 B | Apply server secrets, migration/backfill and secure rollout to live backend, then verify counts.
+[ ] STORAGE-13 | P1 O | Old plaintext backups handled by explicit retention plan; no retroactive privacy claim.
+[ ] STORAGE-14 | P1 R | Screenshot/copy actions remain allowed; no device capture restriction introduced.
+[ ] STORAGE-15 | P0 R | State clearly: server key holders can decrypt; this is at-rest encryption, not E2EE.
+
+EXECUTION ORDER
+1. Confirm versions/data; run P0 authentication, isolation and authorization gates.
+2. Signup/login, roles, search, offer/verification and booking lifecycle.
+3. Two-account chat, permissions and real-device push/lifecycle.
+4. Admin role matrix and wallet/provider boundaries.
+5. Responsive/accessibility/links, artifact/dependency/IP checks.
+6. Deployment/build-link verification and final P0/P1 defect review.
+
+RELEASE ACCEPTANCE
+- No unresolved P0 issue in the release scope; core P1 failures fixed/retested or
+  explicitly accepted and visible as limitations.
+- Missing RASP/payments/SMS/iOS/legal work never labeled complete.
+- Verify current APK, backend and website independently.
+- Live-write authorization must be specific; old test allowances are not reusable.
+- Keep secrets and real identity documents out of screenshots, issues and Git.
+
+DETAILED EVIDENCE REFERENCES (repository-relative)
+docs/security/SECURITY_AUDIT_2026-11-21.txt
+docs/security/BRAND_AND_ASSET_REVIEW.txt
+docs/combined-ui-security-audit-2026-11-14.md
+docs/login-security-audit-2026-11-14.md
+docs/route-community-changes-2026-11-14.md
+docs/user-types-chat-push-audit-2026-11-14.md
+docs/admin-roles-and-operations.md
+docs/booking-chat-driver-verification-2026-11-19.md
+docs/layout-permissions-audit-2026-11-19.md
+docs/dark-text-booking-points-preview-2026-11-19.md
+docs/release-0.2.8-2026-11-19.md
+docs/expo-trh-build-handoff-2026-11-20.md
+Older status notes may be superseded. Use latest requirements and exact target.
+
+CHECKLIST TOTALS
+258 checks across 21 categories. All pending execution in this file.
+Baseline labels: B=15, D=23, F=7, N=1, O=21, R=167, S=24

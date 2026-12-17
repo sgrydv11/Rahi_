@@ -1,3 +1,4 @@
+import {Modal} from './AppModal';
 import {GroupList} from './groupList';
 import {GroupControls} from './groupControls';
 import {useContactNames} from './contactNames';
@@ -6,7 +7,7 @@ import {Text,TextInput} from './Typography';
 import {chatDay,useCommunity} from './community';
 import {SwipeReply} from './swipeReply';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Modal, Switch, Pressable, ScrollView, View } from 'react-native';
+import {AppState, Linking, Switch, Pressable, ScrollView, View} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { randomUUID } from 'expo-crypto';
 import { api, type Ride,type Preference } from './api';
@@ -31,7 +32,7 @@ export function Chat({userId,go,groupId,setGroup,preference}:{preference?:Prefer
 function Conversation({userId,go,groupId,onBack,draftStore,pendingStore,canOffer,canBook}:{canOffer:boolean;canBook:boolean;userId:string;go:Navigate;groupId:number;onBack:()=>void;draftStore:{current:Record<number,Draft>};pendingStore:{current:Record<number,Pending>}}) {
   const community=useCommunity();
   const contacts=useContactNames();
-  const label=(phone?:string|null,placeholder=false)=>placeholder?(phone||'Demo number'):senderLabel(phone,contacts.names);
+  const label=(phone?:string|null,placeholder=false)=>placeholder?`Demo member ${phone?.slice(-4).toUpperCase()||''}`.trim():senderLabel(phone,contacts.names);
   const [hasOlder,setHasOlder]=useState(false);
   const [feedError,setFeedError]=useState('');
   const [groupsOpen,setGroupsOpen]=useState(false);
@@ -149,7 +150,7 @@ function Conversation({userId,go,groupId,onBack,draftStore,pendingStore,canOffer
     <Modal visible={!!selectedMember} transparent animationType="fade" onRequestClose={()=>setSelectedMember(null)}>
       <View style={{flex:1,justifyContent:'center',backgroundColor:'#0008',padding:24}}><View accessibilityViewIsModal style={{backgroundColor:'#fff',padding:24,borderRadius:18,gap:12}}>
         <Text accessibilityRole="header" style={{fontSize:21,fontWeight:'700'}}>Member details</Text>
-        {selectedMember && <><Copy>{selectedMember.member.fullName}</Copy><Copy>{selectedMember.mobileNumber||'Phone not added'}{selectedMember.mobilePlaceholder?' · Demo placeholder (not callable)':selectedMember.mobileNumber&&!selectedMember.mobileVerified?' · Unverified number':''}</Copy><Copy>Travel preference: {selectedMember.member.travelPreference==='BOTH'?'Drive and ride':selectedMember.member.travelPreference==='DRIVER'?'Drive':'Ride'}</Copy><Copy>Member since {new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(selectedMember.member.memberSince))}</Copy></>}
+        {selectedMember && <><Copy>{selectedMember.member.fullName}</Copy><Copy>{label(selectedMember.mobileNumber,selectedMember.mobilePlaceholder)}{selectedMember.mobilePlaceholder?' · Demo placeholder (not callable)':selectedMember.mobileNumber&&!selectedMember.mobileVerified?' · Unverified number':''}</Copy><Copy>Travel preference: {selectedMember.member.travelPreference==='BOTH'?'Drive and ride':selectedMember.member.travelPreference==='DRIVER'?'Drive':'Ride'}</Copy><Copy>Member since {new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(selectedMember.member.memberSince))}</Copy></>}
         <ErrorText message={error}/><Button label="Call member" disabled={!selectedMember?.mobileNumber||selectedMember.mobilePlaceholder} onPress={()=>{if(selectedMember?.mobileNumber&&!selectedMember.mobilePlaceholder)void Linking.openURL(`tel:${selectedMember.mobileNumber}`).catch(()=>setError("Unable to open the phone app."));}}/><Button label="Close" onPress={()=>setSelectedMember(null)}/>
       </View></View>
     </Modal>

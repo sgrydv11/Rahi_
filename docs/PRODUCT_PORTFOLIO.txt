@@ -1,0 +1,153 @@
+PRODUCT PORTFOLIO
+Reviewed 20 November 2026
+
+Use the GitHub descriptions in repository About sections or profile READMEs. Use the résumé bullets that match your personal contribution. The project descriptions describe team-level output. The evidence comes from local source, build artifacts, release notes, configured Git remotes, and the connected Sites inventory.
+
+QUICK INDEX
+
+Product                  Surface                              Evidence of delivery
+FlexiRides / Hoopr       Web, Android, iOS source, web admin   Documented Render release and signed Android test APK
+InterviewAtlas          Study web app and content studio     Local full-stack implementation
+OpenRelay               Native Android app                   Local signed debug APK
+Sarthi Phase 1          Android/iOS mobility app prototype   Connected local demonstration package
+Ludo Together           Multiplayer browser game             Local build and a Sites entry with no live URL
+RideWay                 Carpool web MVP                      Local starter project, listed as secondary work
+
+1. FLEXIRIDES (repository Rahi_, originally Hoopr)
+
+Purpose
+A carpooling platform where passengers find rides and reserve seats, drivers publish offers and manage trips, and staff review driver documents and account activity.
+
+Surfaces and features
+- Web and mobile support ride search, offers, seat bookings and cancellations, trip lifecycle, ratings, notifications, profile and vehicles.
+- Booking services handle seat allocation in database transactions and support idempotent requests. Release checks covered simultaneous last-seat requests and seat restoration after cancellation.
+- Staff use a web admin workspace with role-gated account management, audit logs and manual review of private driver documents. The API enforces driver verification before publishing new offers.
+- Stripe and Razorpay checkout were implemented in test mode. The current wallet is marked Coming soon.
+
+Stack
+React, TypeScript, Vite, Expo, React Native, Java 21, Spring Boot, Spring Security, PostgreSQL, Flyway, Docker, Render and GitHub Actions.
+
+GitHub description
+Full-stack carpooling platform with ride discovery, transactional seat bookings, driver verification and staff administration. React, Expo, Spring Boot and PostgreSQL.
+
+Résumé bullets
+- Built web and mobile carpooling workflows for ride discovery, publishing, bookings, cancellations and trip management using React, Expo and Spring Boot.
+- Protected seat inventory with transactional allocation and idempotent booking requests, with integration coverage for concurrent last-seat requests and cancellation recovery.
+- Added role-based staff tooling for private driver-document review and account operations, with server-side publication rules and audit logging.
+
+Release evidence and links
+- Git remote: https://github.com/sgrydv11/Rahi_
+- Reviewed branch: app_v1.
+- Web/API: https://rahi-1-c3vn.onrender.com
+- Web/API 0.2.9 was documented as live on 20 November 2026. The release notes record 71 web tests and 37 native logic tests passing.
+- The latest documented successful Android artifact is signed APK 0.2.8. The 0.2.9 APK is pending. No iOS release was verified.
+- Evidence: README.md, mobile/README.md, docs/admin-panel-2026-11-16.md, docs/release-0.2.8-2026-11-19.md and docs/dark-text-booking-points-preview-2026-11-19.md.
+
+2. INTERVIEWATLAS
+
+Purpose
+A developer interview-preparation workspace with 17 curated study tracks. Learners can explore related topics, record progress and practise scenario-based questions.
+
+Features and stack
+- Graph and list views, topic search, bookmarks, notes and mastery tracking. Guest progress stays in the browser and signed-in progress can be saved to PostgreSQL.
+- Timed five-question mock interviews use curated answers and self-rated recall with SM-2 spaced review. The Content Studio supports Markdown previews and editing topic links.
+- React, TypeScript, Vite, Java 21, Spring Boot, PostgreSQL, Flyway and Docker Compose. PostgreSQL full-text search and recursive CTEs support topic discovery. A service worker caches the app and bundled catalog.
+
+GitHub description
+Interview-preparation web app with 17 curated study tracks, interactive topic graphs, timed mock interviews, spaced review and a content editor.
+
+Résumé bullets
+- Built an interview-prep platform spanning 17 study tracks, with graph and list navigation, full-text search and persistent learner progress.
+- Developed timed practice sessions with SM-2 review scheduling and a content editor for Markdown explanations, scenarios and topic relationships.
+
+Status and evidence
+Local full-stack implementation. Cloud deployment and LLM grading are documented as unimplemented. Source: C:/Users/INDIA/Desktop/CEX/IPapp.
+
+3. OPENRELAY FOR ANDROID
+
+Purpose
+A native Android app that streams microphone or supported device-playback audio to other Android devices on the same Wi-Fi or hotspot.
+
+Features and stack
+- Streams 48 kHz mono PCM in 5 ms packets to up to four listeners per sender. Supports DNS-SD discovery, manual IP connections and a user-adjustable receiver delay.
+- Pairs devices with mutual HMAC authentication and encrypts audio frames with AES-256-GCM. Uses Android foreground services and system-approved playback capture.
+- Java, Android SDK, Gradle, TCP sockets and DNS-SD. Host-side protocol tests cover authentication, PCM transport, tampering and replay.
+
+GitHub description
+Native Android audio relay with Wi-Fi discovery, encrypted PCM streaming, microphone and supported playback capture, and adjustable receiver sync.
+
+Résumé bullets
+- Built a Java Android audio relay supporting microphone and device-playback capture, Wi-Fi discovery and encrypted streaming to up to four listeners.
+- Implemented 5 ms PCM packetization, bounded sender queues and adjustable receiver delay, with protocol tests for pairing, tampering and replay.
+
+Status and evidence
+The local dist folder contains a debug-signed APK. Hardware latency and full two-device operation were not verified in the reviewed evidence. Source: C:/Users/INDIA/Desktop/omni. Git remote: https://github.com/sgrydv11/audioShare
+
+4. SARTHI PHASE 1
+
+Purpose
+A mobility prototype for scheduled private carpooling and partner-operated self-drive car, bike and EV rentals, initially focused on Ujjain–Indore.
+
+Features and stack
+- Connected demo flows cover ride search and publishing, transactional seat requests, rental availability by date, bookings, safety incidents and support tickets.
+- Rental APIs cover inspections, OTP handover and return. The demo records ledger entries after simulated UPI payment.
+- Expo, React Native, NestJS, PostgreSQL/PostGIS, Redis and Docker Compose. The package includes a browsable 69-screen design inventory alongside the connected demo flows.
+
+GitHub description
+Ujjain–Indore mobility prototype for scheduled carpooling and partner vehicle rentals, built with Expo, NestJS and PostgreSQL/PostGIS.
+
+Résumé bullets
+- Built a cross-platform carpool and vehicle-rental prototype with transactional seat requests, rental date-overlap checks and a unified booking view.
+- Modelled rental inspection, handover and return workflows, and added safety reporting, support tickets and a simulated UPI ledger flow.
+
+Status and evidence
+Local demo with development OTP and simulated payments. The connected CP package, other Sarthi folders and Phase 1 design packages document the same product. Sources: C:/Users/INDIA/Downloads/Rahi/output/CP and C:/Users/INDIA/Downloads/Rahi/output/sarthi.
+
+5. LUDO TOGETHER
+
+Purpose
+An independent browser Ludo game for private groups of two to four players, with online room codes and same-device pass-and-play.
+
+Features and stack
+- Players join with a 10-character code and accept the room's fixed dice mode. Fair mode uses server-generated randomness. Practice mode lets players select rolls.
+- The game engine handles turns, capture, safe squares and exact rolls to finish. Player sessions authorize moves. Conditional R2 writes protect room state from concurrent updates.
+- JavaScript, HTML/CSS, Node.js local server, Cloudflare Workers and R2. Local rooms use in-memory storage.
+
+GitHub description
+Browser Ludo for private multiplayer rooms and pass-and-play, with server-generated dice and conditional writes for concurrent room updates.
+
+Résumé bullets
+- Built a browser multiplayer Ludo game with room-code invitations, server-authorized moves and same-device pass-and-play.
+- Implemented a Cloudflare Worker deployment target with R2-backed rooms and conditional writes to prevent simultaneous actions from overwriting game state.
+
+Status and evidence
+A local build exists and the connected Sites inventory lists Ludo Together without a live URL. Source: C:/Users/INDIA/Desktop/LK/ludo-together.
+
+6. RIDEWAY CARPOOL MVP
+
+Purpose and stack
+A local Angular and Node.js/Express carpool MVP with ride search, ride offers, ride details, seat requests and booking history. It uses JSON file persistence, seeded rides and demo identities.
+
+GitHub description
+Angular and Express carpool starter with ride search, offers, seat requests and file-backed demo persistence.
+
+Résumé bullet
+- Prototyped an Angular carpool workflow backed by Express REST endpoints with input validation, seat-availability checks and file-backed JSON storage.
+
+Status and evidence
+Local MVP starter. Source: C:/Users/INDIA/Downloads/Rahi/Hooprr/rideway-carpool-mvp.
+
+ADDITIONAL WORK
+
+- OmniRoute local integration. The local workspace contains upstream OmniRoute and PowerShell scripts for launching it and connecting OpenRouter. If relevant to the role, use: “Configured an OpenAI-compatible routing gateway locally and scripted startup and OpenRouter connection in PowerShell.” Credit OmniRoute as the upstream project. Source: C:/Users/INDIA/Desktop/CEX/omroute.
+- LearningSB. Java 25 and Spring Boot learning scaffold. The reviewed source contains an application entry point and configuration. Source: C:/Users/INDIA/Downloads/Rahi/LearningSB.
+
+RÉSUMÉ SHORTLIST
+
+- Full-stack or Java backend: FlexiRides and InterviewAtlas. Add Sarthi for booking or payment-domain work.
+- Android or mobile: OpenRelay and FlexiRides. Add Sarthi for cross-platform prototyping.
+- Frontend or web: InterviewAtlas and FlexiRides. Add Ludo Together for a concise multiplayer example.
+
+VERIFICATION SCOPE
+
+Reviewed the current repository, neighboring Rahi project folders, local projects registered in Codex and the connected Sites inventory. The public GitHub account listing and Render endpoint could not be independently retrieved during this review. GitHub links come from configured remotes and the web release status comes from repository release records. This was an inventory and source review. Builds and tests were not rerun. No production user, revenue, latency or adoption figures are claimed.

@@ -35,14 +35,14 @@ export function SignIn({ create, onUser, go }: { create: boolean; onUser: (user:
     if(create&&(!acceptedTerms||!acceptedPrivacy))throw new Error('Accept both draft policies to create an account.');
     const address = email.trim();
     const validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) && address.length<=254;
-    const validPhone=/^(?:[6-9][0-9]{9}|\+[1-9][0-9]{7,14})$/.test(address.replace(/[ ()-]/g,''));
+    const validPhone=/^(?:[6-9][0-9]{9}|\+[1-9][0-9]{7,14})$/.test(address.replace(/[ ()-]/g,'').replace(/^00/,'+').replace(/^0(?=[6-9][0-9]{9}$)/,''));
     if(!validEmail && (create || emailCodeLogin || !validPhone)) throw new Error(create || emailCodeLogin?'Enter a valid email address.':'Enter a valid email address or mobile number.');
     if(!create && emailCodeLogin){const next=await requestEmailOtp(address);setChallenge(next.challengeId);setCode('');setResendAt(Date.now()+60000);setNow(Date.now());return;}
-    const number = mobile.replace(/[ ()-]/g, '');
+    const number = mobile.replace(/[ ()-]/g, '').replace(/^00/,'+').replace(/^0(?=[6-9][0-9]{9}$)/,'');
     if (create && !/^(?:[6-9][0-9]{9}|\+[1-9][0-9]{7,14})$/.test(number))
       throw new Error('Enter a valid mobile number with country code for numbers outside India.');
-    if (!password.trim() || (create && password.length < 12))
-      throw new Error(create ? 'Use a password of at least 12 characters.' : 'Enter your password.');
+    if (!password.trim() || (create && [...password].length < 15))
+      throw new Error(create ? 'Use a password of at least 15 characters.' : 'Enter your password.');
     if(create){const next=await requestRegistrationOtp(address,password,number,preference,regularRoutes,{acceptedTerms,acceptedPrivacy});setChallenge(next.challengeId);setCode('');setResendAt(Date.now()+60000);setNow(Date.now());}
     else onUser(await login(address,password));
   }
@@ -56,12 +56,12 @@ export function SignIn({ create, onUser, go }: { create: boolean; onUser: (user:
       <Button label="Change details" disabled={action.busy} onPress={()=>{setChallenge('');setCode('');}} />
     </>:<>
     {!create && <View style={styles.row}><Button label={'Password'+(!emailCodeLogin?' ✓':'')} disabled={action.busy} onPress={()=>setEmailCodeLogin(false)}/><Button label={'Email code'+(emailCodeLogin?' ✓':'')} disabled={action.busy} onPress={()=>setEmailCodeLogin(true)}/></View>}
-    <Field label={create || emailCodeLogin?'Email address':'Email or mobile number'} value={email} change={setEmail} />
+    <Field label={create || emailCodeLogin?'Email address':'Email or verified mobile number'} value={email} change={setEmail} />
     {create && <>
       <Field label="Mobile number" value={mobile} change={setMobile} />
       <Preferences value={preference} change={setPreference} />
       <RegularRoutesEditor value={regularRoutes} change={setRegularRoutes} disabled={action.busy}/>
-      <Copy>Use a password of at least 12 characters, up to 72 UTF-8 bytes.</Copy>
+      <Copy>Use at least 15 characters, up to 72 UTF-8 bytes. Passwords are checked against known breaches using a partial hash.</Copy>
     </>}
     {(create || !emailCodeLogin) && <Field label="Password" value={password} change={setPassword} secret={!showPassword} trailing={<Pressable accessibilityRole="button" accessibilityLabel={showPassword?'Hide password':'Show password'} onPress={()=>setShowPassword(v=>!v)} disabled={action.busy} style={{padding:12}}><Ionicons name={showPassword?'eye-off-outline':'eye-outline'} size={22} color="#245EEA" /></Pressable>} />}
     </>}

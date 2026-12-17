@@ -1,5 +1,6 @@
+import {Modal} from './AppModal';
 import { useEffect, useState } from 'react';
-import { Alert, Linking, Modal, ScrollView, View } from 'react-native';
+import {Alert, Linking, ScrollView, View} from 'react-native';
 import RazorpayCheckout from 'react-native-razorpay';
 import { api, type Booking, type Notice, type Page, type Payment, type User } from './api';
 import type { Navigate } from './navigation';

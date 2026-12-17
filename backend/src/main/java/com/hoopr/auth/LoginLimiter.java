@@ -1,32 +1,41 @@
 package com.hoopr.auth;
 
 import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
+import java.time.*;
+import java.util.*;
+import java.nio.charset.StandardCharsets;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-/** Bounded per-process fixed windows. Uses socket IP, never untrusted forwarded headers. */
+/** Atomic shared budgets survive restarts and retain no raw IP addresses. */
 @Component
 public class LoginLimiter {
-    private record Window(Instant start, int count) { }
-    private final Map<String, Window> windows = new HashMap<>();
     private final Clock clock;
-    public LoginLimiter(Clock clock) { this.clock = clock; }
-    // Reserve an attempt before hashing; only failed or in-flight attempts consume the budget.
-    public synchronized void succeeded(String address) {
-        Window window = windows.get(address);
-        if (window == null) return;
-        if (window.count <= 1) windows.remove(address);
-        else windows.put(address, new Window(window.start, window.count - 1));
+    private final JdbcTemplate db;
+    private final byte[] key;
+    public LoginLimiter(Clock clock,JdbcTemplate db,AuthSettings settings) { this.clock=clock;this.db=db;key=Base64.getDecoder().decode(settings.jwtSecret()); }
+    private String hash(String address) {
+        try {var mac=Mac.getInstance("HmacSHA256");mac.init(new SecretKeySpec(key,"HmacSHA256"));return HexFormat.of().formatHex(mac.doFinal(("auth-budget:"+address).getBytes(StandardCharsets.UTF_8)));}
+        catch(Exception e){throw new IllegalStateException("Authentication budget unavailable");}
     }
-    public synchronized void check(String address) {
+    // Reserve an attempt before hashing; only failed or in-flight attempts consume the budget.
+    public void succeeded(String address) {
+        db.update("UPDATE auth_ip_budgets SET attempts=greatest(0,attempts-1) WHERE address_hash=?",hash(address));
+    }
+    public void check(String address) {
         Instant now = clock.instant();
-        windows.entrySet().removeIf(e -> e.getValue().start.plus(Duration.ofMinutes(15)).isBefore(now));
-        Window old = windows.get(address);
-        if ((old == null && windows.size() >= 10000) || (old != null && old.count >= 20))
+        var cutoff=now.minusSeconds(900).atOffset(ZoneOffset.UTC);
+        var rows=db.queryForList("""
+            INSERT INTO auth_ip_budgets(address_hash,window_start,attempts) VALUES(?,?,1)
+            ON CONFLICT(address_hash) DO UPDATE SET
+              attempts=CASE WHEN auth_ip_budgets.window_start<=? THEN 1 ELSE auth_ip_budgets.attempts+1 END,
+              window_start=CASE WHEN auth_ip_budgets.window_start<=? THEN EXCLUDED.window_start ELSE auth_ip_budgets.window_start END
+            WHERE auth_ip_budgets.window_start<=? OR auth_ip_budgets.attempts<20 RETURNING attempts
+            """,hash(address),now.atOffset(ZoneOffset.UTC),cutoff,cutoff,cutoff);
+        if (rows.isEmpty())
             throw new AuthFailure(429, "Too many login attempts. Try again later.");
-        windows.put(address, new Window(old == null ? now : old.start, old == null ? 1 : old.count + 1));
+        db.update("DELETE FROM auth_ip_budgets WHERE address_hash IN (SELECT address_hash FROM auth_ip_budgets WHERE window_start<? LIMIT 100)",cutoff);
     }
 }

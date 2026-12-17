@@ -1,0 +1,114 @@
+{
+  "issues": [
+    {
+      "file": "src/features/wallet/DemoCard.tsx",
+      "binaries": [],
+      "catalog": [],
+      "catalogReferences": [],
+      "dependencies": [],
+      "devDependencies": [],
+      "duplicates": [],
+      "enumMembers": [],
+      "exports": [],
+      "files": [
+        {
+          "name": "src/features/wallet/DemoCard.tsx"
+        }
+      ],
+      "namespaceMembers": [],
+      "optionalPeerDependencies": [],
+      "subpaths": [],
+      "types": [],
+      "unlisted": [],
+      "unresolved": []
+    },
+    {
+      "file": "src/features/profile/RegularRoutes.tsx",
+      "binaries": [],
+      "catalog": [],
+      "catalogReferences": [],
+      "dependencies": [],
+      "devDependencies": [],
+      "duplicates": [],
+      "enumMembers": [],
+      "exports": [
+        {
+          "name": "cities",
+          "line": 4,
+          "col": 14,
+          "pos": 231
+        },
+        {
+          "name": "periods",
+          "line": 5,
+          "col": 14,
+          "pos": 292
+        }
+      ],
+      "files": [],
+      "namespaceMembers": [],
+      "optionalPeerDependencies": [],
+      "subpaths": [],
+      "types": [],
+      "unlisted": [],
+      "unresolved": []
+    },
+    {
+      "file": "src/features/bookings/BookingPayment.tsx",
+      "binaries": [],
+      "catalog": [],
+      "catalogReferences": [],
+      "dependencies": [],
+      "devDependencies": [],
+      "duplicates": [],
+      "enumMembers": [],
+      "exports": [
+        {
+          "name": "loadCheckout",
+          "line": 33,
+          "col": 17,
+          "pos": 1012
+        }
+      ],
+      "files": [],
+      "namespaceMembers": [],
+      "optionalPeerDependencies": [],
+      "subpaths": [],
+      "types": [],
+      "unlisted": [],
+      "unresolved": []
+    },
+    {
+      "file": "src/features/rides/api.ts",
+      "binaries": [],
+      "catalog": [],
+      "catalogReferences": [],
+      "dependencies": [],
+      "devDependencies": [],
+      "duplicates": [],
+      "enumMembers": [],
+      "exports": [],
+      "files": [],
+      "namespaceMembers": [],
+      "optionalPeerDependencies": [],
+      "subpaths": [],
+      "types": [
+        {
+          "name": "Point",
+          "line": 7,
+          "col": 18,
+          "pos": 249
+        },
+        {
+          "name": "RidePreferences",
+          "line": 9,
+          "col": 18,
+          "pos": 375
+        }
+      ],
+      "unlisted": [],
+      "unresolved": []
+    }
+  ],
+  "suppressed": []
+}

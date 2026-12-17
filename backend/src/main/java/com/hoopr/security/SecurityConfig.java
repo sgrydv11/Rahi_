@@ -81,7 +81,8 @@ public class SecurityConfig {
                 new JwtIssuerValidator(settings.issuer()), claims));
         return decoder;
     }
-    @Bean SecurityFilterChain securityFilterChain(HttpSecurity http, AuthSettings settings) throws Exception {
+    @Bean SecurityFilterChain securityFilterChain(HttpSecurity http, AuthSettings settings,
+            org.springframework.beans.factory.ObjectProvider<com.hoopr.auth.AdminStepUp> stepUp) throws Exception {
         var csrfRepo = new CookieCsrfTokenRepository();
         csrfRepo.setCookieCustomizer(c -> c.httpOnly(true).secure(settings.cookieSecure())
                 .sameSite(settings.cookieSameSite()).path("/api/v1/auth"));
@@ -112,6 +113,19 @@ public class SecurityConfig {
                         chain.doFilter(request, response);
                     }
                 }, CsrfFilter.class)
+                .addFilterAfter(new OncePerRequestFilter() {
+                    @Override protected void doFilterInternal(HttpServletRequest request,HttpServletResponse response,FilterChain chain) throws ServletException,IOException {
+                        if(request.getRequestURI().startsWith(request.getContextPath()+"/api/v1/admin/")) {
+                            var authentication=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+                            if(authentication instanceof JwtAuthenticationToken token && token.getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ROLE_ADMIN"))) {
+                                var verifier=stepUp.getIfAvailable();
+                                try { if(verifier==null||!verifier.verified(token.getToken())) {problem(response,403);return;} }
+                                catch(com.hoopr.auth.AuthFailure failure){problem(response,403);return;}
+                            }
+                        }
+                        chain.doFilter(request,response);
+                    }
+                },org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class)
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.GET, com.hoopr.config.WebAppRoutes.PAGES).permitAll()
                         .requestMatchers(HttpMethod.HEAD, com.hoopr.config.WebAppRoutes.PAGES).permitAll()
@@ -125,7 +139,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
                                 "/api/v1/auth/refresh", "/api/v1/auth/logout", "/api/v1/auth/google",
                                 "/api/v1/auth/otp/request", "/api/v1/auth/otp/verify", "/api/v1/auth/registration/request").permitAll()
-                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/admin/**", "/api/v1/admin-auth/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/me").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/users/me", "/api/v1/vehicles/{id}").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/vehicles/{id}/verification", "/api/v1/vehicles/{id}/verification/documents/{kind}").hasAnyRole("USER", "ADMIN")
@@ -164,7 +178,14 @@ public class SecurityConfig {
                         .accessDeniedHandler((r, s, e) -> problem(s, 403)))
                 .exceptionHandling(e -> e.authenticationEntryPoint((r, s, ex) -> problem(s, 401))
                         .accessDeniedHandler((r, s, ex) -> problem(s, 403)))
-                .headers(h -> h.cacheControl(c -> { }))
+                .headers(h -> h.cacheControl(c -> { })
+                        .contentSecurityPolicy(c -> c.policyDirectives("default-src 'self'; script-src 'self' https://accounts.google.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://accounts.google.com https://*.razorpay.com https://*.razorpay.in; frame-src https://accounts.google.com https://*.razorpay.com https://*.razorpay.in; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"))
+                        .referrerPolicy(c -> c.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        .addHeaderWriter(new org.springframework.security.web.header.writers.StaticHeadersWriter(
+                                "Permissions-Policy", "camera=(), microphone=(), geolocation=(self)"))
+                        // Observe script restrictions before enforcing them against Google/payment SDKs.
+                        .addHeaderWriter(new org.springframework.security.web.header.writers.StaticHeadersWriter(
+                                "Content-Security-Policy-Report-Only", "default-src 'self'; script-src 'self' https://accounts.google.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://accounts.google.com https://*.razorpay.com https://*.razorpay.in; frame-src https://accounts.google.com https://*.razorpay.com https://*.razorpay.in; object-src 'none'; base-uri 'self'; frame-ancestors 'none'")))
                 .build();
     }
     private static void problem(HttpServletResponse response, int status) throws IOException {

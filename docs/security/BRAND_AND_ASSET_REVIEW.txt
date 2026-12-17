@@ -1,0 +1,28 @@
+FLEXIRIDES — BRAND AND ASSET RIGHTS CHECKLIST
+21 November 2026 | Review record, not legal approval
+
+Confirmed in this working tree:
+- Brand displayed to users: FlexiRides. Historic Hoopr/FlexirRides names remain in
+  package IDs, internal identifiers and filenames; those are not independent
+  evidence of brand ownership.
+- Public font files retain frontend/public/fonts/OFL.txt (Inter).
+- Public icon assets retain frontend/public/icons/LICENSE.txt.
+- dependency-and-asset-inventory.json records file hashes and dependency metadata.
+- Terms and Privacy pages are expressly drafts, with recorded signup consent.
+
+Rights evidence still required:
+1. Identify the legal operator and intended repository/distribution license.
+2. Record the author/source and approval of each logo/icon/photograph. A matching
+   hash proves version identity, not ownership. Existing logos are not claimed
+   to be registered trademarks or cleared for every intended use.
+3. Confirm contributor/contractor rights and any applicable tool/platform terms.
+4. Review dependency notices including native libraries, Maven dependencies and
+   bundled notices inside final APKs, rather than relying only on npm metadata.
+5. Clear FlexiRides and similar names/logos in relevant markets/classes before
+   relying on exclusivity. Official India starting point:
+   https://ipindia.gov.in/trade-marks-before-you-apply-search-existing-trademarks
+6. Have the owner approve final Terms/Privacy, data retention/deletion, identity
+   document handling and any actual payment/business disclosures.
+
+No registration, contract acceptance, legal-owner claim, trademark fee or
+copyright filing was performed. No fake testimonials or personal photos added.

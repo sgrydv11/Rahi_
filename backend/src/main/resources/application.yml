@@ -4,6 +4,7 @@ spring:
   jackson:
     deserialization:
       accept-float-as-int: false
+      fail-on-unknown-properties: true
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/hoopr}
     username: ${DB_USERNAME}
@@ -11,7 +12,7 @@ spring:
     hikari:
       connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:3000}
       # Bound PostgreSQL row-lock waits before a single busy ride consumes the pool.
-      connection-init-sql: SET lock_timeout = '${DB_LOCK_TIMEOUT:1500ms}'
+      connection-init-sql: SET lock_timeout = '${DB_LOCK_TIMEOUT:1500ms}'; SET statement_timeout = '${DB_STATEMENT_TIMEOUT:15s}'; SET idle_in_transaction_session_timeout = '${DB_IDLE_TRANSACTION_TIMEOUT:30s}'
   jpa:
     open-in-view: false
     hibernate:
@@ -40,12 +41,17 @@ management:
       show-details: never
 
 hoopr:
+  chat:
+    encryption:
+      active-key-id: ${CHAT_ENCRYPTION_ACTIVE_KEY_ID:}
+      keys: ${CHAT_ENCRYPTION_KEYS:}
   wallet:
     demo-enabled: ${DEMO_WALLET_ENABLED:false}
   push:
     enabled: ${PUSH_NOTIFICATIONS_ENABLED:false}
     expo-access-token: ${EXPO_PUSH_ACCESS_TOKEN:}
   auth:
+    password-breach-check-enabled: ${PASSWORD_BREACH_CHECK_ENABLED:true}
     jwt-secret: ${JWT_SECRET}
     issuer: ${JWT_ISSUER:hoopr}
     origins: ${FRONTEND_ORIGINS:http://localhost:5173,https://localhost},${RENDER_EXTERNAL_URL:http://localhost:5173}

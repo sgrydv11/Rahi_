@@ -52,7 +52,7 @@ public class StripeGateway {
     }
 
     private JsonNode checkout(UUID booking, long amount, String previous, String returnPath) {
-        return checkout(booking, amount, previous, returnPath, "Hoopr test ride fare");
+        return checkout(booking, amount, previous, returnPath, "FlexiRides test ride fare");
     }
 
     private JsonNode checkout(UUID booking, long amount, String previous, String returnPath, String description) {

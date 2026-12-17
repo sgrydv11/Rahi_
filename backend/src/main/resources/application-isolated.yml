@@ -1,0 +1,7 @@
+# Activate only after creating a least-privilege DB_USERNAME/DB_PASSWORD runtime
+# role. Flyway uses a separate owner/migration credential against the SAME DB.
+spring:
+  flyway:
+    url: ${MIGRATION_DB_URL}
+    user: ${MIGRATION_DB_USERNAME}
+    password: ${MIGRATION_DB_PASSWORD}

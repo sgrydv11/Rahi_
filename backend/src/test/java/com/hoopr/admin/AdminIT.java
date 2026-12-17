@@ -81,6 +81,13 @@ class AdminIT {
   operations.chatVisibility(owner,first.id(),false,true,"Restore after reviewing message");
   assertEquals("Moderation test content",chat.send(jwt,request).body());
  }
+ @Test void administrativeChatViewDoesNotExposeBodiesOrContactDetails(){
+  UUID owner=account(true),user=account(false);Jwt jwt=decoder.decode(token(user));
+  String privateText="Private content "+UUID.randomUUID();var sent=chat.send(jwt,new com.hoopr.ride.ChatController.Send(UUID.randomUUID(),privateText,null));
+  var row=operations.chat(owner,0).items().stream().filter(r->((Number)r.get("id")).longValue()==sent.id()).findFirst().orElseThrow();
+  assertFalse(row.containsKey("body"));assertFalse(row.containsKey("email"));assertFalse(row.containsKey("mobile_number"));
+  assertFalse(row.toString().contains(privateText));assertEquals("Content unavailable in admin",row.get("content_status"));
+ }
  @Test void vehicleBlockingCannotBeOverriddenByItsOwner(){
   UUID owner=account(true),driver=account(false);Jwt jwt=decoder.decode(token(driver));
   var input=new com.hoopr.vehicle.VehicleController.Input("Test","Car",null,"QA1234",3,true);
@@ -91,7 +98,7 @@ class AdminIT {
  }
  UUID account(boolean elevated){var u=auth.register(UUID.randomUUID()+"@admin.test","admin-test-password-long","Admin Test User");if(elevated){jdbc.update("UPDATE users SET role='ADMIN' WHERE id=?",u.id());jdbc.update("INSERT INTO admin_memberships(user_id,staff_role) VALUES(?,'OWNER')",u.id());entities.clear();}entities.flush();entities.clear();return u.id();}
  AuthService.Issued session(UUID id){entities.flush();entities.clear();String email=jdbc.queryForObject("SELECT email FROM users WHERE id=?",String.class,id);return auth.login(email,"admin-test-password-long");}
- String token(UUID id){return session(id).access.accessToken();}
+ String token(UUID id){var issued=session(id);entities.flush();assertTrue(jdbc.update("UPDATE refresh_sessions SET admin_verified_until=now()+interval '30 minutes' WHERE user_id=? AND NOT revoked",id)>0);return issued.access.accessToken();}
  @Test void anonymousAndOrdinaryUsersCannotAccessAnyAdminDataOrMutation() throws Exception {
   UUID user=account(false);String token=token(user);
   for(String path:List.of("overview","users","rides","bookings","audit")){
@@ -103,8 +110,9 @@ class AdminIT {
  }
  @Test void adminReadsBoundedListsAndLiteralSearchWithoutSecrets() throws Exception {
   UUID actor=account(true),user=account(false);String email=jdbc.queryForObject("SELECT email FROM users WHERE id=?",String.class,user);
-  mvc.perform(get("/api/v1/admin/users").param("q",email).header("Authorization","Bearer "+token(actor))).andExpect(status().isOk()).andExpect(jsonPath("$.items[0].email").value(email)).andExpect(jsonPath("$.items[0].passwordHash").doesNotExist()).andExpect(jsonPath("$.pageSize").value(25));
+  mvc.perform(get("/api/v1/admin/users").param("q",email).header("Authorization","Bearer "+token(actor))).andExpect(status().isOk()).andExpect(jsonPath("$.items[0].email").value(AdminPrivacy.email(email))).andExpect(jsonPath("$.items[0].passwordHash").doesNotExist()).andExpect(jsonPath("$.pageSize").value(25));
   assertEquals(0,admin.users(actor,"%_",0).total());
+  assertTrue(admin.users(actor,email,0).items().stream().noneMatch(row->row.email().equals(email)));
   assertThrows(AuthFailure.class,()->admin.users(actor,"",-1));
   assertThrows(AuthFailure.class,()->admin.users(actor,"a".repeat(121),0));
   long beforeUpcoming=admin.overview(actor).upcomingRides();
@@ -142,5 +150,43 @@ class AdminIT {
   mvc.perform(post(path).header("Authorization","Bearer "+jwt).contentType("application/json").content("{\"status\":\"DISABLED\",\"expectedStatus\":\"ACTIVE\",\"reason\":\"Confirmed policy violation\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.changed").value(true));
   assertEquals("DISABLED",jdbc.queryForObject("SELECT status FROM users WHERE id=?",String.class,user));
   assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM admin_audit_events WHERE target_user_id=?",Integer.class,user));
+ }
+ @Test void staffRoleChangesRequireTwoOwnersAndRevokeTheTargetSession(){
+  UUID first=account(true),second=account(true),target=account(false);String old=token(target);
+  var request=operations.requestStaffRole(first,target,"SUPPORT","NONE","Request customer support access");
+  assertEquals("USER",jdbc.queryForObject("SELECT role FROM users WHERE id=?",String.class,target));
+  assertEquals(403,assertThrows(AuthFailure.class,()->operations.decideStaffRole(first,request.requestId(),true,"Cannot approve own request")).status);
+  operations.decideStaffRole(second,request.requestId(),true,"Independently reviewed staff access");
+  assertEquals("SUPPORT",access.current(target).staffRole());
+  assertThrows(JwtException.class,()->decoder.decode(old));
+  assertEquals(409,assertThrows(AuthFailure.class,()->operations.decideStaffRole(second,request.requestId(),true,"Replay must not change access")).status);
+ }
+ @Test void staffRequestsExpireAndRejectedRequestsNeverGrantAccess(){
+  UUID first=account(true),second=account(true),target=account(false);
+  var expired=operations.requestStaffRole(first,target,"SUPPORT","NONE","Requested temporary support access");
+  jdbc.update("UPDATE staff_change_requests SET expires_at=now()-interval '1 second' WHERE id=?",expired.requestId());
+  assertThrows(AuthFailure.class,()->operations.decideStaffRole(second,expired.requestId(),true,"Expired request must not grant access"));
+  var rejected=operations.requestStaffRole(first,target,"SUPPORT","NONE","Requested support access for review");
+  operations.decideStaffRole(second,rejected.requestId(),false,"Business justification is insufficient");
+  assertEquals("USER",jdbc.queryForObject("SELECT role FROM users WHERE id=?",String.class,target));
+  assertEquals("REJECTED",jdbc.queryForObject("SELECT state FROM staff_change_requests WHERE id=?",String.class,rejected.requestId()));
+ }
+ @Test void auditHistoryRejectsUpdatesDeletesAndTruncation(){
+  UUID owner=account(true),target=account(false);access.audit(owner,target,"USER_STATUS_CHANGED","USER",target.toString(),"ACTIVE","DISABLED","QA append-only audit history test");
+  jdbc.execute((org.springframework.jdbc.core.ConnectionCallback<Void>)connection->{
+   for(String sql:List.of("UPDATE admin_audit_events SET reason='Rewritten audit reason'","DELETE FROM admin_audit_events","TRUNCATE admin_audit_events")){
+    var point=connection.setSavepoint();try(var statement=connection.createStatement()){
+     var failure=assertThrows(java.sql.SQLException.class,()->statement.execute(sql));assertEquals("42501",failure.getSQLState());
+    }finally{connection.rollback(point);}
+   }return null;
+  });
+ }
+ @Test void staffHttpRequestsRemainPendingAndRequireAnExplicitDecision()throws Exception{
+  UUID owner=account(true),target=account(false);String jwt=token(owner);
+  var response=mvc.perform(post("/api/v1/admin/staff/"+target).header("Authorization","Bearer "+jwt).contentType("application/json").content("{\"role\":\"SUPPORT\",\"expectedRole\":\"NONE\",\"reason\":\"Request support access for review\"}"))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PENDING")).andReturn().getResponse();
+  assertEquals("USER",jdbc.queryForObject("SELECT role FROM users WHERE id=?",String.class,target));
+  String request=new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsString()).get("requestId").asText();
+  mvc.perform(post("/api/v1/admin/staff-requests/"+request).header("Authorization","Bearer "+jwt).contentType("application/json").content("{\"reason\":\"Missing explicit approval decision\"}")).andExpect(status().isBadRequest());
  }
 }

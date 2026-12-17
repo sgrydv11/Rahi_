@@ -25,4 +25,15 @@ class PushIT {
  @Test void providerRejectionDisablesDeviceAndRetryIsBounded(){var a=member();var b=member();UUID id=UUID.randomUUID();push.register(b,device(id));message(a,2);push.collect();var d=push.claim().getFirst();push.failed(d.id(),"DeviceNotRegistered",true);assertFalse(jdbc.queryForObject("SELECT enabled FROM push_devices WHERE id=?",Boolean.class,id));assertEquals("FAILED",jdbc.queryForObject("SELECT state FROM push_outbox WHERE id=?",String.class,d.id()));}
  @Test void hiddenMessagesAreExcludedFromQueueAndUnreadCounts(){var a=member();var b=member();UUID id=UUID.randomUUID();push.register(b,device(id));groups.groups(b);var sent=message(a,2);push.collect();jdbc.update("UPDATE chat_messages SET hidden=true WHERE id=?",sent.id());assertTrue(push.claim().isEmpty());assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM chat_messages WHERE group_id=2 AND NOT hidden AND sender_id=?",Integer.class,UUID.fromString(a.getSubject())));var second=message(a,2);jdbc.update("UPDATE chat_messages SET hidden=true WHERE id=?",second.id());push.collect();assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM push_outbox WHERE device_id=?",Integer.class,id));}
  @Test void leftGroupsCancelQueuedPushAndDoNotQueueFutureMessages(){var a=member();var b=member();UUID id=UUID.randomUUID();push.register(b,device(id));groups.groups(b);message(a,2);push.collect();groups.membership(b,2,new ChatGroupsController.Membership(false));assertTrue(push.claim().isEmpty());message(a,2);push.collect();assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM push_outbox WHERE device_id=?",Integer.class,id));}
+ @Test void chatNotificationsNeverExposeContentEvenForLegacyQueuedRows(){
+  var a=member();var b=member();UUID id=UUID.randomUUID();push.register(b,device(id));groups.groups(b);
+  String privateText="Private chat content "+UUID.randomUUID();
+  chat.send(a,new ChatController.Send(UUID.randomUUID(),privateText,null,false,null,2L));push.collect();
+  var stored=jdbc.queryForMap("SELECT title,body FROM push_outbox WHERE device_id=?",id);
+  assertEquals("New message",stored.get("title"));assertEquals("Open Chat to read it.",stored.get("body"));
+  jdbc.update("UPDATE push_outbox SET title='Old group preview',body=? WHERE device_id=?",privateText,id);
+  var queued=push.claim();assertEquals(1,queued.size());
+  assertEquals("New message",queued.getFirst().title());assertEquals("Open Chat to read it.",queued.getFirst().body());
+  assertFalse(queued.getFirst().data().contains(privateText));
+ }
 }

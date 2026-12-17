@@ -5,7 +5,18 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    plugins: [react()],
+    plugins: [react(), {
+      name: 'development-react-scan',
+      apply: 'serve',
+      transformIndexHtml() {
+        if (mode !== 'scan') return [];
+        return [{ tag: 'script', attrs: {
+          src: 'https://unpkg.com/react-scan@0.5.7/dist/auto.global.js',
+          crossorigin: 'anonymous',
+        }, injectTo: 'head-prepend' }];
+      },
+    }],
+    build: { sourcemap: false, minify: true },
     define:{'import.meta.env.VITE_APP_VERSION':JSON.stringify(JSON.parse(readFileSync(new URL('../mobile/app.json',import.meta.url),'utf8')).expo.version)},
     server: {
       port: 5173,

@@ -28,8 +28,8 @@ public class MobileAuthController {
     public ResponseEntity<AuthService.Profile> register(@Valid @RequestBody AuthController.RegisterRequest body,
                                                          HttpServletRequest request) {
         requireNativeRequest(request);
-        otp.requireLegacyRegistrationAllowed();
         if (body.password.length() < 12) throw new AuthFailure(400, "Password must contain at least 12 characters.");
+        otp.requireLegacyRegistrationAllowed();
         return ResponseEntity.status(HttpStatus.CREATED).header("Cache-Control", "no-store")
                 .body(AuthController.registerAccount(auth, body));
     }

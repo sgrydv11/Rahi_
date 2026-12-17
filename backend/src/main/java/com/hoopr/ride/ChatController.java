@@ -28,11 +28,12 @@ public class ChatController {
                           boolean phoneShared, String mobileNumber, boolean mobileVerified, Reply replyTo, Member member, long groupId,boolean mobilePlaceholder) { }
     public record Messages(List<Message> content, long nextCursor, boolean hasMore, long olderCursor, boolean hasOlder) { }
     private final JdbcTemplate jdbc;
-    public ChatController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    private final ChatMessageCipher cipher;
+    public ChatController(JdbcTemplate jdbc,ChatMessageCipher cipher) { this.jdbc = jdbc; this.cipher=cipher; }
 
     private static final String SELECT = """
         SELECT m.*, p.full_name, p.travel_preference, u.created_at AS member_since,
-               parent.id AS parent_id, parent.sender_id AS parent_sender, CASE WHEN parent.hidden THEN 'Message removed by moderation' ELSE parent.body END AS parent_body, parent_profile.full_name AS parent_name,coalesce(CASE WHEN parent_user.email LIKE 'demo%@demo.hoopr.test' OR parent_user.email LIKE '%@qa.example.test' THEN right(nullif(btrim(parent_user.mobile_number),''),10) ELSE nullif(btrim(parent_user.mobile_number),'') END,parent_user.chat_display_number) AS parent_mobile,
+               parent.id AS parent_id, parent.sender_id AS parent_sender, parent.body AS parent_body, parent.hidden AS parent_hidden, parent.client_id AS parent_client, parent.group_id AS parent_group, parent.body_reply_context AS parent_reply, parent.reply_to_id AS parent_current_reply, parent.ride_id AS parent_ride, parent.body_encryption_version AS parent_version, parent_profile.full_name AS parent_name,coalesce(CASE WHEN parent_user.email LIKE 'demo%@demo.hoopr.test' OR parent_user.email LIKE '%@qa.example.test' THEN right(nullif(btrim(parent_user.mobile_number),''),10) ELSE nullif(btrim(parent_user.mobile_number),'') END,parent_user.chat_display_number) AS parent_mobile,
                ((nullif(btrim(parent_user.mobile_number),'') IS NULL AND parent_user.chat_display_number IS NOT NULL) OR parent_user.email LIKE 'demo%@demo.hoopr.test' OR parent_user.email LIKE '%@qa.example.test') AS parent_placeholder,
                coalesce(CASE WHEN u.email LIKE 'demo%@demo.hoopr.test' OR u.email LIKE '%@qa.example.test' THEN right(nullif(btrim(u.mobile_number),''),10) ELSE nullif(btrim(u.mobile_number),'') END,u.chat_display_number) AS sender_mobile,
                ((nullif(btrim(u.mobile_number),'') IS NULL AND u.chat_display_number IS NOT NULL) OR u.email LIKE 'demo%@demo.hoopr.test' OR u.email LIKE '%@qa.example.test') AS sender_placeholder,
@@ -80,8 +81,8 @@ public class ChatController {
         if (body.isBlank()) throw new RideFailure(400,"Write a message before sending.");
         if (!previous.isEmpty()) {
             var message = previous.getFirst();
-            var stored=jdbc.queryForMap("SELECT body,group_id,reply_to_id,ride_id FROM chat_messages WHERE id=?",message.id());
-            if (!stored.get("body").equals(body) || ((Number)stored.get("group_id")).longValue()!=group || !Objects.equals(stored.get("reply_to_id"),request.replyToId()) || !Objects.equals(stored.get("ride_id"),request.rideId()))
+            var stored=jdbc.queryForMap("SELECT body,body_encryption_version,group_id,reply_to_id,ride_id FROM chat_messages WHERE id=?",message.id());
+            if (((Number)stored.get("group_id")).longValue()!=group || !Objects.equals(stored.get("reply_to_id"),request.replyToId()) || !Objects.equals(stored.get("ride_id"),request.rideId()) || !cipher.decrypt((String)stored.get("body"),((Number)stored.get("body_encryption_version")).intValue(),new ChatMessageCipher.Context(sender,request.clientId(),group,request.replyToId(),request.rideId())).equals(body))
                 throw new RideFailure(409,"This message retry has different content.");
             return message;
         }
@@ -94,7 +95,7 @@ public class ChatController {
         }
         if(request.replyToId()!=null && !Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM chat_messages WHERE id=? AND group_id=? AND NOT hidden AND created_at>=CURRENT_TIMESTAMP-interval '7 days')",Boolean.class,request.replyToId(),group)))
             throw new RideFailure(400,"The message you are replying to is unavailable.");
-        Long id = jdbc.queryForObject("INSERT INTO chat_messages(sender_id,client_id,body,ride_id,share_phone,reply_to_id,group_id) VALUES(?,?,?,?,?,?,?) RETURNING id",Long.class,sender,request.clientId(),body,request.rideId(),true,request.replyToId(),group);
+        Long id = jdbc.queryForObject("INSERT INTO chat_messages(sender_id,client_id,body,ride_id,share_phone,reply_to_id,group_id,body_reply_context,body_encryption_version) VALUES(?,?,?,?,?,?,?,?,1) RETURNING id",Long.class,sender,request.clientId(),cipher.encrypt(body,new ChatMessageCipher.Context(sender,request.clientId(),group,request.replyToId(),request.rideId())),request.rideId(),true,request.replyToId(),group,request.replyToId());
         return jdbc.queryForObject(SELECT + " WHERE m.id=?",(rs,row)->map(rs),id);
     }
     private UUID active(Jwt jwt) {
@@ -109,8 +110,8 @@ public class ChatController {
             rs.getTimestamp("departure_at").toInstant(),rs.getString("departure_time_zone"),rs.getInt("seats"),
             rs.getBigDecimal("price_per_seat"),rs.getString("currency"),rs.getString("ride_status"));
         return new Message(rs.getLong("id"),rs.getObject("sender_id",UUID.class),rs.getString("full_name"),
-            (rs.getBoolean("hidden") ? "Message removed by moderation" : rs.getString("body")),rs.getTimestamp("created_at").toInstant(),ride,true,rs.getString("sender_mobile"),rs.getBoolean("sender_mobile_verified"),
-            rs.getObject("parent_id")==null ? null : new Reply(rs.getLong("parent_id"),rs.getObject("parent_sender",UUID.class),rs.getString("parent_name"),rs.getString("parent_body"),rs.getString("parent_mobile"),rs.getBoolean("parent_placeholder")),
+            (rs.getBoolean("hidden") ? "Message removed by moderation" : cipher.decrypt(rs.getString("body"),rs.getInt("body_encryption_version"),ChatMessageCipher.storedContext(rs.getObject("sender_id",UUID.class),rs.getObject("client_id",UUID.class),rs.getLong("group_id"),rs.getObject("reply_to_id",Long.class),rs.getObject("body_reply_context",Long.class),rs.getObject("ride_id",UUID.class)))),rs.getTimestamp("created_at").toInstant(),ride,true,rs.getString("sender_mobile"),rs.getBoolean("sender_mobile_verified"),
+            rs.getObject("parent_id")==null ? null : new Reply(rs.getLong("parent_id"),rs.getObject("parent_sender",UUID.class),rs.getString("parent_name"),(rs.getBoolean("parent_hidden")?"Message removed by moderation":cipher.decrypt(rs.getString("parent_body"),rs.getInt("parent_version"),ChatMessageCipher.storedContext(rs.getObject("parent_sender",UUID.class),rs.getObject("parent_client",UUID.class),rs.getLong("parent_group"),rs.getObject("parent_current_reply",Long.class),rs.getObject("parent_reply",Long.class),rs.getObject("parent_ride",UUID.class)))),rs.getString("parent_mobile"),rs.getBoolean("parent_placeholder")),
             new Member(rs.getString("full_name"),rs.getString("travel_preference"),rs.getTimestamp("member_since").toInstant()),rs.getLong("group_id"),rs.getBoolean("sender_placeholder"));
     }
 }

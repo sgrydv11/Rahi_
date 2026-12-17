@@ -1,0 +1,75 @@
+FLEXIRIDES — RESUME-READY PROJECT SUMMARY
+
+Use the bullets that match your own contribution and understanding. No team
+size, user adoption, revenue or performance improvements have been invented.
+
+PROJECT TITLE
+FlexiRides | Full-Stack Carpooling Platform
+
+TECH STACK
+Java 21, Spring Boot, Spring Security, Spring Data JPA, PostgreSQL, Flyway,
+React, React Native, Expo, TypeScript, Vite, Docker, GitHub Actions, Render.
+
+RECOMMENDED RESUME ENTRY
+- Developed a full-stack carpooling platform with React web and Expo React
+  Native clients backed by Java Spring Boot REST APIs and PostgreSQL.
+- Implemented route/date-based ride discovery, seat booking, cancellation and
+  driver-document review, using transactional row locks and idempotent requests
+  to protect seat inventory and prevent duplicate bookings.
+- Built route-based group chat with quoted replies, ride attachments, unread
+  counts, membership controls and notification preferences.
+- Added email OTP/password authentication, rotating refresh tokens, session
+  revocation and server-enforced permissions for a seven-role web admin panel.
+- Automated backend/client checks with GitHub Actions and packaged the web/API
+  for Docker deployment on Render; produced signed Android builds through Expo.
+
+SHORT VERSION — WHEN SPACE IS LIMITED
+Built a full-stack carpooling app using Spring Boot, PostgreSQL, React and Expo,
+with concurrency-safe seat booking, OTP authentication, group chat and role-based
+administration. Added automated tests, Flyway migrations and Docker deployment.
+
+BACKEND-FOCUSED ALTERNATIVE
+- Designed Spring Boot APIs for ride lifecycle, booking inventory, group chat,
+  authentication and operational administration with PostgreSQL persistence.
+- Applied pessimistic row locking, transactions and idempotency safeguards to
+  concurrent bookings and retry handling; managed schema changes with Flyway.
+- Enforced session-bound JWT authentication, refresh-token rotation, private
+  document access and role-based administrative authorization.
+
+FRONTEND / MOBILE-FOCUSED ALTERNATIVE
+- Built responsive React and Expo React Native interfaces for ride search,
+  booking, driver verification and route-based group messaging.
+- Implemented reusable navigation, compact cards, calendar/dropdown controls,
+  quoted replies, permission onboarding and accessible dark-text styling.
+- Integrated shared REST APIs, secure native token storage, contact/location
+  capabilities and development/APK workflows with Expo EAS.
+
+OPTIONAL VERIFIED TESTING BULLET
+Validated releases with 201 backend tests, 71 web tests and 37 native logic tests,
+plus packaged-server smoke tests covering concurrent last-seat booking,
+idempotent retries, cancellation and seat restoration.
+
+These counts are a recorded 0.2.8 release snapshot, not a claim that every test
+was personally written or that this documentation task reran the suite.
+
+30-SECOND INTERVIEW INTRODUCTION
+"FlexiRides helps drivers share seats and passengers book intercity rides. I
+worked across its React website, Expo app and Spring Boot backend. My main
+technical focus was reliable booking inventory, secure authentication, group
+chat and a permission-controlled admin panel, supported by PostgreSQL migrations,
+automated tests and deployment workflows."
+
+HONEST LIMITS TO KEEP OUT OF RESUME CLAIMS
+- Chat uses near-real-time polling; do not claim WebSockets or end-to-end
+  encryption.
+- Do not claim live Razorpay/Stripe payments, real bank withdrawals, government
+  KYC, proven background push, an iOS release or complete production readiness.
+- The 100 seeded accounts are demo data, not acquired customers.
+- Latest web/API release: 0.2.9. Latest verified completed APK: 0.2.8; new build
+  awaits the original Android signing-key backup.
+- Do not claim speed, scale, uptime, revenue or conversion gains without evidence.
+
+LINKS
+Website: https://rahi-1-c3vn.onrender.com
+Code: https://github.com/sgrydv11/Rahi_
+Use repository/app links only if access and publication are appropriate.

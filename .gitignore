@@ -11,6 +11,18 @@ target/
 .idea/
 .vscode/
 /output/playwright/
+/output/security-audit-*/
+/output/security-fixes-*/
 
 **/google-services.json
 **/*service-account*.json
+*.jks
+*.keystore
+**/credentials.json
+**/mapping.txt
+
+# Generated installers and release binaries
+*.apk
+*.aab
+/hoopr-web-build.zip
+/tmp/

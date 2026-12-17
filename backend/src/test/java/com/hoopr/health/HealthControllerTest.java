@@ -35,4 +35,23 @@ class HealthControllerTest {
     @Test void writesAreClosed() throws Exception {
         mvc.perform(post("/api/v1/health")).andExpect(status().isForbidden());
     }
+
+    @Test void securityHeadersProtectPublicAndRejectedResponses() throws Exception {
+        for (String path : new String[]{"/api/v1/health", "/actuator/env", "/api/v1/admin/users"}) {
+            mvc.perform(get(path))
+                .andExpect(header().string("Content-Security-Policy", org.hamcrest.Matchers.containsString("script-src 'self' https://accounts.google.com https://checkout.razorpay.com")))
+                .andExpect(header().string("Content-Security-Policy", org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("'unsafe-eval'"))))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
+                .andExpect(header().string("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)"))
+                .andExpect(header().exists("Content-Security-Policy-Report-Only"));
+        }
+    }
+
+    @Test void untrustedOriginCannotReadTheApi() throws Exception {
+        mvc.perform(get("/api/v1/health").header("Origin", "https://untrusted.example"))
+            .andExpect(status().isForbidden())
+            .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+    }
 }

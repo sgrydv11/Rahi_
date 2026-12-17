@@ -15,10 +15,10 @@ public class AdminService {
     public AdminService(JdbcTemplate jdbc,AdminAccess access) { this.jdbc=jdbc;this.access=access; }
     public record Page<T>(List<T> items,long total,int page,int pageSize) {}
     public record Overview(long users,long activeUsers,long upcomingRides,long bookings,long pendingBookings,long failedNotifications) {}
-    public record UserRow(UUID id,String email,String fullName,String role,String status,String travelPreference,Instant createdAt) {}
+    public record UserRow(UUID id,String email,String fullName,String role,String status,String travelPreference,Instant createdAt) {public UserRow{email=AdminPrivacy.email(email);}}
     public record RideRow(UUID id,String driverName,String origin,String destination,Instant departureAt,String status,int availableSeats,int totalSeats,BigDecimal pricePerSeat,String currency) {}
-    public record BookingRow(UUID id,UUID rideId,String passengerName,String email,String origin,String destination,Instant departureAt,String status,int seats,BigDecimal total,String currency) {}
-    public record AuditRow(long id,String actor,String target,String previousStatus,String newStatus,String reason,Instant createdAt,String action,String entityType,String entityId) {}
+    public record BookingRow(UUID id,UUID rideId,String passengerName,String email,String origin,String destination,Instant departureAt,String status,int seats,BigDecimal total,String currency) {public BookingRow{email=AdminPrivacy.email(email);}}
+    public record AuditRow(long id,String actor,String target,String previousStatus,String newStatus,String reason,Instant createdAt,String action,String entityType,String entityId) {public AuditRow{actor=AdminPrivacy.email(actor);target=AdminPrivacy.email(target);}}
     public record StatusResult(boolean changed,String status) {}
     private void requireAdmin(UUID actor) {
         access.require(actor,"OVERVIEW");

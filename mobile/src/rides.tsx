@@ -75,7 +75,7 @@ export function Rides({ mine = false, go,user,onResultsChange }: { mine?: boolea
     setError(''); setPage(0);
     setQuery(Object.entries(values).filter(([key, value]) => key !== 'returnDate' && key !== 'ac' && key !== 'namedRide' && key !== 'boardingPoint' && key !== 'droppingPoint' && value.trim()).map(([key, value]) => key + '=' + encodeURIComponent(value.trim())).join('&'));
   }
-  function update(key: string, value: string) { setDraft(previous => ({ ...previous, [key]: value,...(key==='origin'||key==='destination'?{namedRide:'',...(key==='origin'?{boardingPoint:''}:{droppingPoint:''})}:{}) })); }
+  function update(key: string, value: string) { setDraft(previous => ({ ...previous, [key]: value,...(key==='origin'||key==='destination'?{namedRide:''}:{}) })); }
   const travelDate = draft.departureDate ? new Date(draft.departureDate + 'T12:00') : undefined;
   function timeField(key: string, label: string) {
     return <DateField label={label} mode="time" value={draft[key] && draft[key] !== '24:00' ? new Date(draft.departureDate + 'T' + draft[key]) : undefined}
@@ -83,7 +83,7 @@ export function Rides({ mine = false, go,user,onResultsChange }: { mine?: boolea
       clear={() => update(key, '')} />;
   }
   if (!mine && !query) return <View style={rideUI.form}>
-    <SelectField label="Choose a ride" options={[{value:'',label:'Choose a ride'},...rideChoices]} value={draft.namedRide||''} onChange={v=>{const r=rideChoices.find(r=>r.value===v);setDraft(p=>r?({...p,origin:r.origin,destination:r.destination,routeType:r.routeType,namedRide:v,boardingPoint:'',droppingPoint:''}):({...p,namedRide:v}));}}/>
+    <SelectField label="Choose a ride" options={[{value:'',label:'Choose a ride'},...rideChoices]} value={draft.namedRide||''} onChange={v=>{const r=rideChoices.find(r=>r.value===v);setDraft(p=>r?({...p,origin:r.origin,destination:r.destination,routeType:r.routeType,namedRide:v}):({...p,namedRide:v}));}}/>
     <Field label="From City" value={draft.origin || ''} change={value => update('origin', value)} labelAction={<Pressable accessibilityRole="button" accessibilityLabel="Use current city" disabled={locating} onPress={()=>void locateCity()} style={{padding:8}}><Ionicons name="locate-outline" size={20} color="#245EEA"/></Pressable>}/>
     {!!locationMessage&&<Text accessibilityRole="alert" style={rideUI.secondary}>{locationMessage}</Text>}
     <Field label="To City" value={draft.destination || ''} change={value => update('destination', value)} />

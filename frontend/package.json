@@ -12,7 +12,8 @@
     "cap:add:android": "cap add android",
     "cap:add:ios": "cap add ios",
     "cap:open:android": "cap open android",
-    "cap:open:ios": "cap open ios"
+    "cap:open:ios": "cap open ios",
+    "dev:scan": "vite --mode scan"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

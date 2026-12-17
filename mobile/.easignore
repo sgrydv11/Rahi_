@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.expo/
+.env
+.env.*
+!.env.example
+google-services.json
+*service-account*.json
+*.jks
+*.keystore
+credentials.json
+android/
+ios/
+*.log

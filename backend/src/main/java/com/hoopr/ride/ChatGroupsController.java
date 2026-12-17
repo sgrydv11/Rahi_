@@ -16,8 +16,8 @@ public class ChatGroupsController {
     public record Group(long id,String name,boolean muted,int unreadCount,Preview latest,boolean joined,java.time.Instant joinedAt,int memberCount,boolean pinned) { }
     public record Settings(boolean muted) { }
     public record Read(@Min(0) long upToId) { }
-    private final JdbcTemplate jdbc;private final AuthService auth;
-    public ChatGroupsController(JdbcTemplate jdbc,AuthService auth){this.jdbc=jdbc;this.auth=auth;}
+    private final JdbcTemplate jdbc;private final AuthService auth;private final ChatMessageCipher cipher;
+    public ChatGroupsController(JdbcTemplate jdbc,AuthService auth,ChatMessageCipher cipher){this.jdbc=jdbc;this.auth=auth;this.cipher=cipher;}
     private UUID user(Jwt jwt){return auth.profile(UUID.fromString(jwt.getSubject())).id();}
     private void initialize(UUID user){jdbc.update("INSERT INTO chat_group_preferences(user_id,group_id,last_read_id) SELECT ?,g.id,coalesce((SELECT max(m.id) FROM chat_messages m WHERE m.group_id=g.id),0) FROM chat_groups g ON CONFLICT DO NOTHING",user);}
     @GetMapping @Transactional
@@ -25,11 +25,11 @@ public class ChatGroupsController {
         return jdbc.query("""
             SELECT g.*,s.muted,s.pinned,s.left_at,s.joined_at,(SELECT count(*) FROM chat_group_preferences members JOIN users member_user ON member_user.id=members.user_id WHERE members.group_id=g.id AND members.left_at IS NULL AND member_user.status='ACTIVE') member_count,
              (SELECT count(*) FROM chat_messages m WHERE s.left_at IS NULL AND NOT m.hidden AND m.group_id=g.id AND m.id>s.last_read_id AND m.sender_id<>? AND m.created_at>=now()-interval '7 days') unread,
-             last.id latest_id,last.body latest_body,coalesce(nullif(btrim(p.mobile_number),''),p.chat_display_number,'Demo member') latest_sender,last.sender_id,last.created_at latest_time,coalesce(CASE WHEN p.email LIKE 'demo%@demo.hoopr.test' OR p.email LIKE '%@qa.example.test' THEN right(nullif(btrim(p.mobile_number),''),10) ELSE nullif(btrim(p.mobile_number),'') END,p.chat_display_number) latest_mobile
+             last.id latest_id,last.body latest_body,last.client_id AS latest_client_id,last.body_reply_context AS latest_reply_to_id,last.reply_to_id AS latest_current_reply,last.ride_id AS latest_ride_id,last.body_encryption_version AS latest_version,coalesce(nullif(btrim(p.mobile_number),''),p.chat_display_number,'Demo member') latest_sender,last.sender_id,last.created_at latest_time,coalesce(CASE WHEN p.email LIKE 'demo%@demo.hoopr.test' OR p.email LIKE '%@qa.example.test' THEN right(nullif(btrim(p.mobile_number),''),10) ELSE nullif(btrim(p.mobile_number),'') END,p.chat_display_number) latest_mobile
             FROM chat_groups g JOIN chat_group_preferences s ON s.group_id=g.id AND s.user_id=?
-            LEFT JOIN LATERAL (SELECT m.id,m.body,m.sender_id,m.created_at FROM chat_messages m WHERE s.left_at IS NULL AND NOT m.hidden AND m.group_id=g.id AND m.created_at>=now()-interval '7 days' ORDER BY m.id DESC LIMIT 1) last ON true
+            LEFT JOIN LATERAL (SELECT m.id,m.body,m.sender_id,m.created_at,m.client_id,m.body_reply_context,m.reply_to_id,m.ride_id,m.body_encryption_version FROM chat_messages m WHERE s.left_at IS NULL AND NOT m.hidden AND m.group_id=g.id AND m.created_at>=now()-interval '7 days' ORDER BY m.id DESC LIMIT 1) last ON true
             LEFT JOIN users p ON p.id=last.sender_id ORDER BY s.pinned DESC,g.id
-            """,(r,n)->new Group(r.getLong("id"),r.getString("name"),r.getBoolean("muted"),r.getInt("unread"),r.getObject("latest_id")==null?null:new Preview(r.getLong("latest_id"),r.getString("latest_sender"),r.getString("latest_body"),r.getObject("sender_id",UUID.class),r.getString("latest_mobile"),r.getTimestamp("latest_time").toInstant()),r.getObject("left_at")==null,r.getTimestamp("joined_at").toInstant(),r.getInt("member_count"),r.getBoolean("pinned")),id,id);
+            """,(r,n)->new Group(r.getLong("id"),r.getString("name"),r.getBoolean("muted"),r.getInt("unread"),r.getObject("latest_id")==null?null:new Preview(r.getLong("latest_id"),r.getString("latest_sender"),cipher.decrypt(r.getString("latest_body"),r.getInt("latest_version"),ChatMessageCipher.storedContext(r.getObject("sender_id",UUID.class),r.getObject("latest_client_id",UUID.class),r.getLong("id"),r.getObject("latest_current_reply",Long.class),r.getObject("latest_reply_to_id",Long.class),r.getObject("latest_ride_id",UUID.class))),r.getObject("sender_id",UUID.class),r.getString("latest_mobile"),r.getTimestamp("latest_time").toInstant()),r.getObject("left_at")==null,r.getTimestamp("joined_at").toInstant(),r.getInt("member_count"),r.getBoolean("pinned")),id,id);
     }
 
     public record Pin(boolean pinned) { }

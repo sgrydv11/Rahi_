@@ -1,5 +1,6 @@
+import {Modal} from './AppModal';
 import {useState} from 'react';
-import {View,Pressable,Modal,ScrollView} from 'react-native';
+import {View, Pressable, ScrollView} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {Text} from './Typography';
 import {Button} from './ui';

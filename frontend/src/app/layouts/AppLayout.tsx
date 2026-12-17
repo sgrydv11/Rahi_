@@ -1,3 +1,4 @@
+import {androidRelease} from '../../features/home/AndroidDownload';
 import {canOffer,canBook} from '../../features/auth/capabilities';
 import {Icon} from '../Icon';
 import { CommunityContext,useCommunityState } from '../../features/chat/Community';
@@ -82,7 +83,7 @@ export function AppLayout() {
     {error && <p role="alert">{error}</p>}
     {demoMode && <p className="demo-banner" role="status">Sample app · Browse demo rides. Accounts and bookings are disabled.</p>}
     <main id="main" className={location.pathname==='/chat'?'chat-main':undefined} tabIndex={-1}><Outlet /></main>
-    <footer className="site-footer"><Link className="footer-brand" to="/">FlexiRides</Link><nav aria-label="Footer navigation"><Link to="/">Home</Link><Link to="/rides">Find a ride</Link><Link to="/help">Help</Link></nav><small>© {new Date().getFullYear()} FlexiRides</small></footer>
+    <footer className="site-footer"><Link className="footer-brand" to="/">FlexiRides</Link><nav aria-label="Footer navigation"><Link to="/">Home</Link><Link to="/rides">Find a ride</Link><Link to="/help">Help</Link><a href={androidRelease.url} target="_blank" rel="noopener noreferrer">Download Android APK</a></nav><small>© {new Date().getFullYear()} FlexiRides</small></footer>
     <nav className="mobile-nav" aria-label="App navigation">
       <MobileNavLink to="/" label="Home" icon="home" end />
       {canBook(user)&&<MobileNavLink to="/bookings/mine" label="My Bookings" icon="bookings" />}

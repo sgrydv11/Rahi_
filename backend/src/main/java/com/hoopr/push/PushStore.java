@@ -40,8 +40,9 @@ public class PushStore {
   if(!Boolean.TRUE.equals(jdbc.queryForObject("SELECT pg_try_advisory_xact_lock(6173052988)",Boolean.class)))return;
   var devices=jdbc.queryForList("SELECT d.* FROM push_devices d JOIN users u ON u.id=d.user_id JOIN refresh_sessions s ON s.id=d.session_id WHERE d.enabled AND u.status='ACTIVE' AND NOT s.revoked AND s.expires_at>now() ORDER BY d.checked_at LIMIT 100 FOR UPDATE OF d SKIP LOCKED");
   for(var d:devices){UUID device=(UUID)d.get("id"),uid=(UUID)d.get("user_id"),sid=(UUID)d.get("session_id");long after=((Number)d.get("last_chat_id")).longValue();
-   var messages=jdbc.queryForList("SELECT m.*,g.name,p.full_name,sender_user.mobile_number AS sender_mobile FROM chat_messages m JOIN chat_groups g ON g.id=m.group_id JOIN user_profiles p ON p.user_id=m.sender_id JOIN users sender_user ON sender_user.id=m.sender_id LEFT JOIN chat_group_preferences s ON s.user_id=? AND s.group_id=m.group_id WHERE NOT m.hidden AND m.id>? AND m.sender_id<>? AND m.created_at>now()-interval '7 days' AND s.left_at IS NULL AND NOT coalesce(s.muted,false) AND m.id>coalesce(s.last_read_id,0) ORDER BY m.id LIMIT 100",uid,after,uid);
-   for(var m:messages){long group=((Number)m.get("group_id")).longValue(),id=((Number)m.get("id")).longValue();String text=Objects.toString(m.get("sender_mobile"),"Number unavailable")+": "+m.get("body");queue(device,uid,sid,"CHAT:"+id,m.get("name").toString(),text.substring(0,Math.min(300,text.length())),Map.of("link","/chat?group="+group,"groupId",group,"messageId",id),group,id);}
+   // Notification infrastructure must never retrieve or copy message content.
+   var messages=jdbc.queryForList("SELECT m.id,m.group_id FROM chat_messages m LEFT JOIN chat_group_preferences s ON s.user_id=? AND s.group_id=m.group_id WHERE NOT m.hidden AND m.id>? AND m.sender_id<>? AND m.created_at>now()-interval '7 days' AND s.left_at IS NULL AND NOT coalesce(s.muted,false) AND m.id>coalesce(s.last_read_id,0) ORDER BY m.id LIMIT 100",uid,after,uid);
+   for(var m:messages){long group=((Number)m.get("group_id")).longValue(),id=((Number)m.get("id")).longValue();queue(device,uid,sid,"CHAT:"+id,"New message","Open Chat to read it.",Map.of("link","/chat?group="+group,"groupId",group,"messageId",id),group,id);}
    // Advance in bounded ID batches; do not skip a burst larger than the batch.
    Long cursor=jdbc.queryForObject("SELECT coalesce(max(id),?) FROM (SELECT id FROM chat_messages WHERE id>? ORDER BY id LIMIT 100) batch",Long.class,after,after);
    jdbc.update("UPDATE push_devices SET last_chat_id=?,checked_at=now() WHERE id=?",cursor,device);
@@ -66,7 +67,7 @@ public class PushStore {
    UPDATE push_outbox o SET attempts=attempts+1,next_attempt_at=now()+interval '90 seconds' FROM due,push_devices d
    WHERE o.id=due.id AND d.id=o.device_id RETURNING o.*,d.token,
     (SELECT count(*) FROM chat_messages m LEFT JOIN chat_group_preferences p ON p.user_id=d.user_id AND p.group_id=m.group_id WHERE NOT m.hidden AND m.sender_id<>d.user_id AND m.id>coalesce(p.last_read_id,0) AND p.left_at IS NULL AND NOT coalesce(p.muted,false) AND m.created_at>now()-interval '7 days') badge
-   """,(r,n)->new Delivery(r.getLong("id"),r.getString("token"),r.getString("title"),r.getString("body"),r.getString("data"),r.getInt("badge")));
+   """,(r,n)->new Delivery(r.getLong("id"),r.getString("token"),r.getObject("message_id")!=null?"New message":r.getString("title"),r.getObject("message_id")!=null?"Open Chat to read it.":r.getString("body"),r.getString("data"),r.getInt("badge")));
  }
  public void retryClaim(long id){jdbc.update("UPDATE push_outbox SET state=CASE WHEN attempts>=6 THEN 'FAILED' ELSE 'PENDING' END,last_error='TransportFailure',next_attempt_at=now()+interval '5 minutes' WHERE id=? AND state='PENDING'",id);}
  public void accepted(long id,String receipt){jdbc.update("UPDATE push_outbox SET state='ACCEPTED',receipt_id=?,accepted_at=now() WHERE id=?",receipt,id);}

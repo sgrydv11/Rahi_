@@ -1,0 +1,1504 @@
+FLEXIRIDES — STATUS RECHECK
+Checked: 2026-11-26T18:04:17.318339+05:30
+
+Code/configuration snapshot is unchanged from the last tested remediation snapshot.
+All three recorded artifact hashes match. No product fixes or deployment were performed in this recheck.
+
+CURRENT TRACKING TOTALS (492 REQUIREMENTS; LOCAL EVIDENCE ONLY)
+PASS (LOCAL): 68
+PARTIAL: 21
+OPEN FAILURE: 20
+BLOCKED: 109
+NOT RUN: 207
+NOT APPLICABLE: 67
+
+ORIGINAL 50 FAILURES
+Fixed locally: 11
+Partially fixed: 19
+Open/blocked: 20
+
+Recheck: 71 frontend tests and 37 mobile tests passed again; mobile TypeScript passed.
+Working-tree source/artifact security baseline passed (512 files); git diff --check passed.
+Backend: previous 237 passing test results retained because the exact tested source/artifact snapshot is unchanged; full backend suite was not rerun in this recheck.
+The overall partial count is 21: the 19 partial former failures plus SEC-25 (previously blocked) and BUILD-10 (previously not run).
+Previously not-applicable controls remain not applicable; no unchanged item was silently promoted.
+Production, signed APK/device, provider, infrastructure and legal acceptance remain unverified.
+Snapshot: 42599e8f66a10f81fbaa6de833c9845be0749499920ea23287ad0c202a527bde
+
+COMPLETE ID REGISTER
+AUTH-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-05 | PASS (LOCAL)
+Legacy unverified signup now always fails closed, including when the email provider is disabled. Verified email and Google signup remain the supported paths. AuthHardeningIT and EmailOtpIT cover the gate.
+
+AUTH-06 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-08 | PASS (LOCAL)
+Phone/password requires mobileVerified; email OTP does not verify a phone. Existing email/password still works. Verified-number unit fixtures and unverified-number rejection are tested. No SMS provider was invented.
+
+AUTH-09 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-10 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-11 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-12 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-13 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-14 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-15 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-16 | PASS (LOCAL)
+BCrypt cost upgrades are applied after a successful password match; new real account passwords retain individual random BCrypt salts and cost 12. Existing test seed hashes are test data, not real-user credentials.
+
+AUTH-17 | PARTIAL
+New signup requires 15 Unicode code points and checks Pwned Passwords using a padded five-character hash range; provider errors fail closed. No full password/hash is sent. Existing login is unaffected. BCrypt retains a 72-byte cap, so this is not a blanket NIST conformance claim.
+
+AUTH-18 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-19 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-20 | PARTIAL
+Web/native/backend now accept Indian 0-prefixed, bare ten-digit, +91 and 00 country-prefix aliases consistently. A supported-country policy and genuine number ownership still need provider/product validation; syntax alone is not verification.
+
+AUTH-21 | OPEN FAILURE
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+AUTH-22 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AUTH-23 | OPEN FAILURE
+Shared server throttling is improved, but CAPTCHA/risk-challenge and future SMS spend/prefix controls are not implemented. SMS remains unavailable.
+
+SEC-01 | PARTIAL
+IP budgets are atomic, persistent PostgreSQL rows with HMAC-protected addresses and shared across limiter instances. OTP account cooldown/attempt checks remain persisted. Trusted Render proxy/IP behavior and multi-instance deployment verification remain open.
+
+SEC-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-03 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-05 | PASS (LOCAL)
+Account/alias failures persist; temporary delays escalate from 30 seconds to a bounded 15 minutes with a defined expiry/reset path. There is no permanent lockout. Distributed IP budgets are implemented separately.
+
+SEC-06 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-08 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-09 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-10 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-11 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-12 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-13 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-14 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-15 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-16 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-17 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-18 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-19 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-20 | PARTIAL
+Web admin APIs now require a separate session-bound email code after password/Google login. Codes expire in 5 minutes, allow 5 attempts, enforce cooldown/hour caps, reject replay/other sessions, and grant a 30-minute window. Email-OTP-only sessions cannot elevate by requesting another email code. This is additional email verification, not phishing-resistant MFA. Cloud-console MFA, stronger authenticators, non-admin sensitive workflows and an external immutable audit sink remain open.
+
+SEC-21 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-22 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-23 | PARTIAL
+Web admin APIs now require a separate session-bound email code after password/Google login. Codes expire in 5 minutes, allow 5 attempts, enforce cooldown/hour caps, reject replay/other sessions, and grant a 30-minute window. Email-OTP-only sessions cannot elevate by requesting another email code. This is additional email verification, not phishing-resistant MFA. Cloud-console MFA, stronger authenticators, non-admin sensitive workflows and an external immutable audit sink remain open.
+
+SEC-24 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEC-25 | PARTIAL
+Gitleaks 8.30.1 scanned all 67 Git commits. Two historical unit-test UUID idempotency keys were reviewed as non-credentials and exempted by exact fingerprints; all other history findings were clean. Working-tree baseline also passed. This does not rotate credentials previously shared in chat; owner-controlled provider/password rotation is still required.
+
+SEC-26 | PARTIAL
+Admin step-up expires after 30 minutes and cannot transfer to another session. A complete staff idle/absolute timeout, concurrent-session policy and anomaly-alerting implementation remains open.
+
+SEC-27 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ISO-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ISO-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ISO-03 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ISO-04 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ISO-05 | BLOCKED
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-06 | BLOCKED
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-07 | BLOCKED
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-08 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ISO-09 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ISO-10 | OPEN FAILURE
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-11 | OPEN FAILURE
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-12 | BLOCKED
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-13 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ISO-14 | PASS (LOCAL)
+Runtime pool connections now set lock_timeout, statement_timeout and idle_in_transaction_session_timeout. Defaults are 1500ms, 15s and 30s; provider overrides and production load still require validation.
+
+ISO-15 | BLOCKED
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-16 | PARTIAL
+V36 prevents UPDATE, DELETE and TRUNCATE of administrator audit events; tests prove rejection. Runtime provisioning also revokes those grants. Hash chaining, external write-only retention, provider grants and DBA-resistance are not completed.
+
+ISO-17 | BLOCKED
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-18 | OPEN FAILURE
+Encrypted chat migration rejects old plaintext writers. The exact deployment/forward-recovery/rollback procedure needs staging rehearsal. V31 canonical checksum is restored locally, with restrictions moved to V34 onward; any environment that applied the edited V31 needs explicit operator comparison, not blind repair.
+
+ISO-19 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+BUILD-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+BUILD-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+BUILD-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+BUILD-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+BUILD-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+BUILD-06 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+BUILD-07 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+BUILD-08 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+BUILD-09 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+BUILD-10 | PARTIAL
+Current frontend/mobile npm CycloneDX SBOMs and a 76-library packaged Java inventory with hashes are generated. CI now archives them. Gradle/CocoaPods/native SDK inventory and full legal licence review are not complete.
+
+BUILD-11 | PARTIAL
+Docker bases and official CI actions are pinned to resolved digests/commits. Lockfiles are used by npm ci; Dependabot proposes version updates with a 14-day cooldown. Full install-script/registry policy, hosted branch controls and actual execution of the new CI workflow are not certified.
+
+BUILD-12 | PARTIAL
+Script CSP is enforced, with only self/Google/Razorpay script origins and no unsafe-inline/unsafe-eval for scripts. Inline styles remain allowed for existing UI/provider compatibility. Native signed-artifact scanning and real-provider browser regression remain open.
+
+RASP-01 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RASP-02 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RASP-03 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RASP-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RASP-05 | OPEN FAILURE
+Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+RASP-06 | OPEN FAILURE
+Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+RASP-07 | OPEN FAILURE
+Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+RASP-08 | OPEN FAILURE
+Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+RASP-09 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RASP-10 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RASP-11 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RASP-12 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AI-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AI-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AI-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AI-04 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AI-05 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AI-06 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-03 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-05 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-06 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-09 | PARTIAL
+Mobile npm now reports 0 high/critical and 15 moderate package entries; frontend reports 0. Compatible Metro/PostCSS and Jackson/Tomcat/JDBC/Log4j patches were applied. The exact JAR maps all 76 libraries; OSV has no untriaged blocking matches. Two Spring advisories remain visible as conditional non-applicability: no XSLT views or SSE fragment rendering exist, and CI fails if introduced. The library is not patched for those future features. Native/OS/container SCA and the moderate Expo/tooling advisories remain open.
+
+NET-10 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-11 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-12 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-13 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-14 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+NET-15 | OPEN FAILURE
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+NET-16 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEGAL-01 | PARTIAL
+The remaining Stripe checkout fare label is corrected to FlexiRides. A complete shipped-build branding/trademark/rights audit is not certified.
+
+LEGAL-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEGAL-03 | OPEN FAILURE
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+LEGAL-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEGAL-05 | OPEN FAILURE
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+LEGAL-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ROLE-01 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ROLE-02 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ROLE-03 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ROLE-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ROLE-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ROLE-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ROLE-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ROLE-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ROLE-09 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-09 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-10 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-11 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-12 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-13 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-14 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-15 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEARCH-16 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CREATE-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CREATE-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CREATE-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CREATE-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CREATE-05 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CREATE-06 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CREATE-07 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CREATE-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CREATE-09 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CREATE-10 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CREATE-11 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-04 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-06 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-09 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-10 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-11 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-12 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-13 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ORDER-14 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-02 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-06 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-07 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-09 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-10 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-11 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-12 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-13 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-14 | PASS (LOCAL)
+V38 replaces generated phone-looking demo/QA contacts with explicit non-callable demo UUID identifiers and clears their synthetic phone-login values. Real account numbers stay unchanged. Old seeds cannot reintroduce a callable demo number through the protected trigger. Chat renders compact demo labels.
+
+CHAT-15 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-16 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-17 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-18 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-19 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-20 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-21 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-22 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-23 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CHAT-24 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-03 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-04 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-06 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-07 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-08 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-09 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-10 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-11 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PUSH-12 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-09 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-10 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-11 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-12 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-13 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-14 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-15 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-16 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-17 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-18 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-19 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+UI-20 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADMIN-01 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADMIN-02 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADMIN-03 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADMIN-04 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADMIN-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADMIN-06 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADMIN-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADMIN-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADMIN-09 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADMIN-10 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADMIN-11 | PARTIAL
+Web admin APIs now require a separate session-bound email code after password/Google login. Codes expire in 5 minutes, allow 5 attempts, enforce cooldown/hour caps, reject replay/other sessions, and grant a 30-minute window. Email-OTP-only sessions cannot elevate by requesting another email code. This is additional email verification, not phishing-resistant MFA. Cloud-console MFA, stronger authenticators, non-admin sensitive workflows and an external immutable audit sink remain open.
+
+ADMIN-12 | PARTIAL
+Staff grants/removals are pending requests and require a different active owner within 24 hours. Self-approval, stale/expired requests and replay are blocked; actual changes revoke target sessions and are audited. No second owner is auto-promoted. Broader bulk/PII approval requirements still need scope decisions.
+
+ADMIN-13 | OPEN FAILURE
+No governed two-approver break-glass PII reveal workflow exists. Do not add an unprotected reveal button; decide whether it should exist at all.
+
+ADMIN-14 | PARTIAL
+Core user/booking/staff/history/vehicle and audit list email fields are masked. UUIDs remain for authorized operations. Full PII reveal/export governance, private document review and complete field-by-field minimization still need review.
+
+ADMIN-15 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PAY-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PAY-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PAY-03 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PAY-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PAY-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PAY-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PAY-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PAY-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PAY-09 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PAY-10 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+DATA-01 | PASS (LOCAL)
+Original V31 bytes are restored rather than repairing history. Existing-schema boot and fresh-schema DemoSeedIT/DatabaseMigrationIT now succeed through V38. Production history still needs comparison before deployment; no live checksum was overwritten.
+
+DATA-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+DATA-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+DATA-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+DATA-05 | PASS (LOCAL)
+V38 replaces generated phone-looking demo/QA contacts with explicit non-callable demo UUID identifiers and clears their synthetic phone-login values. Real account numbers stay unchanged. Old seeds cannot reintroduce a callable demo number through the protected trigger. Chat renders compact demo labels.
+
+DATA-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+DATA-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+DATA-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+DATA-09 | PASS (LOCAL)
+V38 replaces generated phone-looking demo/QA contacts with explicit non-callable demo UUID identifiers and clears their synthetic phone-login values. Real account numbers stay unchanged. Old seeds cannot reintroduce a callable demo number through the protected trigger. Chat renders compact demo labels.
+
+REL-01 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REL-02 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REL-03 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REL-04 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REL-05 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REL-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REL-07 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REL-08 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REL-09 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REL-10 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REL-11 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QA-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QA-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QA-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QA-04 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QA-05 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QA-06 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QA-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QA-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QA-09 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-01 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-02 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-03 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-04 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-05 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-06 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-07 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-08 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-09 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-10 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-11 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-12 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-13 | PASS (LOCAL)
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+STORAGE-14 | OPEN FAILURE
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+STORAGE-15 | NOT APPLICABLE
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+STORAGE-16 | BLOCKED
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+INJ-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-09 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-10 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-11 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-12 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-13 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+INJ-14 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MEDIA-01 | PARTIAL
+JPEG/PNG header spoofing/polyglot trailing content is removed by bounded decoding/re-encoding. SVG/HTML remain unsupported. PDF checks are still insufficient for a full active-content/polyglot safety claim.
+
+MEDIA-02 | PASS (LOCAL)
+JPEG/PNG uploads are decoded with dimension/pixel/concurrency limits, re-encoded without original image metadata, and kept within 2 MB. Allowed document kinds are bounded. PDF malware scanning and PDF sanitization are not covered by this image fix.
+
+MEDIA-03 | OPEN FAILURE
+Private document authorization/download headers exist, but malware quarantine and antivirus/content-scanning infrastructure are not configured. PDF handling especially still requires a safe publication/review policy.
+
+MEDIA-04 | PASS (LOCAL)
+JPEG/PNG uploads are decoded with dimension/pixel/concurrency limits, re-encoded without original image metadata, and kept within 2 MB. Allowed document kinds are bounded. PDF malware scanning and PDF sanitization are not covered by this image fix.
+
+MEDIA-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MEDIA-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MEDIA-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MEDIA-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PRIV-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PRIV-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PRIV-03 | OPEN FAILURE
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+PRIV-04 | OPEN FAILURE
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+PRIV-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PRIV-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PRIV-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PRIV-08 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PRIV-09 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PRIV-10 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PRIV-11 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+OPS-01 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+OPS-02 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+OPS-03 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+OPS-04 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+OPS-05 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+OPS-06 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+OPS-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+OPS-08 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+OPS-09 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+OPS-10 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PERF-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PERF-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PERF-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PERF-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PERF-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PERF-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PERF-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PERF-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+PERF-09 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+A11Y-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+A11Y-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+A11Y-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+A11Y-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+I18N-01 | OPEN FAILURE
+The application is currently English-first; complete Hindi string catalogs, pluralization, fonts and localized UI acceptance are not implemented. This is remaining product work, not a passed control.
+
+I18N-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+I18N-03 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+API-01 | OPEN FAILURE
+A complete authoritative OpenAPI specification, generated client contract tests and breaking-change merge detector are not implemented. Existing integration/client tests do not substitute for that requirement.
+
+API-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+API-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+API-04 | PARTIAL
+Authentication 429 responses carry Retry-After and clients report errors. Full per-endpoint retry timing, jitter/backoff and consistent retry envelopes still need implementation and end-to-end verification.
+
+API-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+API-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+API-07 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+API-08 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MOB-01 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MOB-02 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MOB-03 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MOB-04 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MOB-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MOB-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MOB-07 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MOB-08 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+MOB-09 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SC-01 | PARTIAL
+CI adds npm high/critical gates, packaged-Java OSV checks, pinned full-history Gitleaks and archived SBOM evidence. Full SAST, IaC, container and staging DAST coverage remains open.
+
+SC-02 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SC-03 | PARTIAL
+Docker bases and official CI actions are pinned to resolved digests/commits. Lockfiles are used by npm ci; Dependabot proposes version updates with a 14-day cooldown. Full install-script/registry policy, hosted branch controls and actual execution of the new CI workflow are not certified.
+
+SC-04 | PARTIAL
+The Docker runtime now uses a non-root account and immutable base digests. Local Docker engine was unavailable, so image execution, read-only filesystem enforcement, signing and deployment verification remain blocked.
+
+SC-05 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SC-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SC-07 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QRX-01 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QRX-02 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QRX-03 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QRX-04 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QRX-05 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QRX-06 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QRX-07 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QRX-08 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+QRX-09 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+IDN-01 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+IDN-02 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+IDN-03 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+IDN-04 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+IDN-05 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+IDN-06 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+IDN-07 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+IDN-08 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REV-01 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REV-02 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REV-03 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REV-04 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REV-05 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REV-06 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REV-07 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REV-08 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REV-09 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+REV-10 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RSK-01 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RSK-02 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RSK-03 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RSK-04 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RSK-05 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RSK-06 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RSK-07 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AGG-01 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AGG-02 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AGG-03 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AGG-04 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+AGG-05 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+DSC-01 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+DSC-02 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+DSC-03 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+DSC-04 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADQ-01 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADQ-02 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADQ-03 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADQ-04 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+ADQ-05 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEO-01 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEO-02 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEO-03 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+SEO-04 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CRY-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CRY-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CRY-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+CRY-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RES-01 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RES-02 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RES-03 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RES-04 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RES-05 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+RES-06 | NOT RUN
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GATE-01 | OPEN FAILURE
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+GATE-02 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GATE-03 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GATE-04 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GATE-05 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GATE-06 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GATE-07 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+POST-01 | NOT APPLICABLE
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+POST-02 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+POST-03 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-01 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-02 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-03 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-04 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-05 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-06 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-07 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-08 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-09 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-10 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-11 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-12 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-13 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-14 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-15 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-16 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-17 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-18 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-19 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-20 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-21 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-22 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-23 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-24 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+LEG-25 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-01 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-02 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-03 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-04 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-05 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-06 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-07 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-08 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-09 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-10 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-11 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-12 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-13 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-14 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+
+GOV-15 | BLOCKED
+Previous evidence/applicability retained; no new complete acceptance test for this requirement.
+

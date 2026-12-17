@@ -35,6 +35,8 @@ class AuthWebTest {
     @Autowired JwtEncoder encoder;
     @Autowired JwtDecoder decoder;
     @MockitoBean AuthService auth;
+    @MockitoBean AdminStepUp adminStepUp;
+    @MockitoBean LoginLimiter loginLimiter;
     @MockitoBean com.hoopr.admin.AdminService adminService;
     @MockitoBean com.hoopr.admin.AdminOperations adminOperations;
     @MockitoBean com.hoopr.admin.AdminAccess adminAccess;
@@ -95,13 +97,12 @@ class AuthWebTest {
                 .andExpect(result -> org.junit.jupiter.api.Assertions.assertEquals("Lax",
                         result.getResponse().getCookie("XSRF-TOKEN").getAttribute("SameSite")));
     }
-    @Test void registrationUsesValidationAndReturnsCreated() throws Exception {
-        when(auth.register(anyString(), anyString(), anyString(), org.mockito.ArgumentMatchers.any(com.hoopr.user.TravelPreference.class))).thenReturn(profile());
+    @Test void registrationRejectsClientPrivilegeFieldsAndMalformedInput() throws Exception {
         mvc.perform(write("register")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"alice@example.test\",\"password\":\"long-password-123\",\"fullName\":\"Alice\",\"role\":\"ADMIN\"}"))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.role").value("USER"));
-        verify(auth).register("alice@example.test", "long-password-123", "Alice", com.hoopr.user.TravelPreference.BOTH);
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(auth);
         mvc.perform(write("register")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"bad\",\"password\":\"\",\"fullName\":\"\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors").isArray());

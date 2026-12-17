@@ -1,0 +1,23 @@
+DEPLOYMENT ATTEMPT — 27 November 2026
+
+Result: No new frontend/backend deployment or APK completed.
+
+Expo:
+- Authenticated as ydvssgr11; configured team project accessible.
+- Attempted preview Android APK with --non-interactive --freeze-credentials.
+- EAS unexpectedly reported Created keystore. Command interrupted during fingerprinting.
+- Subsequent Android build:list returned []; no build queued.
+- New project also lacks uploaded google-services file environment configuration.
+- Original signing-key backup is still needed to preserve installed-app updates.
+- Do not use the newly generated key for the release without owner decision.
+
+Backend/frontend:
+- Dedicated Render browser tab requires GitHub authentication.
+- Read-only live DB check: V31 applied checksum -1871722824; current restored source checksum -1463320652.
+- Live latest migration is V31. Source includes V32 through V38.
+- Resolve V31 source/history discrepancy without blind Flyway repair, and prepare backup/maintenance rollout.
+- Configure persistent private chat encryption key ring before encrypted-storage deployment.
+- No live DB changes, source push, or Render deployment triggered.
+
+Next: restore Render login, recover original signing credentials, configure Firebase build file,
+reconcile deployed migration source, then deploy and verify health/chat before releasing APK.

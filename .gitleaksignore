@@ -1,0 +1,5 @@
+# Reviewed non-secret UUID idempotency keys in historical unit-test fixtures.
+# These are request retry identifiers, not API credentials. Exceptions apply only
+# to these exact historical findings; new commits and real credentials still fail.
+b361859f186deb9abe08ad5c1ccf9f1be14c7596:mobile/tests/groupWallet.test.mjs:generic-api-key:26
+b361859f186deb9abe08ad5c1ccf9f1be14c7596:mobile/tests/groupWallet.test.mjs:generic-api-key:40

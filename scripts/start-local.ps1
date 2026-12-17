@@ -32,6 +32,17 @@ $env:API_PROXY_TARGET='http://127.0.0.1:8081'
 $env:DB_USERNAME='hoopr'
 $env:DB_PASSWORD=$config.Password
 $env:JWT_SECRET=$config.Jwt
+$chatKeysPath = "$local\chat-storage-key-ring.json"
+if (-not (Test-Path -LiteralPath $chatKeysPath)) {
+  $chatKeyId = 'local' + [DateTime]::UtcNow.ToString('yyyyMMdd')
+  $chatKeyRing = @{activeKeyId=$chatKeyId;keys=@{$chatKeyId=[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))}}
+  $chatKeyText = $chatKeyRing | ConvertTo-Json -Depth 4
+  $keyStream = [IO.File]::Open($chatKeysPath,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+  try { $keyBytes=[Text.Encoding]::UTF8.GetBytes($chatKeyText);$keyStream.Write($keyBytes,0,$keyBytes.Length) } finally {$keyStream.Dispose()}
+}
+$chatKeys = Get-Content -LiteralPath $chatKeysPath -Raw | ConvertFrom-Json
+$env:CHAT_ENCRYPTION_ACTIVE_KEY_ID=$chatKeys.activeKeyId
+$env:CHAT_ENCRYPTION_KEYS=$chatKeys.keys | ConvertTo-Json -Compress
 $env:AUTH_COOKIE_SECURE='false'
 $env:FRONTEND_ORIGINS='http://localhost:5173'
 if (-not (Get-NetTCPConnection -LocalPort 8081 -State Listen -ErrorAction SilentlyContinue)) {

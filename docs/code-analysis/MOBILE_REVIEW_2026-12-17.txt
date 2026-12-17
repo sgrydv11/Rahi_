@@ -1,0 +1,111 @@
+MOBILE APP REVIEW - 17 December 2026
+
+SCOPE
+Expo SDK 54 / React Native 0.81 source and saved November 27 APK.
+This review does not rebuild or deploy an APK, mutate live data or send messages.
+
+ISSUES FIXED
+- Removed frontend DemoCard.tsx and mobile demoWallet.tsx: unreachable demo money screens.
+  Wallet continues to show Coming soon; no live payment behavior added.
+- Removed obsolete NotificationWelcome component; PermissionWelcome is the actual
+  combined contacts/location/notification onboarding. Preserved push registration/settings.
+- Removed unnecessary public exports for cities, periods, loadCheckout, Point,
+  RidePreferences; internal use and types remain intact.
+- Knip rerun after fixes: no findings in frontend or mobile.
+- Madge mobile rerun: zero runtime dependency cycles. Type-only cycles are excluded.
+
+TOOL APPLICABILITY AND NATIVE EQUIVALENTS
+1. Knip: applies to web AND Expo TypeScript. Explicit App.tsx entry required.
+   Performed: rerun after cleanup. PASS (zero findings).
+2. Madge: applies to both JS projects, not Java or native runtime behavior.
+   Performed: mobile static import-cycle analysis. PASS (zero runtime cycles).
+3. jscpd: applies across supported source languages including Java/TS/TSX.
+   Previous baseline: 27 short clone blocks / 2.18% of analyzed lines.
+   Reviewed largest blocks: controller boilerplate and analogous web/native chat
+   handling. No demonstrated defect; no forced abstraction across platforms.
+4. vite-bundle-visualizer: applies only to frontend Vite build, not Expo Metro.
+   Native equivalent here: production Metro/Hermes Android/iOS bundle export,
+   inspect emitted sizes/modules; for detailed source contribution use a
+   version-compatible Metro/Hermes analyzer and validated source maps.
+   Do not interpret compiled bytecode string size as source contribution.
+5. react-scan init: browser instrumentation only in this configured repo.
+   Native equivalent: React Native DevTools Components/Profiler with a development
+   build. Use release builds with Android Studio/Perfetto or Xcode Instruments
+   for device timing/memory; debug timings do not represent release performance.
+   Native runtime profiling BLOCKED: no connected adb device, no installed Android
+   SDK/emulator found at the standard location. No false performance measurements.
+
+APP TESTS
+- Mobile TypeScript: PASS.
+- Mobile unit/component harness: 44/44 PASS. Includes API/session behavior,
+  notification permission decisions/deep links, contact identity, wallet logic,
+  nearest city and dropdown label/select/empty-state behavior. These are mostly
+  isolated/mocked tests, not real-device end-to-end acceptance.
+- Expo Doctor: 18/18 checks PASS.
+- expo install --check: PASS, dependencies up to date for installed Expo SDK.
+- Frontend regressions after cleanup: 71/71 PASS; production build PASS.
+- Release config assertions: Hermes, backup disabled, R8/minification/resource
+  shrinking enabled and cleartext disabled. PASS for source configuration.
+- Saved APK: signature cryptographic verification PASS; package com.hoopr.app,
+  version 0.2.9/code 11, minSDK 24/targetSDK 36. Nondebuggable, backup/cleartext
+  disabled. Certificate SHA256 2a4c8269add4855c0128e7014f694f69d4624d38fa58b0b4c746898967e2184c.
+  Signer comparison used the certificate extracted from this artifact: self-
+  consistency only, NOT independent validation against the old trusted key.
+  APK SHA256 c07b1e0d4de436ef191fe20819334b4504074f9fa8e249242fbe250ff9334569.
+  This APK predates today's cleanup. Native functional acceptance is not claimed.
+- Fresh Android/iOS export and dependency advisory review: see final addendum.
+
+NATIVE TESTS STILL REQUIRED (DEVICE/EMULATOR)
+- Fresh install/update, cold start and crash-free resume; Android Back behavior.
+- Search route/date/seat selection and result scrolling under realistic volume.
+- Blank popup regression: all dropdown labels, chat menu/member list, booking stops.
+- Keyboard avoidance, font scaling, accessibility focus, screen rotation and safe areas.
+- Booking/cancel with test users and concurrency against an isolated backend.
+- Two-account chat send/reply, offline retry, ordering, unread and muted groups.
+- Contacts/location permission grant/deny/revoke and current city behavior.
+- Notifications foreground/background/terminated, deep links and logout cleanup.
+- Google sign-in using new APK certificate and verified Firebase/OAuth settings.
+- React render counts, JS/UI frame times, startup p95, memory growth/leaks and
+  battery/network behavior. Set numeric budgets before assigning pass/fail.
+- Network loss, backend timeout, token expiry, background process death/recovery.
+- iOS install/signing, keyboard, permissions and push on supported Apple devices.
+
+EVIDENCE
+.local/mobile-review-*.log: tests/build/doctor/SDK/APK reports (private working logs).
+docs/code-analysis/knip-*-after.json, madge-mobile-after.json: new static results.
+Previous REPORT.txt remains a historical baseline and is superseded by this report.
+
+REFERENCES
+https://docs.expo.dev/develop/tools/
+https://docs.expo.dev/more/expo-cli/
+https://reactnative.dev/docs/react-native-devtools
+https://reactnative.dev/docs/performance
+
+FINAL ADDENDUM - DEPENDENCY PATCH FOLLOW-UP
+Fresh source exports before dependency patch: Android Hermes 2,735,578 bytes; iOS 2,712,696 bytes. Both PASS. These are bytecode sizes, not download size or render timing.
+Initial npm audit --omit=dev: 23 entries (1 critical, 2 high, 19 moderate, 1 low).
+Applied npm audit fix --ignore-scripts without force; app postinstall and regression validation rerun separately.
+After patch audit: 19 entries (0 critical, 1 high, 18 moderate, 0 low).
+The high remaining package is tar. Moderate entries include SDK/tooling dependencies. Expo/React Native versions remain on SDK 54/RN 0.81.5.
+Remaining advisories are OPEN; no all-clear security claim. tar major upgrade requires compatibility verification; npm forced SDK changes were not applied.
+New verification logs use mobile-review-*-after.log.
+
+FINAL VERIFIED STATE (supersedes intermediate patch counts above)
+- npm audit fix introduced a nested React Native 0.89.1 alongside 0.81.5;
+  Doctor and Metro caught it. Resolved with exact react-native 0.81.5 override
+  and npm dedupe. Only one native version remains in the lockfile/installed tree.
+- Final TypeScript PASS; mobile 44/44 tests PASS; postinstall PASS.
+- Final Expo Doctor 18/18 PASS; SDK compatibility check PASS.
+- Final Android and iOS production Hermes exports PASS.
+- Final audit after SDK-compatible resolution: 33 package entries:
+  0 critical, 1 high (tar), 32 moderate, 0 low. Counts include transitive
+  propagation and SDK/tooling dependencies; they are not distinct exploit counts.
+  The earlier 19-entry scan used the incompatible duplicate-native tree and is
+  NOT the final result. Critical cross-spawn and high ws findings cleared;
+  high tar and moderate findings remain OPEN. Review mobile-audit-final.json.
+- Do not run npm audit fix --force to downgrade Expo or jump React Native SDK.
+  Remaining tar major-version and SDK/toolchain updates require dedicated
+  compatibility tests; no claim of complete vulnerability remediation.
+- Frontend 71/71 tests and production build passed after dead-code cleanup.
+- No new APK created; saved artifact checks apply to the prior signed APK.
+- Device/emulator runtime tests remain BLOCKED as listed above.

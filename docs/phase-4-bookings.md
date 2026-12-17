@@ -98,7 +98,7 @@ Business mutations require Bearer authentication; refresh cookies alone do not a
 
 ## Build and run
 
-Full prerequisites, ignored .env loading and database provisioning remain in [SETUP.md](../SETUP.md). No new secrets or environment variables are introduced. Keep DB_URL/DB_USERNAME/DB_PASSWORD/JWT_SECRET and existing cookie/origin settings configured privately.
+Full prerequisites, ignored .env loading and database provisioning remain in [SETUP.md](SETUP.md). No new secrets or environment variables are introduced. Keep DB_URL/DB_USERNAME/DB_PASSWORD/JWT_SECRET and existing cookie/origin settings configured privately.
 
 ```powershell
 # Backend terminal; privately configure existing application env vars first

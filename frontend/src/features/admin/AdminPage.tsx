@@ -6,6 +6,7 @@ import {authenticatedRequest,errorMessage,logout} from '../auth/auth';
 import {Icon} from '../../app/Icon';
 import './admin.css';
 import {AdminExtra,type StaffAccess} from './AdminExtra';
+import {AdminVerification} from './AdminVerification';
 
 export function AdminPage() {
  const {user,loading}=useAuth();
@@ -14,7 +15,7 @@ export function AdminPage() {
  if(loading)return <main className="page" role="status">Checking administrator access…</main>;
  if(!user)return <Navigate to="/login" replace state={{from:'/admin'}}/>;
  if(user.role!=='ADMIN')return <main className="page"><h1>Administrator access required</h1><p>This account cannot access administration.</p><Link to="/profile">Go to your account</Link></main>;
- return <AdminWorkspace key={user.id} email={user.email}/>;
+ return <AdminVerification key={user.id}><AdminWorkspace key={user.id} email={user.email}/></AdminVerification>;
 }
 
 function AdminWorkspace({email}:{email:string}) {

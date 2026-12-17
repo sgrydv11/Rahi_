@@ -1,0 +1,20 @@
+APK BUILD — 27 November 2026
+
+Owner selected NEW signing key for this release.
+Project: @ydvssgr11s-team/sagar-yadav
+Build ID: a076e4ff-7c72-44f1-9b82-8cdbddd369af
+URL: https://expo.dev/accounts/ydvssgr11s-team/projects/sagar-yadav/builds/a076e4ff-7c72-44f1-9b82-8cdbddd369af
+Profile: preview (standalone Android APK)
+Version: 0.2.9 (11)
+API: https://rahi-1-c3vn.onrender.com/api/v1
+Submitted local working tree, including uncommitted changes. EAS commit label alone does not identify the full uploaded source.
+Checks: 37 mobile tests passed; TypeScript check passed.
+GOOGLE_SERVICES_JSON created as a secret file variable in project preview environment.
+New signing certificate requires old app uninstall and Google OAuth certificate registration.
+FCM sending credential connection on this new Expo project is not verified.
+Backend/frontend deployment was not performed; live V31 checksum mismatch remains unresolved.
+Initial build status: IN_PROGRESS. Download artifact pending.
+
+Final status: FINISHED (Expo).
+APK: https://expo.dev/artifacts/eas/zo5mhElbR0TtmWYDAisnyqqERdMcX4UyzNLqScoya84.apk
+Downloaded APK verified as ZIP with AndroidManifest.xml and classes.dex. SHA256: AECCA4FD9FFE167A62E1DFF82496F0F9828628F04550CAA16A687AF2A52143D9

@@ -430,3 +430,18 @@ Completed in source/local QA: reference-style group list with persistent private
 ## 18 November 2026 — frontend/backend deployment completed
 
 Deployed runtime d0a2741 from app_v1 to https://rahi-1-c3vn.onrender.com. Render reports Live; production schema upgraded to V29. Isolated demo wallet enabled, sender label updated to FlexiRides, 195 backend tests and GitHub CI passed. Live UI/API checks passed; existing user sessions preserved. Merchant keys, owner approval of draft policies and a new APK/device check remain pending. See [deployment record](docs/deployment-2026-11-18.md).
+
+## 26 November 2026 — security remediation (local, not deployed)
+
+Verified 237 backend tests, 71 web tests, 37 native tests, client builds/type checks,
+packaged API/current-web smoke and a full 67-commit redacted history scan. Added
+verification gates, persistent abuse budgets, administrator step-up and two-owner
+staff changes, append-only audit protection, bounded image/JSON handling,
+non-callable demo identifiers, dependency patches and build/SBOM security gates.
+
+Production approval remains blocked. Required follow-up includes owner-approved
+policies/retention, a second trusted owner, erasure/export, live infrastructure and
+secret rotation, attestation, PDF scanning, native/device/browser acceptance,
+OpenAPI/contract coverage, localization and operational drills. No live database,
+deployment, Git push or signed APK build was performed in this remediation run.
+See [all 492 checklist IDs and continuation details](docs/security/REMEDIATION_STATUS_2026-11-26.txt).

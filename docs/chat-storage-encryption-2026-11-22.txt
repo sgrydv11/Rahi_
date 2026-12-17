@@ -1,0 +1,98 @@
+FLEXIRIDES — BACKEND CHAT ENCRYPTION AT REST
+22 November 2026
+
+SCOPE CHOSEN BY OWNER
+Backend-side storage encryption. Copying and screenshots remain allowed.
+Earlier E2EE/new-device/invite-only/history questions are superseded for this
+task; there is no device-key system or end-to-end encryption claim.
+
+PROTECTION AND LIMIT
+Message bodies in PostgreSQL use AES-256-GCM through Java's standard JCE, with
+random 96-bit nonces, 128-bit authentication tags and versioned key identifiers.
+Authenticated context binds sender, client message ID, group, ride and original
+reply reference. A separate immutable reply context preserves decryption if its
+quoted parent is later deleted; changed non-null reply targets are rejected.
+
+Database-only access/dumps no longer reveal migrated message text without the
+server key. The server decrypts for authorized chat members over HTTPS, including
+their chat-list previews and quoted replies. IDs, participants, timestamps, route
+and other metadata are not encrypted by this feature. Someone controlling both
+server key/runtime and database can still decrypt. This is NOT E2EE.
+
+IMPLEMENTED
+- Chat writes encrypted before INSERT. Plaintext storage writes rejected by DB
+  trigger. API DTOs remain compatible with existing authenticated chat clients.
+- Decryption only on authorized chat read paths; active-account/membership,
+  ownership, rate limits, idempotency and moderation behavior retained.
+- Random nonce per encryption; modification/context substitution fails closed.
+  No fallback that returns raw plaintext/ciphertext on authentication failure.
+- V33 changes body storage and adds encryption version/original reply context.
+- Startup migration strategy runs Flyway, checks stored key IDs, and encrypts
+  legacy records in resumable 100-row transactions before normal startup.
+  Hidden and older retained messages are included, not just seven visible days.
+- Missing/invalid key configuration stops startup. Missing historical keys stop
+  startup backfill/read availability rather than silently exposing/losing text.
+- Key ring supports active-key rotation while retaining reads using older keys.
+  Removing an old key requires re-encryption/retention work; no automatic key
+  deletion or old-key re-encryption job is claimed.
+- Notifications remain generic and admin chat views remain metadata-only.
+- Public test keys exist only as test/CI fixtures. Production has no key default.
+- scripts/generate-chat-storage-key.py creates a random private local key ring,
+  refuses overwriting and never prints its contents. A local key was generated
+  under ignored .local; no secret was sent to an external service or Git.
+
+DEPLOYMENT — NOT YET APPLIED LIVE
+1. Back up the database and separately preserve the private key ring in an
+   access-controlled secret manager. Old backups, WAL/replicas and old/dead disk
+   tuples may contain prior plaintext; coordinate approved retention/storage
+   cleanup with the hosting provider rather than claiming retroactive erasure.
+2. Set these directly as backend secret variables, never public Expo/Vite env:
+   CHAT_ENCRYPTION_ACTIVE_KEY_ID = the activeKeyId in the private key-ring file.
+   CHAT_ENCRYPTION_KEYS = JSON object matching that file's keys object.
+   Preserve those exact values across restarts/redeployments. Do not regenerate
+   on startup, paste keys into chat, or use the public all-zero test fixture.
+3. Use a maintenance rollout: stop old chat writers/readers before V33/backfill.
+   Old backend binaries cannot decode the new storage and their plaintext writes
+   are intentionally rejected. This is not a zero-downtime mixed-version change.
+4. Deploy with both secrets present. Flyway/backfill must finish successfully.
+   With the optional isolated profile, backfill uses the migration datasource;
+   normal queries use the runtime datasource. Test this separation in staging.
+5. Verify zero version-0 records and encrypted envelopes, no message content in
+   admin/push, and real message/reply/group preview/retry/cancellation behavior.
+   Check health and authorized/unauthorized HTTP behavior before reopening chat.
+6. Rollback needs a key-aware binary and planned database restore/migration.
+   Do not point an old binary at encrypted bodies or repair Flyway checksums.
+
+READ-ONLY DATABASE CHECK (counts only, no content)
+SELECT body_encryption_version, count(*) FROM chat_messages
+GROUP BY body_encryption_version;
+SELECT count(*) AS malformed_envelopes FROM chat_messages
+WHERE body_encryption_version<>1 OR body NOT LIKE 'enc:v1:%';
+
+REMAINING BACKEND SECURITY WORK
+Production runtime DB role is still overprivileged, as found in the earlier
+security audit. The isolated profile/operator provisioning scripts exist but
+were not applied live. Strict script CSP enforcement, staff MFA, distributed
+rate limiting, external audit storage and remaining dependency findings are
+separate open items; storage encryption does not solve them.
+
+VERIFICATION
+Final test results are appended after completion. No live encryption migration,
+Render deployment, account/session change or APK release is part of this local
+implementation. No screenshot/copy restrictions were introduced.
+
+VERIFIED RESULTS — 22 NOVEMBER 2026
+- Full backend regression: 217 tests passed before the final reply-context guard.
+- Final affected-suite package run: 70 tests passed; final key-material/startup
+  guard package run: 9 tests passed. Latest class reports aggregate 218 tests,
+  zero failures/errors. Counts overlap and must not be added as separate tests.
+- Coverage includes Unicode, fresh nonces, ciphertext/context tampering, missing/
+  wrong/rotated keys, legacy backfill/idempotency, rejection of plaintext writers,
+  messages/replies/previews, parent deletion, administrative privacy and push.
+- Packaged-server HTTP smoke passed on an isolated local DB using the privately
+  generated key, proving encrypted DB storage, readable authorized messages,
+  quoted replies, group previews, retry deduplication and anonymous rejection.
+- Source/artifact checks passed; actual generated key absent from publishable
+  source files. Startup helper syntax validated; key file remains ignored.
+- Earlier privacy-phase web 71/native 37 tests, types and web build passed.
+- No live database changes, production secret upload, deployment or APK release.

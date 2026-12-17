@@ -114,7 +114,7 @@ class AuthenticationIT {
         mvc.perform(get("/api/v1/rides/me").header("Authorization","Bearer "+login.access.accessToken())).andExpect(status().isUnauthorized());
     }
     @Test void passwordLockoutPersistsAcrossRequestsAndBothIdentifiers() {
-        jdbc.update("UPDATE users SET mobile_number='+919876543219' WHERE id=?",userId);
+        jdbc.update("UPDATE users SET mobile_number='+919876543219',mobile_verified=true WHERE id=?",userId);
         for(int i=0;i<5;i++)assertEquals(401,assertThrows(AuthFailure.class,()->auth.login(email,"incorrect")).status);
         assertEquals(5,jdbc.queryForObject("SELECT failed_login_count FROM users WHERE id=?",Integer.class,userId));
         assertEquals(401,assertThrows(AuthFailure.class,()->auth.login("9876543219","test-password-long")).status);

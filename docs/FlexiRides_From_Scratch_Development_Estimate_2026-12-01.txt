@@ -1,0 +1,219 @@
+FLEXIRIDES — FROM-SCRATCH DEVELOPMENT ESTIMATE
+Mobile app + responsive website + backend + database + web admin portal
+Prepared: 1 December 2026 | Currency: INR | Version: 1.0
+
+PURPOSE AND BASIS
+Estimate to rebuild the agreed product from an empty repository, including its
+web-only admin portal. Based on the current repository features and recorded
+requests; this is not the effort remaining on the existing codebase, a live
+security certification, a fixed-price quotation, or a promise of defect-free code.
+All figures are planning assumptions requiring scope sign-off and discovery.
+Person-hours include all disciplines; parallel work reduces elapsed time, not effort.
+
+1. BASE PRODUCT SCOPE
+- Responsive consumer website and one shared React Native Android/iOS codebase.
+- Email/password and verified email OTP flows, Google sign-in, secure sessions,
+  resend timer, validation and password visibility controls. Mobile number capture;
+  SMS OTP excluded until a provider is configured.
+- Driver, Passenger and Both travel types; profile and named regular routes.
+- Vehicle records and private driving licence, RC and insurance submissions;
+  authorized manual staff review, expiry and rejection handling.
+- Cities and pickup/drop catalogs for Indore, Ujjain, Dewas and Pithampur.
+- Offer rides, schedules, 1–4-seat passenger selection, women-only option,
+  route/date search, sorting/filtering, driver and vehicle details.
+- Boarding/drop selection only when booking; passenger name, age and gender;
+  approval flow, cancellation, seat consistency, ratings and genuine reviews.
+- Route groups, join/leave, members, pin/mute, compact messages, reply gestures,
+  quotes, unread counts, date groups and seven-day visible history.
+- Message storage encryption with server-managed keys and authorized reads.
+  This is encryption at rest, NOT end-to-end encryption; the server can decrypt.
+- Push notifications, email delivery, permission onboarding and notification links.
+- Wallet shows Coming soon. No real funds, settlement or payouts in base scope.
+- APK distribution/download link, web deployment and iOS signing/build preparation.
+  Public store review approval is outside the team's control.
+
+2. WEB-ONLY ADMIN PORTAL — INCLUDED
+Roles (separate from consumer Driver/Passenger/Both):
+- Owner: staff membership, role approvals and platform oversight.
+- Operations: users, rides, bookings, vehicle blocks and verification review.
+- Support: limited customer/ride/booking investigation.
+- Moderator: reports and message metadata/action review under privacy policy.
+- Finance Viewer: booking amounts and demo/record summaries; no payouts.
+- Analyst: aggregate business metrics without unnecessary customer details.
+- Security Auditor: audit/service status views and operational evidence.
+
+Features:
+- Admin authentication, additional verification and server-enforced permissions.
+- User search, account status/history and audited suspension/reactivation.
+- Ride/booking registry, manifests, status history, filters and pagination.
+- Vehicle and document verification queues, decisions and audit reasons.
+- Group/member oversight and abuse handling; admin message bodies remain private
+  under the selected backend encryption design; metadata/report-based review.
+- Dashboard: registrations, routes, offers, seats, booking/cancellation trends.
+- Notification failures/retries, service health and credential presence flags.
+- Staff changes with protected owner access and two-owner approval where required.
+- Audit trail and bounded exports with access checks and privacy controls.
+- Financial screens explicitly distinguish booking value from collected revenue.
+  Bank reconciliation is excluded without a live payment implementation.
+
+Admin estimate allocation (included in line 11, not additional):
+Access/roles/verification 40–60h; dashboard/analytics 40–60h;
+user/ride/booking operations 55–80h; vehicle review 30–45h;
+community/service/audit/finance views 35–55h; responsive admin QA 20–30h.
+Total: 220–330h. Wider cross-system QA remains in line 14.
+
+3. PROPOSED TECHNOLOGY
+Web/admin: React + TypeScript + Vite, shared design and navigation components.
+Mobile: React Native + Expo, EAS Android/iOS builds, native secure token storage.
+API: Java 21 + supported Spring Boot/Spring Security release, REST APIs.
+Data: PostgreSQL + Flyway; private document storage and controlled access.
+Infrastructure: Docker, GitHub CI, Render or equivalent paid production hosting.
+Integrations: Google OAuth, email API (such as Brevo), Firebase/FCM + Expo Push.
+Dependencies and supported versions must be rechecked at project kickoff.
+
+4. EFFORT BREAKDOWN
+01. Discovery, requirements and acceptance criteria
+    60–90 person-hours
+02. Design system, UX flows and responsive prototypes
+    100–150 person-hours
+03. Architecture, database, environments and CI/CD
+    80–120 person-hours
+04. Authentication, email OTP, Google login and sessions
+    100–150 person-hours
+05. Profiles, Driver/Passenger/Both and travel preferences
+    60–90 person-hours
+06. Vehicles, licence/RC/insurance upload and admin review
+    90–140 person-hours
+07. Offer/search rides, cities, stops, seats, sorting and filters
+    130–190 person-hours
+08. Booking, passenger details, concurrency, cancellations and ratings
+    140–210 person-hours
+09. Group chat, replies, membership, unread state and storage encryption
+    160–240 person-hours
+10. Push/email notifications, permissions and deep links
+    80–130 person-hours
+11. Web-only admin portal and operational analytics
+    220–330 person-hours
+12. Android/iOS native polish, contacts, location and accessibility
+    80–120 person-hours
+13. Security hardening, privacy controls and retention
+    100–160 person-hours
+14. Independent QA, integration, device and load testing; defect fixes
+    180–270 person-hours
+15. Production deployment, database migration and restore drill
+    50–80 person-hours
+16. Documentation, training and handover
+    30–50 person-hours
+
+Base effort: 1,660–2,520 person-hours.
+Contingency for device/provider issues and integration rework: 20%.
+Budgeted total including contingency: 1,992–3,024 person-hours.
+Contingency is not a reserve for adding new product features.
+
+5. DEVELOPMENT COST — ASSUMPTIONS, NOT MARKET QUOTATIONS
+Illustrative blended delivery rate: INR 1,000 per person-hour.
+Base cost at that rate: INR 1,660,000–2,520,000.
+Including 20% contingency: INR 1,992,000–3,024,000.
+
+Rate sensitivity, with the same budgeted hours:
+INR 750/hour: INR 1,494,000–2,268,000.
+INR 1,500/hour: INR 2,988,000–4,536,000.
+These amounts exclude GST/taxes, provider fees, hardware and legal services.
+Rate is blended across engineering, design, QA and delivery management.
+Do not add separate base admin charges: admin is already included above.
+
+6. TEAM AND ELAPSED TIMELINE
+Suggested delivery team:
+- One backend engineer.
+- One mobile/web engineer.
+- One shared frontend/admin engineer and UX contributor.
+- Part-time QA and DevOps/security support.
+Approximate effective capacity: 120–150 delivery hours/week across the team.
+Capacity-only envelope: roughly 13–25 weeks.
+Practical planning window: 18–28 calendar weeks, including sequencing and UAT.
+One full-time generalist at 30 delivery hours/week: roughly
+66–101 weeks; a solo build is materially slower.
+
+Overlapping roadmap (not additive durations):
+Weeks 1–2: discovery, acceptance criteria, architecture and environment access.
+Weeks 2–5: design system, auth, profiles and base admin permissions.
+Weeks 4–10: vehicle verification, ride offer/search and city catalogs.
+Weeks 7–14: booking lifecycle, concurrency, ratings and admin operations.
+Weeks 10–18: group messaging, push, analytics and privacy hardening.
+Weeks 16–24: integration/device/load tests, fixes and staged UAT.
+Weeks 24–28: remaining contingency, launch checks, restore drill and handover.
+Critical path: requirements -> auth/data model -> rides -> booking -> end-to-end
+QA -> production launch. Credential and store delays can extend calendar time.
+This is an estimate, not a commitment to finish within an account usage limit.
+
+7. OPTIONAL ADDITIONS — EXCLUDED FROM BASE
+Effort excludes an additional 20% contingency; apply it when budgeting add-ons.
+- SMS OTP and abuse controls: 40–70h + provider account/consent/template setup.
+- One live payment gateway, add-money ledger, webhook security and refunds:
+  100–160h. Real withdrawals/payouts and regulatory review are separate.
+- Second live payment gateway: additional 60–100h.
+- Real withdrawal/payout workflow and reconciliation: 100–180h, subject to
+  merchant eligibility, KYC and legal review; no assumed provider approval.
+- End-to-end encrypted chat with device keys/recovery/membership key changes:
+  200–350h; changes server search/moderation/recovery capabilities.
+- Live GPS trip tracking/maps: 100–180h + maps/location service usage charges.
+- Commercial anti-tamper/RASP integration and device testing: 60–120h + licence.
+- Car rental module: separate scope and quote; remains Coming soon.
+- Public App Store/Play Store submission support: 30–50h + account fees.
+
+8. THIRD-PARTY AND RUNNING COSTS — SEPARATE ALLOWANCES
+Budget allowance only; no current vendor price or free-tier guarantee is claimed.
+- Small production API, DB, private storage and backups: INR 5,000–20,000/month.
+- Logs/monitoring/email/build consumption reserve: INR 2,000–10,000/month,
+  depending on volume and purchased plans; confirm overlap with hosting plans.
+- Domain: allowance INR 1,000–2,500/year.
+- Apple/Google publishing accounts, EAS paid usage, SMS, maps, gateway charges,
+  RASP licences and external security audit: at vendor quote when purchased.
+- Ongoing maintenance: plan 30–50 hours/month, approximately INR 30,000–50,000
+  at the illustrative rate. Hosting/provider charges and new features excluded.
+No procurement, recurring subscription or payment is authorized by this estimate.
+
+9. DEPENDENCIES AND ASSUMPTIONS
+Owner supplies approved branding, policies, support contact and real content;
+provider accounts, verified email sender/domain, Google OAuth configuration,
+FCM credentials, signing key decision, hosting/database and store access.
+Two authorized owner accounts are needed for the planned dual approval workflow.
+Business/merchant KYC is the owner's responsibility; do not use invented details.
+Carpool legality, insurance obligations and privacy/IP documents need local counsel.
+There is no reliable technical promise of an anti-LLM trap or unbreakable app.
+Free hosting/trial quotas are not assumed suitable for production availability.
+Scope assumes one language, INR and Indian route/time conventions, no fleet
+management, no live GPS, no government document-verification API and no bank KYC.
+Load acceptance target must be agreed during discovery; estimate assumes an
+initial small regional launch, not nationwide scale or a contractual uptime SLA.
+
+10. ACCEPTANCE AND RELEASE GATES
+- Agreed flows pass on web desktop/tablet/mobile and representative Android/iOS
+  devices, including keyboard, dropdown, popup, date and permission interactions.
+- Concurrent bookings never oversell; cancellation and retries remain consistent.
+- OTP expiry/rate limits, server authorization, admin permissions and session
+  revocation pass positive and negative tests.
+- Messages/replies, membership, unread counts and foreground/background push
+  pass tests on real devices with production-like credentials.
+- Storage encryption, private upload access, backups and restore are verified;
+  migration rehearsal and rollback procedures are documented.
+- Performance and security acceptance criteria agreed and met; no unresolved
+  critical/high release blockers without explicit owner risk acceptance.
+- UAT approved, signed artifacts delivered, runbook and training completed.
+- A 30-day defect correction period may be negotiated into the contract;
+  it is not an existing service commitment created by this planning document.
+
+11. DELIVERABLES AND CHANGE CONTROL
+Source for app/web/admin/API, schema migrations and seed scripts, CI checks,
+test evidence, Android APK and iOS build instructions, deployment/runbook,
+API/architecture documentation, admin training and private credential handover.
+Private signing keys and provider secrets are never committed to Git.
+Suggested milestone payments: discovery/design 15%, foundation 20%, rides and
+booking 25%, chat/admin 20%, accepted release/handover 20%; negotiate separately.
+New features require effort/cost/calendar impact review before commitment.
+Re-estimate after the first two discovery weeks and after acceptance of designs.
+
+RECOMMENDED PLANNING RESERVE
+Use approximately INR 3,024,000 at INR 1,000/hour and up to 28 weeks
+for the base scope, with optional integrations and recurring costs separate.
+This reserve is a planning ceiling for the stated assumptions, not a fixed quote.

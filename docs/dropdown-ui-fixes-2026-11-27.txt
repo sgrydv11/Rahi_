@@ -1,0 +1,26 @@
+UI FIXES — 27 November 2026
+
+Requested: remove boarding/drop-off controls from Find Ride; fix blank dropdown and popup labels.
+
+Changes:
+- Find Ride has no boarding/drop-off selectors; removed stale stop state resets.
+- Boarding/drop-off selectors remain in SeatBooking.
+- Shared SelectField gives every option a visible label (fallback when missing), removes duplicate values,
+  shows selected row highlight and checkmark, and reports an empty list explicitly.
+- Legacy Dropdown uses the same selector; bounded scrolling and non-collapsible panel avoid oversized menus.
+- Typography has explicit default size and dark navy text.
+- All eight native popup call sites share Android hardware acceleration and no fade animation.
+
+Verification:
+- 44 mobile tests pass, including seven new regression checks.
+- TypeScript check passes.
+- Android/iOS bundle export pending at report creation.
+- No updated APK created, deployed, or physically tested for these changes.
+- The screenshots show controls/styles that differ from the current source; installed artifact/version not independently verified.
+- Android popup rendering change is a mitigation requiring confirmation on-device, not a demonstrated root-cause diagnosis.
+
+Final verification: Android and iOS bundle exports both passed.
+
+Updated APK build FINISHED: ee9a232b-8a4d-4de4-839d-5fb27e1e64ad
+APK: https://expo.dev/artifacts/eas/GhGVsienx8Eh9rUpEbiTCwiGJN0V9p56_s5pC2c8VBg.apk
+Signed with the same new Expo key as the earlier November 27 APK. On-device verification remains pending.

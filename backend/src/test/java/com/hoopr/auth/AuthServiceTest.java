@@ -71,6 +71,7 @@ class AuthServiceTest {
         assertEquals(saved.getValue().sessionId.toString(),claims.getValue().getClaims().getClaim("sid"));
     }
     @Test void mobileLoginNormalizesIndianAndInternationalNumbers() {
+        user.mobileVerified=true;
         when(users.findForLoginByMobileNumber("+919876543210")).thenReturn(Optional.of(user));
         assertEquals(user.id, service.login("9876543210", "long-password-123").access.user().id());
         assertEquals(user.id, service.login("+91 98765-43210", "long-password-123").access.user().id());
@@ -115,7 +116,7 @@ class AuthServiceTest {
         when(users.findForLoginByMobileNumber("+919876543210")).thenReturn(Optional.of(user));
         for(int i=0;i<5;i++)assertEquals(401,assertThrows(AuthFailure.class,()->service.login(user.email,"wrong")).status);
         assertEquals(5,user.failedLoginCount);
-        assertEquals(now.plusSeconds(900),user.loginLockedUntil);
+        assertEquals(now.plusSeconds(30),user.loginLockedUntil);
         assertEquals(401,assertThrows(AuthFailure.class,()->service.login("9876543210","long-password-123")).status);
         var later=new AuthService(users,profiles,sessions,tokens,passwords,encoder,settings,Clock.fixed(now.plusSeconds(900),ZoneOffset.UTC));
         later.login(user.email,"long-password-123");
@@ -124,19 +125,22 @@ class AuthServiceTest {
     @Test void bcryptByteLimitIsEnforced() {
         assertThrows(AuthFailure.class, () -> service.register("new@example.test", "é".repeat(37), "Name"));
     }
-    @Test void successfulLoginsReleaseOnlyTheirOwnAttemptAndKeepFailureProtection() {
-        var limiter = new LoginLimiter(Clock.fixed(now, ZoneOffset.UTC));
-        for (int i=0; i<30; i++) { limiter.check("shared-ip"); limiter.succeeded("shared-ip"); }
-        for (int i=0; i<19; i++) limiter.check("shared-ip");
-        limiter.check("shared-ip"); limiter.succeeded("shared-ip");
-        limiter.check("shared-ip");
-        assertEquals(429, assertThrows(AuthFailure.class, () -> limiter.check("shared-ip")).status);
+    @Test void unverifiedPhoneCannotAuthenticateEvenWithTheCorrectPassword() {
+        when(users.findForLoginByMobileNumber("+919876543210")).thenReturn(Optional.of(user));
+        assertEquals(401,assertThrows(AuthFailure.class,()->service.login("9876543210","long-password-123")).status);
+        assertNotNull(service.login(user.email,"long-password-123"));
     }
-    @Test void limiterCapsAttemptsAndExpires() {
-        var clock = mock(Clock.class); when(clock.instant()).thenReturn(now);
-        var limiter = new LoginLimiter(clock);
-        for (int i = 0; i < 20; i++) limiter.check("127.0.0.1");
-        assertEquals(429, assertThrows(AuthFailure.class, () -> limiter.check("127.0.0.1")).status);
-        when(clock.instant()).thenReturn(now.plusSeconds(901)); limiter.check("127.0.0.1");
+    @Test void successfulLoginUpgradesAnOutdatedBcryptCost() {
+        user.passwordHash=new BCryptPasswordEncoder(4).encode("long-password-123");
+        var stronger=new BCryptPasswordEncoder(5);
+        var upgraded=new AuthService(users,profiles,sessions,tokens,stronger,encoder,settings,Clock.fixed(now,ZoneOffset.UTC));
+        upgraded.login(user.email,"long-password-123");
+        assertFalse(stronger.upgradeEncoding(user.passwordHash));
+        assertTrue(stronger.matches("long-password-123",user.passwordHash));
+    }
+    @Test void phoneAliasesNormalizeButMalformedIndianNumbersAreRejected() {
+        for(String input:List.of("09876543210","00919876543210","+91 98765-43210","9876543210"))
+            assertEquals("+919876543210",EmailOtpService.mobile(input));
+        assertThrows(AuthFailure.class,()->EmailOtpService.mobile("+9112345"));
     }
 }

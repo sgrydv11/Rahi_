@@ -16,7 +16,10 @@ public class AdminOperationsController {
  @GetMapping("/access") public Object access(@AuthenticationPrincipal Jwt jwt){return service.access(actor(jwt));}
  @GetMapping("/staff") public Object staff(@AuthenticationPrincipal Jwt jwt){return service.staff(actor(jwt));}
  public record Role(@NotBlank String role,@NotBlank String expectedRole,@NotBlank @Size(min=10,max=500) String reason){}
- @PostMapping("/staff/{id}") public void role(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id,@Valid @RequestBody Role body){service.staffRole(actor(jwt),id,body.role(),body.expectedRole(),body.reason());}
+ @PostMapping("/staff/{id}") public Object role(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id,@Valid @RequestBody Role body){return service.requestStaffRole(actor(jwt),id,body.role(),body.expectedRole(),body.reason());}
+ @GetMapping("/staff-requests") public Object requests(@AuthenticationPrincipal Jwt jwt){return service.staffRequests(actor(jwt));}
+ public record Decision(@NotNull Boolean approve,@NotBlank @Size(min=10,max=500) String reason){}
+ @PostMapping("/staff-requests/{id}") public void decide(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id,@Valid @RequestBody Decision body){service.decideStaffRole(actor(jwt),id,body.approve(),body.reason());}
  @GetMapping("/users/{id}/history") public Object history(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id){return service.history(actor(jwt),id);}
  @GetMapping("/analytics") public Object analytics(@AuthenticationPrincipal Jwt jwt,@RequestParam(defaultValue="30") int days){return service.analytics(actor(jwt),days);}
  @GetMapping("/vehicles") public Object vehicles(@AuthenticationPrincipal Jwt jwt,@RequestParam(defaultValue="0") int page){return service.vehicles(actor(jwt),page);}

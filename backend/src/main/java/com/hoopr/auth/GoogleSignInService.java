@@ -51,6 +51,6 @@ public class GoogleSignInService {
             user.updatedAt = clock.instant();
             users.saveAndFlush(user);
         }
-        return auth.newSession(user);
+        return auth.newSession(user,"GOOGLE");
     }
 }

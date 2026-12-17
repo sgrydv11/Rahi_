@@ -90,8 +90,8 @@ class EmailOtpIT {
         var verified=otp.verify(challenge.challengeId(),code.get());
         assertEquals(email,verified.access.user().email());
         assertEquals(email,auth.login(email,password).access.user().email());
-        assertEquals(email,auth.login(mobile,password).access.user().email());
-        assertEquals(email,auth.login(mobile.substring(3),password).access.user().email());
+        assertThrows(AuthFailure.class,()->auth.login(mobile,password));
+        assertThrows(AuthFailure.class,()->auth.login(mobile.substring(3),password));
         assertThrows(AuthFailure.class,()->otp.verify(challenge.challengeId(),code.get()));
     }
     @Test void registrationNeverReplacesAnExistingAccountsPassword() {

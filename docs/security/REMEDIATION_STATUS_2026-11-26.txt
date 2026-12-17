@@ -1,0 +1,2194 @@
+FLEXIRIDES — SECURITY REMEDIATION AND CONTINUATION TRACKER
+26 November 2026
+
+STATUS: LOCAL REMEDIATION VERIFIED; PRODUCTION SIGN-OFF REMAINS BLOCKED.
+The app is not claimed perfect, certified or fully production-ready. All 492 baseline IDs remain accounted for below.
+No production database writes, credential rotations, Git push, hosted deployment or new APK were performed.
+
+VERIFIED RESULTS
+Backend: 237 unit/integration tests passed with patched dependencies; executable package built.
+Frontend: 71 tests passed; TypeScript/Vite production build passed.
+Mobile: 37 tests and TypeScript passed; Android and iOS Hermes bundle exports passed. These are not signed APK/IPA builds.
+Packaged local server: health 200; unauthenticated private/chat/admin/debug routes 401; hostile Origin rejected.
+Packaged HTML matches the tested frontend and enforces the script CSP; owned smoke server was stopped.
+Git history: all 67 commits scanned with pinned Gitleaks 8.30.1. Two exact historical UUID idempotency fixtures are documented non-credential exceptions.
+Working-tree baseline and dependency/asset metadata inventory passed; this is not a legal licence clearance.
+Npm: frontend 0 reported advisories; mobile 0 high/critical, 15 moderate package entries remain.
+Java: 76 packaged libraries mapped; patches remove the prior Jackson/Tomcat/JDBC/Log4j matches.
+Two conditional Spring matches remain visible: XSLT views and SSE view-fragment rendering are absent and banned by the CI source gate.
+Primary conditions: https://spring.io/security/cve-2026-47884/ and https://spring.io/security/cve-2026-47890/
+Those features require a fixed framework before being introduced. No unconditional zero-CVE claim is made.
+Docker engine was unavailable; the pinned non-root image definition was not executed locally.
+Full current device/viewport/background push, real OAuth/email, load/soak, restore/rollback and external penetration checks remain unverified.
+
+TRACEABILITY
+Branch: app_v1
+HEAD: c8dc5c3489f48c90c9c510fcd59048e2f780fffd; source contains uncommitted changes.
+Source snapshot SHA-256: 42599e8f66a10f81fbaa6de833c9845be0749499920ea23287ad0c202a527bde
+Jar SHA-256: 6e2cd18d892e96c2f5f5b7e84b267f83e0bf28334379eeab90c937a9e80aad10
+Evidence: output/security-fixes-2026-11-26/ (ignored from Git to prevent accidental audit-data publication).
+Earlier failed runs are preserved; they were not relabeled as passing.
+Current final backend evidence: backend-security-patches.log; packaged-http-smoke.json; packaged-web-smoke.json.
+Current clients: frontend-verified-tests.log, frontend-verified-build.log, mobile-release-tests.log, mobile-release-typecheck.log, mobile-release-bundle.log.
+Dependencies: mobile-dependencies-patched.json, java-sbom-patched.json, java-advisories-patched.json; npm SBOMs and CI archive steps.
+
+IMPLEMENTED CHANGE SET
+1. Restored original V31 migration bytes, matching the historical packaged server. New restrictions are forward migrations V34–V38. No Flyway repair or checksum override was used.
+2. Closed unverified signup and unverified-phone login; normalized phone aliases; added BCrypt cost upgrades.
+3. Required 15-character new passwords and a padded breach-range lookup. Only five hash characters leave the server; existing logins are unchanged.
+4. Shared persistent HMAC-keyed IP budgets and escalating, temporary account delays replace per-process-only protection.
+5. Added session-bound admin email verification, expiry/replay protection and rejection of repeated email-only authentication as a second factor.
+6. Added two-owner staff approval requests, expiry/stale/replay protection and an approval UI. No account was promoted automatically.
+7. Protected database audit history against edits/deletes/truncation; masked core administrative email fields.
+8. Replaced synthetic callable-looking demo phones with explicit demo IDs, preserving real account phone values.
+9. Re-encoded bounded JPEG/PNG documents; stripped original metadata; kept private ownership/reviewer access. PDF antivirus remains open.
+10. Enforced bounded/strict JSON, script CSP and database timeouts; corrected the checkout brand string.
+11. Patched compatible mobile/Java dependencies; pinned Docker/actions; added SCA/history/SBOM CI gates and dependency update proposals.
+12. Built and exercised the packaged backend with the current frontend. These changes are local until an authorized, validated release.
+
+REMAINING PRIORITY WORK
+A. Owner inputs pending: second trusted owner account; approved Terms/Privacy and retention/legal-hold/deletion policy.
+B. Implement and test self-service erasure/export and retention after those policies are decided; finish staff idle/absolute session and alert policy.
+C. Apply and prove live runtime/migration separation, private DB networking/TLS, RLS/PII architecture, secret-manager/KMS controls, backups and restore drills.
+D. Rotate provider credentials/passwords previously shared in chat through the provider and hosting secret stores. The repository history scan is not proof those values were rotated.
+E. Configure malware quarantine/AV, future CAPTCHA/risk challenges, independent immutable audit retention and any governed PII reveal process.
+F. Complete runtime attestation, trusted APK signer/build verification, real-device background push and production Google/email tests.
+G. Finish moderate dependency remediation and native/OS/container SCA, full browser/mobile/accessibility matrices, load/soak, incident/restore/rollback drills.
+H. Compare live migration history before deploy. Old plaintext chat writers cannot run against encrypted-write enforcement; retain old encryption keys and rehearse cutover.
+I. Verify trusted reverse-proxy client IP handling before deploying shared IP budgets; do not blindly trust forwarded headers or accidentally apply one budget to all clients.
+J. No existing fail/block/not-run is silently accepted as risk. Formal approvals require an owner, reason and expiry.
+
+BASELINE FAILURE PROGRESS (50 REQUIREMENTS; NOT 50 UNIQUE VULNERABILITIES)
+VERIFIED LOCAL FIX: 11
+PARTIAL: 19
+BLOCKED OWNER/OPERATIONS: 6
+OPEN: 1
+OPEN INFRASTRUCTURE/ARCHITECTURE: 4
+OPEN RELEASE CUTOVER: 1
+OPEN PLATFORM INTEGRATION: 4
+OPEN PRODUCT/POLICY: 1
+OPEN SCANNING INFRASTRUCTURE: 1
+OPEN LOCALIZATION: 1
+OPEN API CONTRACT: 1
+
+AUTH-05 | P0 | VERIFIED LOCAL FIX
+Legacy unverified signup now always fails closed, including when the email provider is disabled. Verified email and Google signup remain the supported paths. AuthHardeningIT and EmailOtpIT cover the gate.
+
+AUTH-08 | P1 | VERIFIED LOCAL FIX
+Phone/password requires mobileVerified; email OTP does not verify a phone. Existing email/password still works. Verified-number unit fixtures and unverified-number rejection are tested. No SMS provider was invented.
+
+AUTH-16 | P0 | VERIFIED LOCAL FIX
+BCrypt cost upgrades are applied after a successful password match; new real account passwords retain individual random BCrypt salts and cost 12. Existing test seed hashes are test data, not real-user credentials.
+
+AUTH-17 | P1 | PARTIAL
+New signup requires 15 Unicode code points and checks Pwned Passwords using a padded five-character hash range; provider errors fail closed. No full password/hash is sent. Existing login is unaffected. BCrypt retains a 72-byte cap, so this is not a blanket NIST conformance claim.
+
+AUTH-20 | P1 | PARTIAL
+Web/native/backend now accept Indian 0-prefixed, bare ten-digit, +91 and 00 country-prefix aliases consistently. A supported-country policy and genuine number ownership still need provider/product validation; syntax alone is not verification.
+
+AUTH-21 | P0 | BLOCKED OWNER/OPERATIONS
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+AUTH-23 | P0 | OPEN
+Shared server throttling is improved, but CAPTCHA/risk-challenge and future SMS spend/prefix controls are not implemented. SMS remains unavailable.
+
+SEC-01 | P0 | PARTIAL
+IP budgets are atomic, persistent PostgreSQL rows with HMAC-protected addresses and shared across limiter instances. OTP account cooldown/attempt checks remain persisted. Trusted Render proxy/IP behavior and multi-instance deployment verification remain open.
+
+SEC-05 | P0 | VERIFIED LOCAL FIX
+Account/alias failures persist; temporary delays escalate from 30 seconds to a bounded 15 minutes with a defined expiry/reset path. There is no permanent lockout. Distributed IP budgets are implemented separately.
+
+SEC-20 | P0 | PARTIAL
+Web admin APIs now require a separate session-bound email code after password/Google login. Codes expire in 5 minutes, allow 5 attempts, enforce cooldown/hour caps, reject replay/other sessions, and grant a 30-minute window. Email-OTP-only sessions cannot elevate by requesting another email code. This is additional email verification, not phishing-resistant MFA. Cloud-console MFA, stronger authenticators, non-admin sensitive workflows and an external immutable audit sink remain open.
+
+SEC-23 | P1 | PARTIAL
+Web admin APIs now require a separate session-bound email code after password/Google login. Codes expire in 5 minutes, allow 5 attempts, enforce cooldown/hour caps, reject replay/other sessions, and grant a 30-minute window. Email-OTP-only sessions cannot elevate by requesting another email code. This is additional email verification, not phishing-resistant MFA. Cloud-console MFA, stronger authenticators, non-admin sensitive workflows and an external immutable audit sink remain open.
+
+SEC-26 | P1 | PARTIAL
+Admin step-up expires after 30 minutes and cannot transfer to another session. A complete staff idle/absolute timeout, concurrent-session policy and anomaly-alerting implementation remains open.
+
+ISO-10 | P0 | OPEN INFRASTRUCTURE/ARCHITECTURE
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-11 | P0 | OPEN INFRASTRUCTURE/ARCHITECTURE
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-14 | P1 | VERIFIED LOCAL FIX
+Runtime pool connections now set lock_timeout, statement_timeout and idle_in_transaction_session_timeout. Defaults are 1500ms, 15s and 30s; provider overrides and production load still require validation.
+
+ISO-16 | P0 | PARTIAL
+V36 prevents UPDATE, DELETE and TRUNCATE of administrator audit events; tests prove rejection. Runtime provisioning also revokes those grants. Hash chaining, external write-only retention, provider grants and DBA-resistance are not completed.
+
+ISO-18 | P0 | OPEN RELEASE CUTOVER
+Encrypted chat migration rejects old plaintext writers. The exact deployment/forward-recovery/rollback procedure needs staging rehearsal. V31 canonical checksum is restored locally, with restrictions moved to V34 onward; any environment that applied the edited V31 needs explicit operator comparison, not blind repair.
+
+BUILD-11 | P1 | PARTIAL
+Docker bases and official CI actions are pinned to resolved digests/commits. Lockfiles are used by npm ci; Dependabot proposes version updates with a 14-day cooldown. Full install-script/registry policy, hosted branch controls and actual execution of the new CI workflow are not certified.
+
+BUILD-12 | P0 | PARTIAL
+Script CSP is enforced, with only self/Google/Razorpay script origins and no unsafe-inline/unsafe-eval for scripts. Inline styles remain allowed for existing UI/provider compatibility. Native signed-artifact scanning and real-provider browser regression remain open.
+
+RASP-05 | P0 | OPEN PLATFORM INTEGRATION
+Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+RASP-06 | P0 | OPEN PLATFORM INTEGRATION
+Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+RASP-07 | P1 | OPEN PLATFORM INTEGRATION
+Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+RASP-08 | P1 | OPEN PLATFORM INTEGRATION
+Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+NET-09 | P0 | PARTIAL
+Mobile npm now reports 0 high/critical and 15 moderate package entries; frontend reports 0. Compatible Metro/PostCSS and Jackson/Tomcat/JDBC/Log4j patches were applied. The exact JAR maps all 76 libraries; OSV has no untriaged blocking matches. Two Spring advisories remain visible as conditional non-applicability: no XSLT views or SSE fragment rendering exist, and CI fails if introduced. The library is not patched for those future features. Native/OS/container SCA and the moderate Expo/tooling advisories remain open.
+
+NET-15 | P1 | OPEN INFRASTRUCTURE/ARCHITECTURE
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+LEGAL-01 | P1 | PARTIAL
+The remaining Stripe checkout fare label is corrected to FlexiRides. A complete shipped-build branding/trademark/rights audit is not certified.
+
+LEGAL-03 | P0 | BLOCKED OWNER/OPERATIONS
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+LEGAL-05 | P0 | BLOCKED OWNER/OPERATIONS
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+CHAT-14 | P0 | VERIFIED LOCAL FIX
+V38 replaces generated phone-looking demo/QA contacts with explicit non-callable demo UUID identifiers and clears their synthetic phone-login values. Real account numbers stay unchanged. Old seeds cannot reintroduce a callable demo number through the protected trigger. Chat renders compact demo labels.
+
+ADMIN-11 | P0 | PARTIAL
+Web admin APIs now require a separate session-bound email code after password/Google login. Codes expire in 5 minutes, allow 5 attempts, enforce cooldown/hour caps, reject replay/other sessions, and grant a 30-minute window. Email-OTP-only sessions cannot elevate by requesting another email code. This is additional email verification, not phishing-resistant MFA. Cloud-console MFA, stronger authenticators, non-admin sensitive workflows and an external immutable audit sink remain open.
+
+ADMIN-12 | P0 | PARTIAL
+Staff grants/removals are pending requests and require a different active owner within 24 hours. Self-approval, stale/expired requests and replay are blocked; actual changes revoke target sessions and are audited. No second owner is auto-promoted. Broader bulk/PII approval requirements still need scope decisions.
+
+ADMIN-13 | P0 | OPEN PRODUCT/POLICY
+No governed two-approver break-glass PII reveal workflow exists. Do not add an unprotected reveal button; decide whether it should exist at all.
+
+ADMIN-14 | P1 | PARTIAL
+Core user/booking/staff/history/vehicle and audit list email fields are masked. UUIDs remain for authorized operations. Full PII reveal/export governance, private document review and complete field-by-field minimization still need review.
+
+DATA-01 | P0 | VERIFIED LOCAL FIX
+Original V31 bytes are restored rather than repairing history. Existing-schema boot and fresh-schema DemoSeedIT/DatabaseMigrationIT now succeed through V38. Production history still needs comparison before deployment; no live checksum was overwritten.
+
+DATA-05 | P0 | VERIFIED LOCAL FIX
+V38 replaces generated phone-looking demo/QA contacts with explicit non-callable demo UUID identifiers and clears their synthetic phone-login values. Real account numbers stay unchanged. Old seeds cannot reintroduce a callable demo number through the protected trigger. Chat renders compact demo labels.
+
+DATA-09 | P1 | VERIFIED LOCAL FIX
+V38 replaces generated phone-looking demo/QA contacts with explicit non-callable demo UUID identifiers and clears their synthetic phone-login values. Real account numbers stay unchanged. Old seeds cannot reintroduce a callable demo number through the protected trigger. Chat renders compact demo labels.
+
+STORAGE-14 | P0 | OPEN INFRASTRUCTURE/ARCHITECTURE
+Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+MEDIA-01 | P0 | PARTIAL
+JPEG/PNG header spoofing/polyglot trailing content is removed by bounded decoding/re-encoding. SVG/HTML remain unsupported. PDF checks are still insufficient for a full active-content/polyglot safety claim.
+
+MEDIA-02 | P0 | VERIFIED LOCAL FIX
+JPEG/PNG uploads are decoded with dimension/pixel/concurrency limits, re-encoded without original image metadata, and kept within 2 MB. Allowed document kinds are bounded. PDF malware scanning and PDF sanitization are not covered by this image fix.
+
+MEDIA-03 | P0 | OPEN SCANNING INFRASTRUCTURE
+Private document authorization/download headers exist, but malware quarantine and antivirus/content-scanning infrastructure are not configured. PDF handling especially still requires a safe publication/review policy.
+
+MEDIA-04 | P0 | VERIFIED LOCAL FIX
+JPEG/PNG uploads are decoded with dimension/pixel/concurrency limits, re-encoded without original image metadata, and kept within 2 MB. Allowed document kinds are bounded. PDF malware scanning and PDF sanitization are not covered by this image fix.
+
+PRIV-03 | P0 | BLOCKED OWNER/OPERATIONS
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+PRIV-04 | P0 | BLOCKED OWNER/OPERATIONS
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+I18N-01 | P1 | OPEN LOCALIZATION
+The application is currently English-first; complete Hindi string catalogs, pluralization, fonts and localized UI acceptance are not implemented. This is remaining product work, not a passed control.
+
+API-01 | P0 | OPEN API CONTRACT
+A complete authoritative OpenAPI specification, generated client contract tests and breaking-change merge detector are not implemented. Existing integration/client tests do not substitute for that requirement.
+
+API-04 | P1 | PARTIAL
+Authentication 429 responses carry Retry-After and clients report errors. Full per-endpoint retry timing, jitter/backoff and consistent retry envelopes still need implementation and end-to-end verification.
+
+SC-01 | P0 | PARTIAL
+CI adds npm high/critical gates, packaged-Java OSV checks, pinned full-history Gitleaks and archived SBOM evidence. Full SAST, IaC, container and staging DAST coverage remains open.
+
+SC-03 | P1 | PARTIAL
+Docker bases and official CI actions are pinned to resolved digests/commits. Lockfiles are used by npm ci; Dependabot proposes version updates with a 14-day cooldown. Full install-script/registry policy, hosted branch controls and actual execution of the new CI workflow are not certified.
+
+SC-04 | P1 | PARTIAL
+The Docker runtime now uses a non-root account and immutable base digests. Local Docker engine was unavailable, so image execution, read-only filesystem enforcement, signing and deployment verification remain blocked.
+
+GATE-01 | P0 | BLOCKED OWNER/OPERATIONS
+Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+COMPLETE 492-ID CONTINUATION REGISTER
+Baseline status is preserved; VERIFIED LOCAL FIX applies only to the explicitly named fix and current local evidence. Untested live/device/legal acceptance is never inferred.
+
+AUTH-01 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Optional profile fields (e.g., display name) are not required at initial signup; account remains usable without them.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Blank, malformed, or oversized email, phone, and password inputs are rejected with clear validation errors.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-03 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Terms of Service and Privacy Policy checkboxes start unchecked; missing consent blocks registration.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-04 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Policy links open properly and return the user safely without losing form state; consent versions are recorded.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-05 | P0 | baseline=FAIL | now=VERIFIED LOCAL FIX
+Account creation and session issuance occur only *after* valid OTP/email verification—never before.
+Progress: Legacy unverified signup now always fails closed, including when the email provider is disabled. Verified email and Google signup remain the supported paths. AuthHardeningIT and EmailOtpIT cover the gate.
+
+AUTH-06 | P1 | baseline=PASS | now=BASELINE PASS
+Passwordless/OTP login succeeds with a valid code; invalid codes never establish a session.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Resend OTP timer functions properly; server enforces rate limits/cooldowns even after UI refresh or app restart.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-08 | P1 | baseline=FAIL | now=VERIFIED LOCAL FIX
+Standard credential login (email/password or verified phone/password) routes to the exact matching account.
+Progress: Phone/password requires mobileVerified; email OTP does not verify a phone. Existing email/password still works. Verified-number unit fixtures and unverified-number rejection are tested. No SMS provider was invented.
+
+AUTH-09 | P1 | baseline=PASS | now=BASELINE PASS
+Unconfigured auth providers (e.g., SMS OTP) remain disabled until integrated; no false verification claims appear.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-10 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Social/OAuth login (e.g., Google/Apple) works using the actual production signing certificate/client ID.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-11 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Cancelled, offline, or duplicate-email OAuth flows recover gracefully without trapping the user.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-12 | P2 | baseline=NOT RUN | now=BASELINE NOT RUN
+Password visibility toggle ("eye" icon) reveals/hides text without clearing or submitting the field.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-13 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+On-screen keyboard keeps input fields, validation errors, and submit buttons visible.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-14 | P1 | baseline=PASS | now=BASELINE PASS
+User preferences and profile edits persist accurately across sessions after registration.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-15 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+App/browser restart retains active sessions; logout revokes the intended session immediately.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-16 | P0 | baseline=FAIL | now=VERIFIED LOCAL FIX
+Any stored password uses Argon2id or bcrypt with per-user salt and tuned cost; no reversible encryption, MD5, SHA-1, or unsalted hashes; hashes are upgraded on login.
+Progress: BCrypt cost upgrades are applied after a successful password match; new real account passwords retain individual random BCrypt salts and cost 12. Existing test seed hashes are test data, not real-user credentials.
+
+AUTH-17 | P1 | baseline=FAIL | now=PARTIAL
+Password policy follows NIST SP 800-63B: minimum length, no forced composition rules, breached-password check, paste allowed.
+Progress: New signup requires 15 Unicode code points and checks Pwned Passwords using a padded five-character hash range; provider errors fail closed. No full password/hash is sent. Existing login is unaffected. BCrypt retains a 72-byte cap, so this is not a blanket NIST conformance claim.
+
+AUTH-18 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Session and refresh identifiers are regenerated on login and privilege change (no session fixation); anonymous or draft sessions cannot be elevated.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-19 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+OTP autofill works: Android SMS Retriever/User Consent, iOS `oneTimeCode`, web WebOTP; the SMS text is domain/app-bound and contains nothing sensitive.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-20 | P1 | baseline=FAIL | now=PARTIAL
+Phone numbers are normalized to E.164; the same number entered as +91, 0-prefixed, or with spaces maps to one identity; unsupported country codes fail clearly.
+Progress: Web/native/backend now accept Indian 0-prefixed, bare ten-digit, +91 and 00 country-prefix aliases consistently. A supported-country policy and genuine number ownership still need provider/product validation; syntax alone is not verification.
+
+AUTH-21 | P0 | baseline=FAIL | now=BLOCKED OWNER/OPERATIONS
+Account deletion/erasure is available in-app and on web, requires re-authentication, completes within the policy time, and revokes all sessions and tokens.
+Progress: Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+AUTH-22 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Unsaved drafts (e.g., a rating in progress) survive the OTP step, app switching, rotation, and page reload.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AUTH-23 | P0 | baseline=FAIL | now=OPEN
+Anti-automation: CAPTCHA/risk challenge triggers after thresholds; SMS-pumping (toll-fraud) controls exist: per-country and per-prefix caps, premium-range blocks, spend alerts.
+Progress: Shared server throttling is improved, but CAPTCHA/risk-challenge and future SMS spend/prefix controls are not implemented. SMS remains unavailable.
+
+SEC-01 | P0 | baseline=FAIL | now=PARTIAL
+OTP attempt limits, resend cooldowns, and IP/account rate budgets are enforced server-side.
+Progress: IP budgets are atomic, persistent PostgreSQL rows with HMAC-protected addresses and shared across limiter instances. OTP account cooldown/attempt checks remain persisted. Trusted Render proxy/IP behavior and multi-instance deployment verification remain open.
+
+SEC-02 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Passwords, OTPs, and session secrets never appear in API responses, server logs, URLs, or analytics.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-03 | P0 | baseline=PASS | now=BASELINE PASS
+Expired or previously used OTPs fail; valid verification codes are strictly single-use.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-04 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Unknown, existing, and disabled accounts return generic error/challenge messages to prevent account enumeration.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-05 | P0 | baseline=FAIL | now=VERIFIED LOCAL FIX
+Brute-force throttling persists server-side and shares counters across aliases (e.g., email and phone). Use escalating delays/challenges rather than permanent lockout so an attacker cannot lock a victim out (lockout-DoS); a documented release/recovery path exists.
+Progress: Account/alias failures persist; temporary delays escalate from 30 seconds to a bounded 15 minutes with a defined expiry/reset path. There is no permanent lockout. Distributed IP budgets are implemented separately.
+
+SEC-06 | P0 | baseline=PASS | now=BASELINE PASS
+Direct API calls cannot bypass authentication by manipulating frontend state or local flags.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-07 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Server startup fails if JWT/session signing keys are missing or weak; no default fallback secrets exist.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-08 | P0 | baseline=PASS | now=BASELINE PASS
+Backend rejects tokens with altered signatures, wrong issuer/audience, expired timestamps, or tampered roles.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-09 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Web tokens are not stored in `localStorage` (use `HttpOnly`/`Secure`/`SameSite` cookies); mobile apps use encrypted storage (Keychain/SecureStore).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-10 | P0 | baseline=PASS | now=BASELINE PASS
+Refresh tokens rotate on use; token replay revokes the entire token family; concurrent refreshes are handled safely.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-11 | P0 | baseline=PASS | now=BASELINE PASS
+Logout, account suspension, or role downgrade invalidates already-issued access tokens within the documented window (target <= 60 s) via a session-ID revocation check or denylist; waiting for natural token expiry is not acceptable for suspension.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-12 | P0 | baseline=PASS | now=BASELINE PASS
+Client-supplied payloads (`isAdmin`, `role`, `verified`) cannot escalate user privileges.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-13 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Password reset links/tokens expire quickly and are strictly single-use.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-14 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Password reset tokens are cryptographically random, stored hashed in the database, and excluded from logs.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-15 | P0 | baseline=PASS | now=BASELINE PASS
+Direct email/phone updates are blocked without re-authentication and verification of the new address.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-16 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Completing a password reset revokes all active sessions and pending auth challenges.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-17 | P0 | baseline=PASS | now=BASELINE PASS
+OAuth identity claims are verified server-side; browser CSRF and origin restrictions hold.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-18 | P0 | baseline=PASS | now=BASELINE PASS
+Admin API endpoints reject anonymous requests and standard non-admin user tokens.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-19 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Default privileged credentials (e.g., `admin`/`admin123`) do not exist; demo/seed accounts cannot access staff tools.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-20 | P0 | baseline=FAIL | now=PARTIAL
+Staff/admin accounts enforce MFA and require re-authentication for sensitive actions.
+Progress: Web admin APIs now require a separate session-bound email code after password/Google login. Codes expire in 5 minutes, allow 5 attempts, enforce cooldown/hour caps, reject replay/other sessions, and grant a 30-minute window. Email-OTP-only sessions cannot elevate by requesting another email code. This is additional email verification, not phishing-resistant MFA. Cloud-console MFA, stronger authenticators, non-admin sensitive workflows and an external immutable audit sink remain open.
+
+SEC-21 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+JWT verification pins the algorithm (rejects `none` and HS/RS confusion), handles `kid` safely, bounds clock skew, and key rotation is tested.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-22 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Authenticated/sensitive responses send `Cache-Control: no-store`; CDNs and proxies never cache them; pressing Back after logout reveals no data.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-23 | P1 | baseline=FAIL | now=PARTIAL
+Step-up authentication is required for sensitive operations (change phone, delete account, reveal PII, role grants).
+Progress: Web admin APIs now require a separate session-bound email code after password/Google login. Codes expire in 5 minutes, allow 5 attempts, enforce cooldown/hour caps, reject replay/other sessions, and grant a 30-minute window. Email-OTP-only sessions cannot elevate by requesting another email code. This is additional email verification, not phishing-resistant MFA. Cloud-console MFA, stronger authenticators, non-admin sensitive workflows and an external immutable audit sink remain open.
+
+SEC-24 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+OTP, token, and signature comparisons are constant-time; response time does not distinguish known from unknown accounts (statistical test).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEC-25 | P0 | baseline=BLOCKED | now=PARTIAL
+Secret scanning (history included) is clean; any secret ever leaked has been rotated; a rotation runbook has been exercised without downtime.
+Progress: Gitleaks 8.30.1 scanned all 67 Git commits. Two historical unit-test UUID idempotency keys were reviewed as non-credentials and exempted by exact fingerprints; all other history findings were clean. Working-tree baseline also passed. This does not rotate credentials previously shared in chat; owner-controlled provider/password rotation is still required.
+
+SEC-26 | P1 | baseline=FAIL | now=PARTIAL
+Admin sessions have idle and absolute timeouts, a concurrent-session policy, and anomaly alerts (new device/geo, impossible travel).
+Progress: Admin step-up expires after 30 minutes and cannot transfer to another session. A complete staff idle/absolute timeout, concurrent-session policy and anomaly-alerting implementation remains open.
+
+SEC-27 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Scraper/bot defenses protect public endpoints without blocking verified search crawlers or hurting legitimate users.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ISO-01 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+API routes enforce default-deny authorization, role checks, and resource ownership validation.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ISO-02 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Users cannot read or modify another user's private documents, transactions, or account records (IDOR protection).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ISO-03 | P0 | baseline=PASS | now=BASELINE PASS
+Database transactions and idempotency keys protect shared inventory/state regardless of client UI behavior.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ISO-04 | P0 | baseline=PASS | now=BASELINE PASS
+Automated/local test suites run against an isolated test schema/database, never production.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ISO-05 | P0 | baseline=BLOCKED | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+Live runtime DB users are least-privilege per service (api, worker, identity, read-only analytics): DML only; no DDL, TRUNCATE, superuser, or BYPASSRLS; no access to tables the service does not need.
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-06 | P0 | baseline=BLOCKED | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+Database migration credentials are separated from runtime application credentials.
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-07 | P0 | baseline=BLOCKED | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+Database sits on a private network with strict IP/security-group allowlists and zero public internet exposure.
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-08 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Dev, staging, and production environments use completely separate secrets, keys, and tested backup/restore pipelines.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ISO-09 | P1 | baseline=PASS | now=BASELINE PASS
+Public health-check endpoints expose minimal status only; debug/environment actuator endpoints are closed.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ISO-10 | P0 | baseline=FAIL | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+Row-level security is enabled and forced on user-owned tables; raw SQL under the app role returns zero rows for other users' data (tested, not assumed).
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-11 | P0 | baseline=FAIL | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+Sensitive columns (e.g., phone ciphertext) are readable only by a dedicated role; public and admin queries use views that exclude them.
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-12 | P0 | baseline=BLOCKED | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+DB, Redis, and storage connections use TLS with certificate verification; plaintext connections are refused; certificate rotation is tested.
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-13 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Only parameterized queries are used; static analysis finds no string-built SQL; every ORM raw-query call is reviewed.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ISO-14 | P1 | baseline=FAIL | now=VERIFIED LOCAL FIX
+`statement_timeout`, `lock_timeout`, and `idle_in_transaction_session_timeout` are set; pool limits prevent exhaustion; slow-query logs contain no PII.
+Progress: Runtime pool connections now set lock_timeout, statement_timeout and idle_in_transaction_session_timeout. Defaults are 1500ms, 15s and 30s; provider overrides and production load still require validation.
+
+ISO-15 | P0 | baseline=BLOCKED | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+Backups are encrypted, stored in a separate account/region, inaccessible to the app role, and PITR works; a restore drill met RTO/RPO with evidence.
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-16 | P0 | baseline=FAIL | now=PARTIAL
+Audit tables are append-only (no UPDATE/DELETE grants plus blocking trigger); hash-chain verification passes; critical events are mirrored to an external write-only sink.
+Progress: V36 prevents UPDATE, DELETE and TRUNCATE of administrator audit events; tests prove rejection. Runtime provisioning also revokes those grants. Hash chaining, external write-only retention, provider grants and DBA-resistance are not completed.
+
+ISO-17 | P0 | baseline=BLOCKED | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+Database, Redis, and object storage have no public endpoint; Redis requires auth and TLS with dangerous commands disabled; buckets deny public ACLs; presigned URLs are short-lived.
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+ISO-18 | P0 | baseline=FAIL | now=OPEN RELEASE CUTOVER
+Migrations are backward compatible (expand/contract); the rollback/forward-fix plan was rehearsed on a production-sized copy; no long table locks occur.
+Progress: Encrypted chat migration rejects old plaintext writers. The exact deployment/forward-recovery/rollback procedure needs staging rehearsal. V31 canonical checksum is restored locally, with restrictions moved to V34 onward; any environment that applied the edited V31 needs explicit operator comparison, not blind repair.
+
+ISO-19 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Scope isolation (e.g., city-scoped admin roles) prevents cross-scope reads and writes when configured.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+BUILD-01 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Production Android builds enable code shrinking/obfuscation (R8/ProGuard) and resource shrinking.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+BUILD-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+JS engine bytecode (e.g., Hermes) is enabled for performance, without treating bytecode as secret encryption.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+BUILD-03 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Production web bundles are minified, and `.map` source-map files are not publicly served.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+BUILD-04 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Git, Docker images, and CI/CD artifacts exclude signing keys, `.env` files, service accounts, and mapping files.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+BUILD-05 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Production builds hardcode HTTPS API endpoints, disable demo/mock modes, and fail fast if required config files are missing.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+BUILD-06 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Mobile release artifacts are signed with the consistent, verified production signing key.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+BUILD-07 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Obfuscated/minified release builds pass full regression checks for third-party SDKs (auth, push, maps, payments, file picker).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+BUILD-08 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+De-obfuscation mapping files are archived privately for crash reporting; final binaries are inspected directly.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+BUILD-09 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Debug or development builds are blocked by release gates from reaching production distribution.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+BUILD-10 | P1 | baseline=NOT RUN | now=PARTIAL
+An SBOM is generated and archived per build; license scan passes.
+Progress: Current frontend/mobile npm CycloneDX SBOMs and a 76-library packaged Java inventory with hashes are generated. CI now archives them. Gradle/CocoaPods/native SDK inventory and full legal licence review are not complete.
+
+BUILD-11 | P1 | baseline=FAIL | now=PARTIAL
+Builds are pinned: lockfiles committed, base images pinned by digest, CI actions pinned by commit SHA.
+Progress: Docker bases and official CI actions are pinned to resolved digests/commits. Lockfiles are used by npm ci; Dependabot proposes version updates with a 14-day cooldown. Full install-script/registry policy, hosted branch controls and actual execution of the new CI workflow are not certified.
+
+BUILD-12 | P0 | baseline=FAIL | now=PARTIAL
+Built web/mobile artifacts (not just source) are scanned for secrets, internal hostnames, and debug flags; CSP works without `unsafe-inline`/`unsafe-eval`.
+Progress: Script CSP is enforced, with only self/Google/Razorpay script origins and no unsafe-inline/unsafe-eval for scripts. Inline styles remain allowed for existing UI/provider compatibility. Native signed-artifact scanning and real-provider browser regression remain open.
+
+RASP-01 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Mobile binary signature matches the trusted release certificate.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RASP-02 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Tampered or wrongly signed artifacts are rejected; file checksums alone are not treated as authenticity proof.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RASP-03 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Production mobile manifests explicitly disable `debuggable`, `allowBackup`, and cleartext traffic.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RASP-04 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+App store vs. sideload distribution channels are defined before enforcing device-integrity verdicts.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RASP-05 | P0 | baseline=FAIL | now=OPEN PLATFORM INTEGRATION
+Server verifies platform integrity tokens (Play Integrity / App Attest) for package name, signer, and nonce. Verdicts drive risk scoring or step-up challenges; hard lockout only where policy explicitly requires it.
+Progress: Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+RASP-06 | P0 | baseline=FAIL | now=OPEN PLATFORM INTEGRATION
+Replayed, expired, wrong-app, or malformed integrity tokens are rejected by the backend.
+Progress: Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+RASP-07 | P1 | baseline=FAIL | now=OPEN PLATFORM INTEGRATION
+App handles integrity provider outages gracefully without locking out legitimate users permanently.
+Progress: Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+RASP-08 | P1 | baseline=FAIL | now=OPEN PLATFORM INTEGRATION
+Root/jailbreak/emulator/hook signals are risk inputs with documented behavior; legitimate users are not hard-blocked unless policy says so.
+Progress: Play Integrity/App Attest risk policy, server attestation/replay handling and real-device outage testing are not implemented. Distribution channel, trusted signer and provider setup must be established first; no pretend client-only protection is claimed.
+
+RASP-09 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Sensitive screens are hidden in the app switcher and screenshots where required (`FLAG_SECURE`/snapshot masking); OTP/tokens are not left on the clipboard.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RASP-10 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Deep links: `assetlinks.json` and `apple-app-site-association` are valid, served over HTTPS without redirects; link parameters are validated; no tokens or PII in links; no open redirects.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RASP-11 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+WebViews load only allowlisted origins, disable file access and unneeded JS bridges, and are not used for authentication unless required.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RASP-12 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Crash reports, analytics, and SDK logs exclude PII (phone, OTP, tokens, GPS, comment text).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AI-01 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+User-generated text, messages, file names, and uploads are treated strictly as data—never as executable instructions.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AI-02 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Codebase, assets, and prompts contain no hidden prompt traps, fake secrets, or destructive instructions.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AI-03 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Automated scripts, bots, and AI agents face the exact same authentication, authorization, and rate limits as UI users.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AI-04 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+*(If AI/LLM features exist)* System prompts are isolated from user input, tool permissions are scoped, and destructive actions require user approval.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AI-05 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+*(If automated moderation/classification is used)* crafted review text cannot steer the model; no automatic ban or removal on model output alone; humans can review and override.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AI-06 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+*(If third-party AI is used)* user content is sent only with consent and a DPA; AI-generated or machine-translated content is labelled.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-01 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+All remote API traffic enforces HTTPS; client handles timeouts, cancellations, and offline states cleanly.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-02 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Mobile app blocks cleartext HTTP traffic and device backups at the binary/manifest level.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-03 | P0 | baseline=PASS | now=BASELINE PASS
+CORS rejects untrusted origins; cookie-authenticated write requests enforce `Origin` checks and CSRF tokens.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-04 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+HTTP security headers (`CSP`, `X-Content-Type-Options: nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) cover all web responses.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-05 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Live SSL/TLS certificates, HSTS headers, auto-renewal, and reverse-proxy header trust are verified.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-06 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+*(If certificate pinning is used)* Backup pins and emergency rotation/recovery plans exist before enforcement.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-07 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+No private keys, service account JSONs, SQL dumps, or internal schemas exist in public web/app bundles.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-08 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Third-party font/icon licenses and asset inventories are up to date.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-09 | P0 | baseline=FAIL | now=PARTIAL
+Critical and high-severity dependency vulnerabilities (`npm`, `Maven`, `Gradle`, `CocoaPods`, etc.) are resolved or mitigated.
+Progress: Mobile npm now reports 0 high/critical and 15 moderate package entries; frontend reports 0. Compatible Metro/PostCSS and Jackson/Tomcat/JDBC/Log4j patches were applied. The exact JAR maps all 76 libraries; OSV has no untriaged blocking matches. Two Spring advisories remain visible as conditional non-applicability: no XSLT views or SSE fragment rendering exist, and CI fails if introduced. The library is not patched for those future features. Native/OS/container SCA and the moderate Expo/tooling advisories remain open.
+
+NET-10 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+SSRF: every server-side URL fetch (image import, webhook, link preview) blocks private/loopback/link-local ranges, cloud metadata endpoints, and unsafe redirects.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-11 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+TLS scan is A-grade (TLS 1.2+, modern ciphers); no mixed content; CAA records set; no dangling DNS (subdomain takeover check).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-12 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Host and `X-Forwarded-*` headers are trusted only from known proxies; links in SMS/email/QR assets are built from configured base URLs, never the request Host.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-13 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+CDN cache keys exclude user-specific data; no cache poisoning via headers/query; authenticated responses are never cached; purge works within SLA.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-14 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+WAF/bot rules run in blocking mode on a production-like stage and are false-positive tested with legitimate traffic.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+NET-15 | P1 | baseline=FAIL | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+CORS has no wildcard with credentials; admin origin is separate from public origins; preflight caching is bounded.
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+NET-16 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Sender authenticity: SMS sender IDs/templates registered (India DLT) and matching sent text; SPF/DKIM/DMARC if email is used.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEGAL-01 | P1 | baseline=FAIL | now=PARTIAL
+All user-facing branding, domains, and copyright notices reflect the official product name (no leftover template/placeholder IDs).
+Progress: The remaining Stripe checkout fare label is corrected to FlexiRides. A complete shipped-build branding/trademark/rights audit is not certified.
+
+LEGAL-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Open-source font, icon, and library attribution notices are retained in the app/site.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEGAL-03 | P0 | baseline=FAIL | now=BLOCKED OWNER/OPERATIONS
+Approved Terms of Service, Privacy Policy, and data retention/deletion workflows are live (no placeholder drafts).
+Progress: Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+LEGAL-04 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+No fabricated testimonials, fake user reviews, invented metrics, or unlicensed stock/personal photos are displayed.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEGAL-05 | P0 | baseline=FAIL | now=BLOCKED OWNER/OPERATIONS
+Grievance officer contact, takedown/report process, and legal-request handling are published and tested end-to-end against the statutory clocks that apply (see LEG-07), not an internal guess.
+Progress: Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+LEGAL-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Terms include acceptable-use, review-content licence, moderation rights, and dispute process; versioned and re-consent is prompted on material changes.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ROLE-01 | P0 | baseline=PASS | now=BASELINE PASS
+Role-specific creation/publishing actions are blocked by the backend for unauthorized user roles.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ROLE-02 | P0 | baseline=PASS | now=BASELINE PASS
+Role-specific consumption/purchasing actions are blocked by the backend for unauthorized user roles.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ROLE-03 | P0 | baseline=PASS | now=BASELINE PASS
+Switching or combining user roles updates both UI permissions and backend API access accurately.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ROLE-04 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Historical records remain accessible to the user after changing account types or roles.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ROLE-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Settings/Account screen displays the accurate installed app/web version metadata.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ROLE-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Profile details, preferences, and user-managed records save, reload, and recover cleanly after network failures.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ROLE-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Tapping verified contact links launches the native mail/dialer app; placeholder/demo data never triggers external calls.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ROLE-08 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+A role/permission matrix test is generated from the spec and run against every endpoint for every role (anonymous, reviewer, vendor, each admin role).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ROLE-09 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Self-approval, self-review, and conflict-of-interest paths (owner reviewing own provider, moderator acting on own case) are blocked.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-01 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Primary search controls and dropdown options populate accurately and clear cleanly without breaking manual input.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Location/category shortcuts map to the correct filter parameters; geolocation fallback preserves manual entry if permission is denied.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-03 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Required search fields are validated; invalid, empty, or contradictory filter combinations are rejected cleanly.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-04 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Date/time pickers preserve selected values, handle month/year/midnight boundaries, and format time consistently.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Timezone conversions between client and server remain accurate across all date/time queries.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Filter labels accurately describe their behavior (no misleading or unimplemented filter toggles).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Quantity/capacity selectors are bounded by real available inventory.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-08 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Sorting options (e.g., time, price, rating ascending/descending) work independently from active filters.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-09 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+"Clear/Reset" button resets all active filters and restores default results.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-10 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Deprecated URL query parameters cannot re-enable removed UI controls or bypass filters.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-11 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Listing cards display accurate public details and genuine reviews; missing optional fields are handled gracefully.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-12 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Primary action button on each card opens the exact corresponding item/checkout flow.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-13 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Empty states, network errors, slow loading, sold-out/cancelled items, and pagination remain usable.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-14 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Search text is sanitized for wildcard/regex abuse; very long, emoji, Devanagari, and mixed-script queries do not error or time out.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-15 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Pagination/cursors stay stable when data changes mid-scroll; no duplicates or skipped items; max page size enforced.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEARCH-16 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Geolocation: permission denied, coarse location, spoofed GPS, and low accuracy all fall back safely; coordinates are never logged with identity.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CREATE-01 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Only eligible, authorized users can create or publish new listings/items.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CREATE-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Backend rejects invalid inputs, past timestamps, out-of-range quantities/prices, and oversized text payloads.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CREATE-03 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Optional metadata and preferences persist accurately when creating or editing a listing.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CREATE-04 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Pricing copy is transparent with no hidden fees or unverified marketing claims.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CREATE-05 | P0 | baseline=PASS | now=BASELINE PASS
+Identity/compliance document uploads are stored privately; unapproved accounts are blocked by the server from publishing.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CREATE-06 | P0 | baseline=PASS | now=BASELINE PASS
+Admin verification workflows prevent self-approval, handle stale/expired submissions with audit logs, and never auto-approve demo accounts.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CREATE-07 | P0 | baseline=PASS | now=BASELINE PASS
+Modifying verified details or letting documents expire invalidates approval status automatically while still allowing item cancellation.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CREATE-08 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Native file/camera picker, upload retry, and `Pending` / `Rejected` / `Approved` status indicators work on real devices.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CREATE-09 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Manual document review is accurately labeled (never misrepresented as automated government KYC/biometric verification).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CREATE-10 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Bulk import/onboarding validates every row, supports dry-run, has size limits, is idempotent on re-run, and can roll back a failed batch.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CREATE-11 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Duplicate detection warns on same name+location or same phone before creating a second record.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-01 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Initiating a transaction/order requires a verified, authenticated session.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Selection dropdowns during checkout/booking are strictly constrained to valid options for that specific item.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-03 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Participant/recipient forms validate required fields, formats, and counts against selected quantity.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-04 | P0 | baseline=PASS | now=BASELINE PASS
+Client cannot tamper with or inject custom prices; server calculates final totals authoritatively.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Non-integrated or placeholder payment methods do not collect real money or grant false `Paid` status.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-06 | P0 | baseline=PASS | now=BASELINE PASS
+Concurrent requests for the last remaining unit cannot oversell inventory; duplicate network retries create only one order.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-07 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Conflicting updates, stale record versions, and insufficient stock fail safely with clear error messages.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-08 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Order state transitions (`Pending` -> `Approved` / `Declined` / `Expired` / `Completed`) update UI and backend consistently.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-09 | P0 | baseline=PASS | now=BASELINE PASS
+Order history and details enforce strict ownership; users cannot view or cancel another user's orders.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-10 | P0 | baseline=PASS | now=BASELINE PASS
+Cancellation restores available inventory exactly once; duplicate or concurrent cancel requests remain idempotent.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-11 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Creator/provider state actions (`Start`, `Complete`, `Cancel`) enforce ownership and notify affected users.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-12 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Post-completion rating/review prompt appears once and stores valid feedback without duplicates.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-13 | P0 | baseline=PASS | now=BASELINE PASS
+Temporary inventory holds/locks release automatically upon expiration without locking stock or funds.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ORDER-14 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+*(Concurrency principle, reused for any shared state)* parallel duplicate submits, double taps, and retried requests produce one result (see REV-01, INJ-10).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-01 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Channel/conversation lists load cleanly without duplicate headers or broken layout spacing.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-02 | P1 | baseline=PASS | now=BASELINE PASS
+Separate channels/threads isolate message feeds completely.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-03 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+In-app back button and hardware back gesture return to the channel list while preserving unsent message drafts per thread.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-04 | P2 | baseline=NOT RUN | now=BASELINE NOT RUN
+Conversation rows display last message preview, timestamp, unread badge, and mute/pin status cleanly.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Thread actions (pin/unpin, join/leave, member list, mute notifications) execute reliably.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-06 | P1 | baseline=PASS | now=BASELINE PASS
+Per-user channel settings persist; leaving a restricted channel blocks sending messages until rejoining.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-07 | P0 | baseline=PASS | now=BASELINE PASS
+Sending a message delivers once; retry deduplicates identical payloads; conflicting payloads are rejected.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-08 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Reply/quote action selects the exact target message whether the on-screen keyboard is open or closed.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-09 | P2 | baseline=NOT RUN | now=BASELINE NOT RUN
+Quoted reply preview stays compact with single-line text truncation and a working cancel (`X`) button.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-10 | P1 | baseline=PASS | now=BASELINE PASS
+Replies deliver to recipients and persist across reloads with the correct quoted parent reference.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-11 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Sender identity displays permitted public info on incoming messages and omits redundant labels on own bubbles.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-12 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+*(If contact matching is used)* Contact resolution happens locally on-device without uploading the user's address book.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-13 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Member profile cards expose only permitted public fields—never emails, credentials, or private IDs.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-14 | P0 | baseline=FAIL | now=VERIFIED LOCAL FIX
+Demo/synthetic user identifiers are clearly isolated, non-callable, and never collide with real user accounts.
+Progress: V38 replaces generated phone-looking demo/QA contacts with explicit non-callable demo UUID identifiers and clears their synthetic phone-login values. Real account numbers stay unchanged. Old seeds cannot reintroduce a callable demo number through the protected trigger. Chat renders compact demo labels.
+
+CHAT-15 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Missing optional profile fields show a clean fallback label rather than fabricated data.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-16 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Sending a message does not trigger self-notifications or increment own unread counts.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-17 | P1 | baseline=PASS | now=BASELINE PASS
+Opening the conversation list does not mark threads as read; opening a specific thread marks it read accurately.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-18 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Date dividers (`Today`, `Yesterday`, dates) and history cutoffs calculate accurately in the target timezone.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-19 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Message timestamps use consistent 12-hour or 24-hour formatting across all screens.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-20 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Embedded action/listing cards inside chat refresh live status/availability and validate permissions on click.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-21 | P0 | baseline=PASS | now=BASELINE PASS
+Cross-channel reply/attachment ID tampering cannot leak messages or files from restricted channels.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-22 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Content moderation/deletion redacts message bodies and quotes, blocks replies to deleted items, and suppresses alerts.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-23 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Fast scrolling, long messages, pagination, network reconnects, and navigation preserve feed stability and drafts.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CHAT-24 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Dismissing the keyboard leaves zero blank safe-area/footer gap at the bottom of the screen.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-01 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Fresh install prompts for optional permissions (notifications, location, contacts) sequentially and contextually.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Denying one permission does not break unrelated features or trigger endless permission loops.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-03 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Granting permissions via OS Settings updates app state immediately upon returning to the app.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-04 | P0 | baseline=PASS | now=BASELINE PASS
+Push device tokens are bound to user sessions; logout, suspension, or role revocation unregisters the token.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Incoming messages from other users trigger in-app banners/badges; own messages do not.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-06 | P1 | baseline=PASS | now=BASELINE PASS
+Muting a thread, reading messages, or leaving a channel suppresses notifications without deleting data.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-07 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Push notifications arrive reliably when the app is backgrounded or the device screen is locked.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-08 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Tapping a notification from a terminated state deep-links to the exact screen and rejects untrusted/external URLs.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-09 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Production push credentials (FCM/APNs) match the release package ID and signing certificate.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-10 | P1 | baseline=PASS | now=BASELINE PASS
+Notification worker handles deduplication, retries, delivery receipts, and invalid token cleanup.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-11 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Transactional alerts (status updates, cancellations, replies) reach only the intended recipient once.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PUSH-12 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Notification payloads are generic (no review text, phone, or PII) and respect quiet hours, user opt-out, and per-topic consent.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-01 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Zero horizontal scrolling/overflow across all routes at mobile (`320px`, `390px`), tablet (`768px`), and desktop (`1440px`) viewports.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Mobile navigation drawer opens/closes cleanly, traps/restores focus on `Escape`, and closes upon route change.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-03 | P2 | baseline=NOT RUN | now=BASELINE NOT RUN
+Favicon, app icons, and route `<title>` tags load publicly and reflect the active page.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-04 | P2 | baseline=NOT RUN | now=BASELINE NOT RUN
+SEO meta descriptions and `noindex` tags match public vs. private routes; no private user data leaks into metadata.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+All header, footer, and internal links resolve properly; brand logo navigates to Home.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Unknown web routes return HTTP `404` with a helpful recovery UI; unknown API routes return standard `404`/`401`.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-07 | P2 | baseline=NOT RUN | now=BASELINE NOT RUN
+Copyright year is current; web images are compressed and native icons render crisply without pixelation.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-08 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Interactive buttons display loading/disabled states while pending, plus clear success, error, and retry feedback.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-09 | P2 | baseline=NOT RUN | now=BASELINE NOT RUN
+No dead links or placeholder marketing copy; upcoming features are clearly marked `Coming Soon`.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-10 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Layouts remain usable with OS large-font accessibility settings, screen rotation, and keyboard/gesture navigation.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-11 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Text contrast meets readability standards across light/dark modes, native dropdowns, and modal dialogs.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-12 | P2 | baseline=NOT RUN | now=BASELINE NOT RUN
+Typography, brand color palette, button styles, icon stroke weights, and grid spacing remain consistent.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-13 | P2 | baseline=NOT RUN | now=BASELINE NOT RUN
+Headings are scannable, paragraphs are concise, and sticky/fixed elements do not obstruct primary content.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-14 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Primary navigation stays within the planned destination count (e.g., max 5 bottom tabs) with active state indicators.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-15 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Fixed footers, tab bar icons/labels, and bottom safe areas align properly without keyboard overlap gaps.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-16 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+All custom icons and special characters render cleanly with no missing glyphs or encoding artifacts (`mojibake`).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-17 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Every primary and secondary screen (`Home`, `Auth`, `Search`, `Details`, `Checkout`, `Create`, `Chat`, `Account`, `Help`, `Notifications`, `Policies`, `Admin`, `404`) passes full viewport and empty/error state audits.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-18 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Destructive or irreversible actions (withdraw review, delete account, revoke QR) show a clear confirmation and, where safe, an undo.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-19 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Forms preserve input on validation errors, back navigation, and network failure; error messages say what to do next, in plain language.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+UI-20 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Slow-network states (3G/2G throttled) show skeletons/progress, not blank screens; initial web payload meets the budget in PERF-05.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADMIN-01 | P0 | baseline=PASS | now=BASELINE PASS
+Admin dashboard is restricted to authorized staff roles, completely separated from standard consumer roles.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADMIN-02 | P0 | baseline=PASS | now=BASELINE PASS
+Granular staff permission matrix (e.g., Owner, Ops, Support, Moderator, Finance, Analyst, Auditor) is enforced by backend APIs.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADMIN-03 | P0 | baseline=PASS | now=BASELINE PASS
+Suspending a user or changing their role immediately revokes active sessions and push tokens while preserving historical records.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADMIN-04 | P1 | baseline=PASS | now=BASELINE PASS
+Admin tables (users, listings, orders, logs) enforce strict pagination and query limits.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADMIN-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Analytics dashboards (`7d` / `30d` / `90d`) calculate metrics from real database records, never hardcoded/mock numbers.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADMIN-06 | P0 | baseline=PASS | now=BASELINE PASS
+User verification documents remain private to authorized reviewers and gate publishing permissions accurately.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADMIN-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Moderation actions (blocking items/users) require a documented reason and cannot bypass owner safeguards.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADMIN-08 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Financial views clearly distinguish internal ledger/pending states from actual settled bank payouts.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADMIN-09 | P0 | baseline=PASS | now=BASELINE PASS
+System status screens show boolean configuration flags only—never secret keys—and distinguish "configured" from "healthy".
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADMIN-10 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Audit logs record actor, target, before/after state, reason, and timestamp, with no API endpoints to edit or delete logs.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADMIN-11 | P0 | baseline=FAIL | now=PARTIAL
+Admin accounts enforce MFA and write audit logs to an immutable/protected store.
+Progress: Web admin APIs now require a separate session-bound email code after password/Google login. Codes expire in 5 minutes, allow 5 attempts, enforce cooldown/hour caps, reject replay/other sessions, and grant a 30-minute window. Email-OTP-only sessions cannot elevate by requesting another email code. This is additional email verification, not phishing-resistant MFA. Cloud-console MFA, stronger authenticators, non-admin sensitive workflows and an external immutable audit sink remain open.
+
+ADMIN-12 | P0 | baseline=FAIL | now=PARTIAL
+Four-eyes approval is enforced for bulk deletes, risk-threshold changes, role grants, and PII reveal; the same person cannot be both requester and approver.
+Progress: Staff grants/removals are pending requests and require a different active owner within 24 hours. Self-approval, stale/expired requests and replay are blocked; actual changes revoke target sessions and are audited. No second owner is auto-promoted. Broader bulk/PII approval requirements still need scope decisions.
+
+ADMIN-13 | P0 | baseline=FAIL | now=OPEN PRODUCT/POLICY
+Break-glass PII reveal needs a reason and second approver, expires automatically, and is visible in audit reports.
+Progress: No governed two-approver break-glass PII reveal workflow exists. Do not add an unprotected reveal button; decide whether it should exist at all.
+
+ADMIN-14 | P1 | baseline=FAIL | now=PARTIAL
+Admin UI masks PII by default (e.g., +91 ******1234); exports are permission-gated, watermarked/logged, and sanitized against formula injection.
+Progress: Core user/booking/staff/history/vehicle and audit list email fields are masked. UUIDs remain for authorized operations. Full PII reveal/export governance, private document review and complete field-by-field minimization still need review.
+
+ADMIN-15 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Quarterly access review evidence exists; leavers' accounts are disabled within 24 h; no shared admin accounts.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PAY-01 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Unlaunched financial features (e.g., internal wallet) display `Coming Soon` and do not process real funds.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PAY-02 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Demo/sandbox payment inputs never store real card numbers, and demo balances cannot fund live transactions.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PAY-03 | P0 | baseline=PASS | now=BASELINE PASS
+Wallet/credit operations enforce amount bounds, idempotency, and concurrent overdraft protection.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PAY-04 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Demo/mock payment modes are disabled by default and cannot be enabled in production builds.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PAY-05 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Payment gateway credentials (e.g., Stripe, Razorpay) are configured for the target environment and verified via sandbox checkout.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PAY-06 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Client-side payment callbacks cannot mark an order as paid; server-side webhook/API signature verification is authoritative.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PAY-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Pending, failed, cancelled, and insufficient-fund checkouts recover cleanly and allow safe retries.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PAY-08 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Simulated payouts never claim real bank/card transfers; payout UIs reflect actual integration status.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PAY-09 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+*(Free in v1)* confirm no payment SDKs, keys, or endpoints ship in builds; if paid features are added later, re-open Section 17 in full.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PAY-10 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Third-party usage spend (SMS/WhatsApp, maps, storage, egress) has budget alerts and automated ceilings; breach triggers throttling, not outage.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+DATA-01 | P0 | baseline=FAIL | now=VERIFIED LOCAL FIX
+Database migrations (e.g., Flyway/Prisma/Liquibase) validate cleanly on a fresh database without manual checksum overrides.
+Progress: Original V31 bytes are restored rather than repairing history. Existing-schema boot and fresh-schema DemoSeedIT/DatabaseMigrationIT now succeed through V38. Production history still needs comparison before deployment; no live checksum was overwritten.
+
+DATA-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Synthetic/demo accounts are clearly flagged in the database and never counted as real customers.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+DATA-03 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Foreign-key integrity holds across users, listings, and orders; remaining inventory matches active order states.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+DATA-04 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Test fixtures use valid future dates so expired seed data does not masquerade as search bugs.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+DATA-05 | P0 | baseline=FAIL | now=VERIFIED LOCAL FIX
+Demo identifiers/phone numbers are unique, non-routable, and cannot be used to hijack real user logins.
+Progress: V38 replaces generated phone-looking demo/QA contacts with explicit non-callable demo UUID identifiers and clears their synthetic phone-login values. Real account numbers stay unchanged. Old seeds cannot reintroduce a callable demo number through the protected trigger. Chat renders compact demo labels.
+
+DATA-06 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Re-running seed scripts preserves real user accounts and avoids duplicating orders or records.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+DATA-07 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Private user documents and PII are excluded from shared test fixtures and public bug reports.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+DATA-08 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Test and staging environments never contain production personal data; any copy is masked/synthetic and verified by a scan.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+DATA-09 | P1 | baseline=FAIL | now=VERIFIED LOCAL FIX
+Seed/test phone numbers use reserved, non-routable ranges and a test-OTP bypass exists only in non-production builds (verified absent in production).
+Progress: V38 replaces generated phone-looking demo/QA contacts with explicit non-callable demo UUID identifiers and clears their synthetic phone-login values. Real account numbers stay unchanged. Old seeds cannot reintroduce a callable demo number through the protected trigger. Chat renders compact demo labels.
+
+REL-01 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Exact frontend commit, backend API commit, and mobile build version are logged before comparing test results.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REL-02 | P1 | baseline=PASS | now=BASELINE PASS
+Deployed staging/production versions are clearly distinguished from unpushed local code changes.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REL-03 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Mobile release signing key matches the existing installed app certificate to allow seamless upgrades.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REL-04 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Build status is `FINISHED` and package ID, version code, signature, and target API URL are verified before sharing links.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REL-05 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Installing an app update over an existing version preserves user sessions and local data cleanly.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REL-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Standalone preview/release builds run independently without requiring a local development server (e.g., Metro).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REL-07 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Backend services and database migrations deploy *before* client updates; health checks and protected routes are verified post-deploy.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REL-08 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+All CI/CD checks (backend tests, frontend tests, linting, type-checking, builds) pass on the exact release commit.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REL-09 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Rollback was rehearsed for this release (app, API, DB) and takes under the agreed time; the previous artifact is retained.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REL-10 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Release uses canary/phased rollout (e.g., 5% -> 25% -> 100%) with automatic halt on error/latency regression.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REL-11 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Release notes, support scripts, and known-issues list are ready; post-release verification (Section 33) is scheduled.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QA-01 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Full test suite runs backend unit/integration tests, frontend unit/E2E tests, type checks, and production builds.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QA-02 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Automated API smoke tests verify verification gating, publishing, concurrent checkout races, retries, and cancellations.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QA-03 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Concurrency/load tests confirm database lock timeouts do not occur under simultaneous logins or checkouts.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QA-04 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Physical device testing covers keyboard behavior, gestures, permissions, backgrounding, and push notifications.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QA-05 | P0 | baseline=PASS | now=BASELINE PASS
+QA tests write only to isolated test data; live production mutations require explicit authorization.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QA-06 | P1 | baseline=PASS | now=BASELINE PASS
+Every executed test has attached evidence; unexecuted checks are never marked `PASS`, and failure history is preserved.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QA-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Flaky tests are tracked; a test failing intermittently more than the threshold is quarantined with an owner and due date, never silently retried to green.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QA-08 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Exploratory/charter-based sessions are run for each major flow with notes attached (time-boxed, with bug triage).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QA-09 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Regression pack is tagged (`smoke`, `p0`, `full`) and runs automatically per commit, nightly, and per release respectively.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-01 | P0 | baseline=PASS | now=BASELINE PASS
+Sensitive message/record bodies are stored in the database strictly as authenticated ciphertext (e.g., AES-256-GCM).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-02 | P0 | baseline=PASS | now=BASELINE PASS
+Each encrypted record uses a fresh random IV/nonce with associated context (sender, channel, record ID) bound to the ciphertext.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-03 | P0 | baseline=PASS | now=BASELINE PASS
+Ciphertext tampering, context mismatch, or missing encryption keys fail closed with zero plaintext fallback.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-04 | P0 | baseline=PASS | now=BASELINE PASS
+Server startup aborts immediately if encryption keys are missing or malformed—never falling back to a default key.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-05 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Encryption key rings are stored in a dedicated secret manager—never inside the database, Git, client apps, or logs.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-06 | P0 | baseline=PASS | now=BASELINE PASS
+Legacy plaintext records are backfilled in resumable batches prior to enforcing encrypted-only constraints.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-07 | P0 | baseline=PASS | now=BASELINE PASS
+Key rotation retains older key IDs for decryption while encrypting all new writes with the active key version.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-08 | P1 | baseline=PASS | now=BASELINE PASS
+Authorized reads, list previews, replies, and idempotent retries decrypt and render accurately.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-09 | P1 | baseline=PASS | now=BASELINE PASS
+Deleting a parent message/record preserves encrypted child replies while cleanly removing the parent quote reference.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-10 | P0 | baseline=PASS | now=BASELINE PASS
+Database constraints reject unencrypted plaintext writes once migration completes.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-11 | P0 | baseline=PASS | now=BASELINE PASS
+Push notification payloads and admin metadata views remain generic and do not leak decrypted sensitive bodies.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-12 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Old unencrypted database backups follow an explicit retention/purge schedule.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-13 | P0 | baseline=PASS | now=BASELINE PASS
+Privacy documentation accurately describes the security model (e.g., server-managed encryption at rest vs. true E2EE).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+STORAGE-14 | P0 | baseline=FAIL | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+Phone ciphertext uses envelope encryption (KMS-held key-encryption key, per-record or per-batch data key) with key ID stored beside the ciphertext.
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+STORAGE-15 | P0 | baseline=NOT APPLICABLE | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+Searchable-hash fields (phone HMAC) use a keyed hash with a secret pepper and key version; unsalted/unkeyed hashes of phone numbers are absent everywhere, including logs and analytics.
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+STORAGE-16 | P1 | baseline=BLOCKED | now=OPEN INFRASTRUCTURE/ARCHITECTURE
+Disk/volume, object storage, and backup encryption are verified by configuration evidence, not assumed.
+Progress: Live least-privilege roles, private networking/TLS evidence, RLS/sensitive-column separation, identity envelope encryption, backups/restore and separate admin origin are not applied or proved. Runtime/migration provisioning guidance exists, but a source file is not a deployed control.
+
+INJ-01 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Every endpoint uses allowlist DTO validation; unknown fields are rejected (mass-assignment): clients cannot set `status`, `risk_score`, `role`, `verified`, `visited_verified`, or other users' IDs.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-02 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+SQL injection tests (automated plus manual) cover every parameter, including sort, filter, cursor, and JSON fields; `ORDER BY`/column names are allowlisted.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-03 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Stored, reflected, and DOM XSS tests pass for reviews, display names, provider names, CSV-imported cells, and admin consoles; output is escaped and CSP blocks inline script. Corpus includes unicode, RTL, and emoji payloads.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-04 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+CSV/Excel formula injection is neutralized on import and export (cells beginning `=`, `+`, `-`, `@`).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-05 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Path traversal, LFI, and zip-slip are blocked in uploads, imports, and generated QR/print assets.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+`next`/`returnUrl`/redirect parameters use an allowlist; no open redirects.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+XXE, unsafe deserialization, prototype pollution, and ReDoS are reviewed; XML DTDs disabled; regexes checked for catastrophic backtracking.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-08 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Limits enforced: body size, JSON depth, array length, header size, multipart parts; slow-request timeouts defeat slowloris.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-09 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Unicode handling: normalization, homoglyphs, zero-width characters, grapheme-based length counting, Devanagari and emoji stored and rendered correctly end-to-end (UTF-8).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-10 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Race conditions tested with parallel requests: duplicate review submit, double OTP verify, refresh-token race, QR revoke versus scan, concurrent edit versus moderation.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-11 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Automated BOLA/IDOR/BFLA sweep across every endpoint with two ordinary users plus each admin role, generated from the OpenAPI spec.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-12 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Business-abuse cases are enumerated and tested: owner self-review, review bombing, rating farms across many phones, bait-and-switch edits after publication, report-flag abuse.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-13 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Errors reveal no stack traces, SQL, paths, or framework versions; the error envelope is consistent; 403 versus 404 policy prevents resource enumeration.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+INJ-14 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Object IDs are opaque/UUID; pagination cursors are opaque and signed; sequential guessing yields nothing.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MEDIA-01 | P0 | baseline=FAIL | now=PARTIAL
+Type allowlist is validated by magic bytes, not extension or `Content-Type`; polyglots and SVG with script are rejected.
+Progress: JPEG/PNG header spoofing/polyglot trailing content is removed by bounded decoding/re-encoding. SVG/HTML remain unsupported. PDF checks are still insufficient for a full active-content/polyglot safety claim.
+
+MEDIA-02 | P0 | baseline=FAIL | now=VERIFIED LOCAL FIX
+Size, dimension, count, and decompression-bomb limits are enforced server-side and in presigned-URL conditions.
+Progress: JPEG/PNG uploads are decoded with dimension/pixel/concurrency limits, re-encoded without original image metadata, and kept within 2 MB. Allowed document kinds are bounded. PDF malware scanning and PDF sanitization are not covered by this image fix.
+
+MEDIA-03 | P0 | baseline=FAIL | now=OPEN SCANNING INFRASTRUCTURE
+Uploads land in a private quarantine bucket; antivirus and content checks run before publication; rejected files are never reachable through the CDN.
+Progress: Private document authorization/download headers exist, but malware quarantine and antivirus/content-scanning infrastructure are not configured. PDF handling especially still requires a safe publication/review policy.
+
+MEDIA-04 | P0 | baseline=FAIL | now=VERIFIED LOCAL FIX
+Images are re-encoded and EXIF/GPS metadata stripped; verify served files contain no location data.
+Progress: JPEG/PNG uploads are decoded with dimension/pixel/concurrency limits, re-encoded without original image metadata, and kept within 2 MB. Allowed document kinds are bounded. PDF malware scanning and PDF sanitization are not covered by this image fix.
+
+MEDIA-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Object keys are random (no user-supplied names); downloads use short-lived signed URLs, correct `Content-Disposition`, and `nosniff`.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MEDIA-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Orphan/abandoned uploads expire automatically; per-identity upload quotas exist.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MEDIA-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Review deletion and erasure remove originals, derivatives, and CDN copies within the stated SLA.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MEDIA-08 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Mobile: camera/gallery permission flows, large images on slow networks, interrupted upload resume/retry with idempotency.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PRIV-01 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Data inventory exists: each personal-data field mapped to purpose, lawful basis/consent, retention period, and access roles.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PRIV-02 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Consent ledger records notice version, purposes, timestamp, and withdrawal; withdrawing consent (location, device signals, photos) actually stops processing.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PRIV-03 | P0 | baseline=FAIL | now=BLOCKED OWNER/OPERATIONS
+Access/export, correction, and erasure requests are tested end-to-end across DB, search index, caches, CDN, analytics, and third-party processors; backup handling is documented.
+Progress: Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+PRIV-04 | P0 | baseline=FAIL | now=BLOCKED OWNER/OPERATIONS
+Retention jobs run and are evidenced with row counts (OTP challenges, raw IPs, device signals, scan logs, rejected media); system/security logs follow the longer regulator-mandated period and stay access-restricted (LEG-05); legal hold is supported.
+Progress: Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+PRIV-05 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+No PII in logs, URLs, analytics, error trackers, or push payloads; an automated log scan (phone/email/OTP/token patterns) finds nothing.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PRIV-06 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Response-schema tests prove public APIs never return phone hash, raw IP, device fingerprint, or internal risk data; reviewer identity is masked.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PRIV-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Age/minor policy is decided with counsel and enforced (terms, age gate if required, parental-consent considerations).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PRIV-08 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Every processor (SMS, maps, analytics, crash, cloud) has a DPA; data location and cross-border transfers are documented.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PRIV-09 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Privacy notice, permission rationales, and store privacy forms match what the build actually collects (verified against network traces).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PRIV-10 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Analytics honor consent/opt-out; no tracking beyond declared purposes.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PRIV-11 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+A breach tabletop drill was completed: detection, containment, evidence, regulator and user notification templates.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+OPS-01 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Structured logs carry a request ID; security events (auth failures, rate-limit hits, admin actions) are captured in a protected sink; retention is at least the statutory minimum that applies (e.g., 180 days rolling with a copy in India where CERT-In directions apply, see LEG-05).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+OPS-02 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Alerts are fire-drilled: OTP abuse/SMS cost spike, 5xx rate, review spike per provider, outbox age, backup failure, aggregate drift, auth anomalies.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+OPS-03 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+SLI dashboards exist: availability, per-endpoint p95, error rate, OTP delivery rate, QR-to-review conversion, moderation backlog age.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+OPS-04 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+A restore drill completed within RTO/RPO with evidence (duration, data-loss window, verification queries).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+OPS-05 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Runbooks are written and rehearsed: QR replacement, review attack, OTP abuse, admin compromise, data exposure, DB failover, secrets leak.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+OPS-06 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Failover tests: DB primary failover, Redis loss, worker crash/restart, zone loss; the app degrades as designed.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+OPS-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Feature flags default to safe values, changes are audited, and kill switches work without a deploy.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+OPS-08 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+On-call rotation, severity matrix, escalation path, and status-communication plan exist.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+OPS-09 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+All servers use UTC and synchronize to the time source a regulator requires (e.g., NIC/NPL NTP or sources traceable to them in India); token/OTP validation tolerates only the defined clock skew.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+OPS-10 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+A vulnerability-disclosure policy and `security.txt` are published with a named triage owner.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PERF-01 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Load profile is defined (peak scans/min, concurrent reviews); load tests meet targets: profile read p95 < 500 ms (warm), review submit p95 < 1.5 s (excl. OTP/upload).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PERF-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Spike test at 10x normal QR traffic (e.g., festival/event) shows limits and CDN holding with no cascading failure.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PERF-03 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+24 h+ soak test shows no memory or connection leaks and stable outbox lag.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PERF-04 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Top queries reviewed with `EXPLAIN`; indexes used; geo-radius queries within target; N+1 detection in CI.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PERF-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Web Core Web Vitals on a mid-range Android over 4G: LCP < 2.5 s, INP < 200 ms, CLS < 0.1; JS and image budgets enforced.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PERF-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Mobile cold start, memory, battery, and install-size budgets are met on low-end devices.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PERF-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Cache invalidation after publish/hide meets the SLA; stampede/thundering-herd protection verified.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PERF-08 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Backpressure: queue depth and worker concurrency limits hold; stale-but-served aggregates under load are marked and alerting.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+PERF-09 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Per-key rate limits prevent one abusive client from degrading others (noisy-neighbor test).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+A11Y-01 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Automated WCAG 2.2 AA scans (axe/Lighthouse) show zero critical issues on key routes; manual passes with TalkBack, VoiceOver, and NVDA.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+A11Y-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Touch targets >= 48dp/44pt; logical focus order; visible focus; no keyboard traps.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+A11Y-03 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+The star-rating control has proper semantics (e.g., radio group, "4 out of 5 stars") and is not color-only.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+A11Y-04 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Text scales to 200% without clipping; reduced-motion is respected; contrast works in direct sunlight/dark mode.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+I18N-01 | P1 | baseline=FAIL | now=OPEN LOCALIZATION
+English and Hindi strings are complete; no hard-coded text; missing translations fall back safely; plurals handled.
+Progress: The application is currently English-first; complete Hindi string catalogs, pluralization, fonts and localized UI acceptance are not implemented. This is remaining product work, not a passed control.
+
+I18N-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Dates, numbers, and phone formats are localized; IST/UTC conversions are correct; Devanagari renders with proper fonts and line height; long strings do not break layouts.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+I18N-03 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+OTP SMS templates in each language match the registered/approved templates.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+API-01 | P0 | baseline=FAIL | now=OPEN API CONTRACT
+OpenAPI is the source of truth; contract tests for web, mobile, and admin clients run in CI; a breaking-change detector blocks merges.
+Progress: A complete authoritative OpenAPI specification, generated client contract tests and breaking-change merge detector are not implemented. Existing integration/client tests do not substitute for that requirement.
+
+API-02 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Current API works with N-1 and N-2 mobile versions; forced-upgrade path is tested and the minimum version is enforced server-side.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+API-03 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Idempotency: same key and body returns the same response; same key with a different body returns `IDEMPOTENCY_MISMATCH`; keys expire per policy.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+API-04 | P1 | baseline=FAIL | now=PARTIAL
+Error envelope and status codes are consistent; `429` carries `Retry-After`; clients back off with jitter (verified by test).
+Progress: Authentication 429 responses carry Retry-After and clients report errors. Full per-endpoint retry timing, jitter/backoff and consistent retry envelopes still need implementation and end-to-end verification.
+
+API-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Optimistic concurrency (`If-Match`/version) prevents lost updates and returns `VERSION_CONFLICT`.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+API-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Webhooks (e.g., OTP delivery callbacks) verify signatures, reject replays (timestamp/nonce), and use idempotent handlers.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+API-07 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Every outbound dependency has timeout, retry-with-jitter, and circuit-breaker settings; fallbacks tested (see RES-06).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+API-08 | P2 | baseline=NOT RUN | now=BASELINE NOT RUN
+API docs and examples match behavior; a sandbox environment is available to client teams.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MOB-01 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Android: minimal `exported` components, validated intents, no sensitive data in SharedPreferences, Network Security Config set, App Links verified.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MOB-02 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+iOS: ATS enforced, appropriate Keychain accessibility class, no sensitive data in UserDefaults/pasteboard, Universal Links verified.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MOB-03 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+OWASP MASVS L1 (L2 for auth/crypto) assessed with MASTG tests; evidence attached.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MOB-04 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Store compliance: Data Safety/Privacy labels accurate, in-app account deletion present, permission rationales shown, and the target SDK meets the current store rule (Google Play: Android 16 / API 36 for new apps and updates from 31 Aug 2026; re-check each release).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MOB-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Poor-network matrix: airplane mode, throttled 2G/3G, Wi-Fi to cellular switch mid-submit; no duplicate or lost submissions.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MOB-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Interruptions: calls, notifications, low battery, process death and restore, rotation, multi-window, dark mode.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MOB-07 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+QR scanner: low light, glare, curved/damaged/partial codes, torch, permission denied; manual short-code entry works as fallback.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MOB-08 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Device matrix includes low-end Android (<= 3 GB RAM), mid and flagship, common Indian OEM skins with aggressive battery optimization, iOS current and N-1, small and large screens.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+MOB-09 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Soft and forced update flows tested; update over an existing install preserves session and drafts.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SC-01 | P0 | baseline=FAIL | now=PARTIAL
+CI gates: SAST (e.g., Semgrep/CodeQL), SCA (OSV/Trivy/npm audit), secret scan (Gitleaks/TruffleHog), IaC scan (Checkov/tfsec), container scan, and DAST (ZAP) on staging.
+Progress: CI adds npm high/critical gates, packaged-Java OSV checks, pinned full-history Gitleaks and archived SBOM evidence. Full SAST, IaC, container and staging DAST coverage remains open.
+
+SC-02 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Branch protection: required reviews, no direct pushes to main, signed release tags; CI uses short-lived OIDC credentials, not long-lived keys.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SC-03 | P1 | baseline=FAIL | now=PARTIAL
+Dependency policy: pinned versions, automated update PRs, minimum release age (>= 14 days) for new versions, install-script review, scoped registries against dependency confusion.
+Progress: Docker bases and official CI actions are pinned to resolved digests/commits. Lockfiles are used by npm ci; Dependabot proposes version updates with a 14-day cooldown. Full install-script/registry policy, hosted branch controls and actual execution of the new CI workflow are not certified.
+
+SC-04 | P1 | baseline=FAIL | now=PARTIAL
+Containers are non-root with read-only filesystems and minimal base images; images are signed and verified at deploy.
+Progress: The Docker runtime now uses a non-root account and immutable base digests. Local Docker engine was unavailable, so image execution, read-only filesystem enforcement, signing and deployment verification remain blocked.
+
+SC-05 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+IaC is reviewed; drift is detected; IAM is least-privilege with no wildcards; MFA on cloud root and break-glass accounts.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SC-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Third-party SDK and permission inventory is reviewed each release, including privacy impact.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SC-07 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Release provenance is recorded (commit, build ID, artifact digest); the previous known-good artifact is retained.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QRX-01 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Tokens are >= 128-bit CSPRNG; only the hash is stored; plaintext appears nowhere in DB, logs, or analytics (search logs for token strings); no sequential/guessable patterns.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QRX-02 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Revoked, expired, and unknown tokens return the same safe page with no provider leak; revocation propagates through caches within <= 60 s.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QRX-03 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Resolve endpoint is rate-limited; a brute-force enumeration run yields no hits and no timing leak; the short-code space and attempt limits are sized against brute force.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QRX-04 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+The scan page always shows provider name, photo, and address; the "Report wrong QR" flow works and alerts operations.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QRX-05 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Reissue rotates the token; old stickers show a friendly "replaced" message without allowing reviews; the DB enforces one active token per provider.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QRX-06 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+App installed opens the app via link; not installed opens mobile web; provider context survives install (deferred deep link).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QRX-07 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Print assets: high error-correction level, quiet zone, minimum size; scan success >= 99% across 20+ devices at distance, angle, and glare; print studio is RBAC-protected.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QRX-08 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Scan logs store only hashed/truncated identifiers; retention job runs; no PII.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+QRX-09 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Sticker-swap simulation: a QR pointing at a look-alike domain triggers a warning in the in-app scanner when host differs from the official domain.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+IDN-01 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+OTP rules verified with clock-controlled tests: CSPRNG 6 digits, hashed server-side, 5-minute TTL, <= 5 attempts, 30 s resend cooldown, hourly/daily and per-IP caps.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+IDN-02 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Responses and timing are identical for known and unknown phone numbers.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+IDN-03 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+HMAC pepper comes from KMS with a key-version column; a rotation drill (dual-hash migration) preserves uniqueness.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+IDN-04 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Phone ciphertext is readable only by the identity role; reveal needs two approvals, a reason, an audit entry, and auto-expiry.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+IDN-05 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+SMS-pumping simulation across numbers and prefixes triggers caps and alerts; the spend-ceiling kill switch works.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+IDN-06 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+OTP provider failover (SMS to WhatsApp or backup vendor) is tested with injected failure; delivery callbacks reconcile.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+IDN-07 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Phone change, lost SIM, and recycled number scenarios follow policy (new identity, no access to old reviews).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+IDN-08 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+After erasure, no residual hash or ciphertext remains; the number can register again as a new identity; reviews follow the user's chosen outcome.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REV-01 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Exactly one review per (provider, identity) under 100 parallel submissions with the same and different idempotency keys.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REV-02 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Idempotent replay returns the original response; a changed body returns `IDEMPOTENCY_MISMATCH`; keys are scoped to identity and route.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REV-03 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Table-driven tests cover every legal and illegal state transition; only `published` reviews are visible or counted in profile, leaderboard, JSON-LD, search, cache, and exports.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REV-04 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Client-supplied `status`, `risk_score`, `visited_verified`, timestamps, and another provider's ID are ignored or rejected.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REV-05 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Edit flow uses version/`If-Match`, writes a revision row, re-queues on material change per policy, and never exposes history publicly.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REV-06 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Inactive or other-category tags return `TAG_NOT_ALLOWED`; changing taxonomy does not break old reviews.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REV-07 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Comment rules: length bounds, minimum text for 1-2 stars, PII/link/profanity flagging, Hindi/English/Hinglish, emoji, and RTL text.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REV-08 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Owner self-review is blocked (owner phone-hash match) and related-identity heuristics are tested.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REV-09 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Withdrawal updates aggregates, shows the user a status, and allows re-review per policy.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+REV-10 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Fault injection between review write, revision, and outbox leaves no partial state and no public rating change on failure.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RSK-01 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Risk engine unit tests cover each signal and the combined thresholds (allow/challenge/queue/block); reason codes are persisted; threshold changes are audited.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RSK-02 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Attack simulations (review bombing, device with many SIMs, competitor attack, burst after QR leak) are detected, queued, and alerted within target time.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RSK-03 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+False-positive tests: shared family phone, tourists on roaming SIMs, VPN and carrier-grade NAT IPs are challenged, not blocked.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RSK-04 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Moderation requires role and reason; reversal needs a different moderator; every action is audited with before/after state.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RSK-05 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Queue SLAs: aging alerts at 24 h, case locking prevents two moderators acting on one case, priority ordering works.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RSK-06 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Appeals and reports lifecycle works for vendors and users; reporter identity is never exposed to the reported party.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RSK-07 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Moderators see masked PII by default; any reveal is logged.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AGG-01 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Bayesian score matches a reference implementation via property-based tests (v=0, v=1, all 1-star, all 5-star, configurable m, fallback C); tie-breakers are deterministic.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AGG-02 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Recompute is idempotent and order-independent: duplicate, replayed, and out-of-order outbox events give identical results; concurrent recompute is locked.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AGG-03 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Injected drift is detected by the reconcile job, corrected, and alerted.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AGG-04 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Hide/publish is reflected on profile, leaderboard, search, and JSON-LD within the cache SLA.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+AGG-05 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+"New" badge and thresholds behave correctly; raw average and count are always shown; the distribution sums to the review count.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+DSC-01 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Geo search: radius, ordering, city boundaries, and distance units are correct; PostGIS longitude/latitude order is not swapped.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+DSC-02 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+City/category/subcategory filters work; inactive providers, categories, and cities are hidden; renamed slugs redirect.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+DSC-03 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Search handles transliteration (Hindi/Hinglish/English spellings), typos, and diacritics; wildcard characters are escaped.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+DSC-04 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Leaderboard scope and minimum-review thresholds are enforced and resist manipulation by tiny samples.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADQ-01 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Provider onboarding validates duplicates, coordinates inside the city polygon, owner phone verification, hours format, and photos.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADQ-02 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Bulk import: dry-run preview, row-level errors, size limits, idempotent re-run, batch rollback, formula-injection sanitizing, full audit.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADQ-03 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Taxonomy, tag, and geofence config changes are versioned, audited, applied without deploy, and invalid config is rejected.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADQ-04 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Dashboard metrics (scan-to-review conversion, backlog) reconcile with DB counts on a sample audit and exclude internal/test traffic.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+ADQ-05 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+*(v1.1 vendor claim)* ownership proof, impersonation attempts, one-reply limits; vendors cannot edit or delete reviews, only report them.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEO-01 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+JSON-LD appears only for visible, published reviews, matches on-page numbers, validates in structured-data testing, and is absent when there are no reviews.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEO-02 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+SSR/ISR correctness: canonical URLs, hreflang (en/hi), sitemap, robots; private, admin, and QR-resolution pages are `noindex`; ISR revalidates after moderation.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEO-03 | P1 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+User-generated links carry `rel="nofollow ugc"`; review text is escaped.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+SEO-04 | P2 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Social previews (Open Graph) never leak private data.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CRY-01 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+A key inventory exists (JWT, HMAC pepper, data keys, signing, TLS) with owner, location, rotation interval, and last rotation date; no key in Git or images.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CRY-02 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Only vetted primitives (AES-256-GCM, HMAC-SHA256, Argon2id, Ed25519/RS256); no custom crypto; nonce-uniqueness test passes.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CRY-03 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Rotation drills for each key type run without downtime; a compromise runbook (revoke sessions, reissue tokens) was executed in staging.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+CRY-04 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+All tokens/OTPs come from a CSPRNG (static search finds no `Math.random` or non-secure RNG in security code).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RES-01 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Chaos tests for every failure-matrix row (OTP vendor, Redis, replica, workers, storage, bad deploy) show the designed degradation, with evidence.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RES-02 | P0 | baseline=NOT RUN | now=BASELINE NOT RUN
+Blue/green or canary auto-rollback fires when an error/latency spike is injected.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RES-03 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Airplane-mode submit then reconnect loses no review and creates no duplicate.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RES-04 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+Kill switches (OTP channel, auto-publish, photos, geofence, caching) are toggled on staging with no deploy and behavior verified.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RES-05 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+A synthetic QR-to-review journey runs every minute from outside the network (India region) with alerting.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+RES-06 | P1 | baseline=NOT RUN | now=BASELINE NOT RUN
+A 30-second provider latency injection does not exhaust threads; the circuit breaker opens and recovers.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GATE-01 | P0 | baseline=FAIL | now=BLOCKED OWNER/OPERATIONS
+All P0 items are `PASS` or have an approved, unexpired `RISK-ACCEPTED` entry; zero open S0/S1 defects.
+Progress: Approved legal documents, retention/legal-hold rules and the operational erasure/export/grievance process are absent. Do not invent legal approval or silently delete booking/audit history. Owner questions about approved policies and a second trusted admin remain pending.
+
+GATE-02 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+CI gates (Section 30) are green on the exact release commit; SBOM and provenance are archived.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GATE-03 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+External penetration test completed; no critical/high findings open; retest evidence attached.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GATE-04 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Restore drill, load test, chaos run, and rollback rehearsal evidence is attached and within the last 30 days.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GATE-05 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Privacy review and legal documents (Terms, Privacy Notice, grievance process) are signed off.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GATE-06 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Monitoring, alerts, on-call, and support scripts are live; kill switches verified.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GATE-07 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Moderation staffing meets the queue SLA for the expected launch volume.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+POST-01 | P0 | baseline=NOT APPLICABLE | now=BASELINE NOT APPLICABLE
+Synthetic journey (scan -> OTP -> review -> publish) passes in production with a test provider; test data is cleaned up.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+POST-02 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Error rate, p95 latency, OTP delivery rate, queue age, and aggregate drift are within thresholds at +1 h, +4 h, +24 h.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+POST-03 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Canary cohort feedback and crash-free sessions reviewed before widening rollout.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-01 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+A jurisdiction and role matrix exists: where users are, where the company operates, where data is stored and processed, and whether the company acts as controller/fiduciary, processor, or intermediary for each flow.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-02 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+A regulatory register (Section 34.1) is maintained with an owner, last-verified date, and quarterly re-check; changes such as shortened deadlines or new amendments trigger a documented impact review.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-03 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Privacy-law duties per applicable jurisdiction (notice, consent, withdrawal, access, correction, erasure, retention, children) are mapped to product behavior and each has a passing test or review record.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-04 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+All breach and incident clocks are mapped into one runbook with the earliest clock driving the response (e.g., CERT-In 6 h, DPDP Board without delay plus 72 h detailed report, GDPR 72 h, state and sector clocks); a tabletop exercise proves the team can meet it.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-05 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Log retention and residency match regulator minimums (e.g., 180 days rolling with a copy in India) and are reconciled with data-minimisation rules: system/security logs and application tables have separate, documented retention and access controls.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-06 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Clock synchronization follows the regulator-specified time source and is monitored for drift (see OPS-09).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-07 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Intermediary/platform duties are checked where they apply: grievance officer named, acknowledgement and resolution times met, takedown windows met, periodic user notices sent, safe-harbour position documented by counsel.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-08 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+User-generated review and rating practices align with applicable standards and rules (IS 19000:2022, FTC and UK/EU fake-review rules): incentivised reviews disclosed, moderation criteria published, no suppression of negative reviews.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-09 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Messaging and telecom compliance: sender IDs and templates registered (e.g., DLT), consent captured for promotional messages, opt-out honored, transactional OTP texts match approved templates.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-10 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+*(If payments exist)* PCI DSS scope is minimized (hosted fields/tokenization), payment-data localisation and mandate rules are checked, tax invoices are correct, and refund/chargeback flows are tested.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-11 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Accessibility obligations are mapped to law (e.g., RPwD, ADA, EAA) and evidenced by the audits in Section 27.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-12 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Store policies are checked each release: target SDK level, Data Safety/Privacy labels, in-app account deletion, permission justifications, developer-verification requirements, and content-rating rules.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-13 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Children's data policy is decided: minimum age, age gate, verifiable parental consent where required (e.g., DPDP under 18 from May 2027, COPPA under 13), and no profiling or targeted ads for children where prohibited.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-14 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Consumer-protection checks pass: no dark patterns in consent, cancellation, or deletion flows; fees and terms are transparent; consent is as easy to withdraw as to give.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-15 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Intellectual-property hygiene: open-source licence compliance, user-content licence in Terms, takedown process for copyright claims, licences for fonts, icons, maps and data (including map-provider terms on caching/storage).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-16 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Cross-border transfers and localisation are documented per data class; transfer mechanisms (e.g., SCCs, government-notified restrictions) are in place; the sub-processor list is current and shared where required.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-17 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Records exist and are retrievable: records of processing, DPIAs/impact assessments where triggered, DPAs with every processor, consent records, grievance and takedown logs.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-18 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+A law-enforcement and legal-request procedure exists: verify the authority and legal basis, log the request, minimize disclosure, apply legal hold, and notify users where permitted.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-19 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Terms, Privacy Notice, and cookie/tracker notices are accurate, versioned, available in the required languages, and match actual data practices (verified with network traces and SDK inventory).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-20 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Sector rules are screened (health, finance, insurance, education, government); any extra reporting clocks, audits (e.g., empanelled auditors), or localisation duties are added to the register.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-21 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Required or contractual assurance (ISO 27001, SOC 2, customer security questionnaires, penetration-test reports) is scheduled with owners and dates.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-22 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+Counsel sign-off is documented with scope (jurisdictions, features), date, and expiry; re-review triggers are defined (new market, new data type, new vendor, law change).
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-23 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Vendor contracts contain breach-notification, audit, sub-processor, data-return/deletion, and liability terms; cyber-insurance cover matches the risk register.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-24 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Penalty exposure is recorded in the risk register (for example, DPDP security-safeguard failures can reach INR 250 crore; CERT-In non-compliance can carry imprisonment and fines) and drives priority, not just awareness.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+LEG-25 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Whistleblower, vulnerability-report, and user-complaint channels exist, are monitored, and have non-retaliation and safe-harbour language where appropriate.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-01 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+A threat model exists for each major feature and is updated per release; abuse cases and mitigations are tracked to closure.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-02 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+A risk register lists owners, likelihood, impact, treatment, and review cadence; accepted risks follow the `RISK-ACCEPTED` rule with expiry.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-03 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Secure SDLC is in place: mandatory code review, a secure-coding standard, security champions, and a definition of done that includes security and privacy checks.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-04 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+A data classification scheme (public, internal, confidential, restricted) is applied to every data store, log, and export with matching handling rules.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-05 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Third-party risk is assessed before onboarding and yearly: security posture, data location, SLAs, breach-notification terms, and an exit plan.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-06 | P0 | baseline=BLOCKED | now=BASELINE BLOCKED
+A business-continuity and disaster-recovery plan sets RTO/RPO per service, maps dependencies, includes a manual fallback, and was tested within the last 12 months.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-07 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Change management defines approvals, risk rating, rollback, and an emergency-change path with an audit trail.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-08 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Access governance covers joiner/mover/leaver, least privilege, quarterly reviews, privileged-access controls, and MFA on cloud consoles, source control, CI, and email.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-09 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Team endpoints are protected: disk encryption, patching/MDM, screen lock, no production data on laptops, secrets only through the secrets manager.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-10 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Security and privacy awareness training and phishing exercises run at onboarding and yearly; a clear channel exists to report incidents.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-11 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Architecture, data-flow diagrams, runbooks, API docs, and decision records are current and versioned with the code.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-12 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Evidence (test results, penetration-test reports, drill records, approvals) is retained per policy and retrievable for audits.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-13 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Privacy-by-design triggers a DPIA/impact assessment for new data types, new purposes, profiling, or large-scale processing.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-14 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+End-of-life tracking covers runtimes, OS versions, libraries, database versions, and store SDK deadlines, with upgrade work scheduled before cut-off dates.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+
+GOV-15 | P1 | baseline=BLOCKED | now=BASELINE BLOCKED
+Post-incident reviews are blameless, produce tracked actions, and feed back into the checklist, runbooks, and tests.
+Progress: No complete new acceptance exercise for this entire requirement; use the baseline evidence and next action.
+

@@ -1,0 +1,1095 @@
+{
+  "duplicates": [
+    {
+      "firstFile": {
+        "end": 12,
+        "endLoc": {
+          "column": 12,
+          "line": 12,
+          "position": 463
+        },
+        "name": "com\\hoopr\\admin\\AdminController.java",
+        "start": 5,
+        "startLoc": {
+          "column": 21,
+          "line": 5,
+          "position": 121
+        }
+      },
+      "format": "java",
+      "fragment": "import java.util.UUID;\nimport org.springframework.security.access.prepost.PreAuthorize;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.web.bind.annotation.*;\n\n@RestController @RequestMapping(\"/api/v1/admin\") @PreAuthorize(\"hasRole('ADMIN')\")\npublic class AdminController {",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 8,
+      "secondFile": {
+        "end": 12,
+        "endLoc": {
+          "column": 12,
+          "line": 12,
+          "position": 460
+        },
+        "name": "com\\hoopr\\admin\\AdminOperationsController.java",
+        "start": 5,
+        "startLoc": {
+          "column": 39,
+          "line": 5,
+          "position": 118
+        }
+      },
+      "tokens": 67
+    },
+    {
+      "firstFile": {
+        "end": 11,
+        "endLoc": {
+          "column": 32,
+          "line": 11,
+          "position": 397
+        },
+        "name": "com\\hoopr\\admin\\AdminOperationsController.java",
+        "start": 5,
+        "startLoc": {
+          "column": 37,
+          "line": 5,
+          "position": 116
+        }
+      },
+      "format": "java",
+      "fragment": "import jakarta.validation.constraints.*;\nimport org.springframework.security.access.prepost.PreAuthorize;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.web.bind.annotation.*;\n\n@RestController @RequestMapping(\"/api/v1/admin\") @PreAuthorize(\"hasRole('ADMIN')\")",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 7,
+      "secondFile": {
+        "end": 10,
+        "endLoc": {
+          "column": 32,
+          "line": 10,
+          "position": 441
+        },
+        "name": "com\\hoopr\\vehicle\\DriverVerificationController.java",
+        "start": 5,
+        "startLoc": {
+          "column": 31,
+          "line": 5,
+          "position": 156
+        }
+      },
+      "tokens": 60
+    },
+    {
+      "firstFile": {
+        "end": 8,
+        "endLoc": {
+          "column": 15,
+          "line": 8,
+          "position": 315
+        },
+        "name": "com\\hoopr\\auth\\AdminStepUpController.java",
+        "start": 1,
+        "startLoc": {
+          "column": 22,
+          "line": 1,
+          "position": 22
+        }
+      },
+      "format": "java",
+      "fragment": "package com.hoopr.auth;\nimport jakarta.validation.Valid;\nimport jakarta.validation.constraints.*;\nimport java.util.UUID;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.web.bind.annotation.*;\n@RestController @RequestMapping(\"/api/v1/admin-auth\")",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 8,
+      "secondFile": {
+        "end": 9,
+        "endLoc": {
+          "column": 15,
+          "line": 9,
+          "position": 358
+        },
+        "name": "com\\hoopr\\user\\UserController.java",
+        "start": 2,
+        "startLoc": {
+          "column": 33,
+          "line": 2,
+          "position": 58
+        }
+      },
+      "tokens": 65
+    },
+    {
+      "firstFile": {
+        "end": 47,
+        "endLoc": {
+          "column": 104,
+          "line": 47,
+          "position": 2180
+        },
+        "name": "com\\hoopr\\auth\\OtpMailer.java",
+        "start": 42,
+        "startLoc": {
+          "column": 8,
+          "line": 42,
+          "position": 1765
+        }
+      },
+      "format": "java",
+      "fragment": "        var factory = new SimpleClientHttpRequestFactory() {\n            @Override protected void prepareConnection(HttpURLConnection connection, String method) throws IOException {\n                super.prepareConnection(connection, method); connection.setInstanceFollowRedirects(false);\n            }\n        };\n        factory.setConnectTimeout(Duration.ofSeconds(4)); factory.setReadTimeout(Duration.ofSeconds(8));",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 6,
+      "secondFile": {
+        "end": 41,
+        "endLoc": {
+          "column": 54,
+          "line": 41,
+          "position": 1638
+        },
+        "name": "com\\hoopr\\payment\\RazorpayGateway.java",
+        "start": 33,
+        "startLoc": {
+          "column": 8,
+          "line": 33,
+          "position": 1184
+        }
+      },
+      "tokens": 66
+    },
+    {
+      "firstFile": {
+        "end": 18,
+        "endLoc": {
+          "column": 12,
+          "line": 18,
+          "position": 655
+        },
+        "name": "com\\hoopr\\booking\\NotificationController.java",
+        "start": 11,
+        "startLoc": {
+          "column": 74,
+          "line": 11,
+          "position": 366
+        }
+      },
+      "format": "java",
+      "fragment": "import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class NotificationController {",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 8,
+      "secondFile": {
+        "end": 11,
+        "endLoc": {
+          "column": 12,
+          "line": 11,
+          "position": 373
+        },
+        "name": "com\\hoopr\\ride\\RideDiscountController.java",
+        "start": 4,
+        "startLoc": {
+          "column": 21,
+          "line": 4,
+          "position": 84
+        }
+      },
+      "tokens": 57
+    },
+    {
+      "firstFile": {
+        "end": 23,
+        "endLoc": {
+          "column": 16,
+          "line": 23,
+          "position": 887
+        },
+        "name": "com\\hoopr\\payment\\PaymentController.java",
+        "start": 15,
+        "startLoc": {
+          "column": 57,
+          "line": 15,
+          "position": 524
+        }
+      },
+      "format": "java",
+      "fragment": "import org.springframework.beans.factory.annotation.Value;\nimport org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.transaction.annotation.Transactional;\nimport org.springframework.web.bind.annotation.*;\n\n@RestController\n@RequestMapping(\"/api/v1/bookings/{id}/payment\")",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 9,
+      "secondFile": {
+        "end": 19,
+        "endLoc": {
+          "column": 16,
+          "line": 19,
+          "position": 732
+        },
+        "name": "com\\hoopr\\vehicle\\VehicleController.java",
+        "start": 11,
+        "startLoc": {
+          "column": 46,
+          "line": 11,
+          "position": 369
+        }
+      },
+      "tokens": 69
+    },
+    {
+      "firstFile": {
+        "end": 23,
+        "endLoc": {
+          "column": 16,
+          "line": 23,
+          "position": 887
+        },
+        "name": "com\\hoopr\\payment\\PaymentController.java",
+        "start": 16,
+        "startLoc": {
+          "column": 74,
+          "line": 16,
+          "position": 601
+        }
+      },
+      "format": "java",
+      "fragment": "import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.transaction.annotation.Transactional;\nimport org.springframework.web.bind.annotation.*;\n\n@RestController\n@RequestMapping(\"/api/v1/bookings/{id}/payment\")",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 8,
+      "secondFile": {
+        "end": 13,
+        "endLoc": {
+          "column": 32,
+          "line": 13,
+          "position": 494
+        },
+        "name": "com\\hoopr\\ride\\ChatGroupsController.java",
+        "start": 7,
+        "startLoc": {
+          "column": 49,
+          "line": 7,
+          "position": 209
+        }
+      },
+      "tokens": 56
+    },
+    {
+      "firstFile": {
+        "end": 23,
+        "endLoc": {
+          "column": 16,
+          "line": 23,
+          "position": 887
+        },
+        "name": "com\\hoopr\\payment\\PaymentController.java",
+        "start": 16,
+        "startLoc": {
+          "column": 74,
+          "line": 16,
+          "position": 601
+        }
+      },
+      "format": "java",
+      "fragment": "import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.transaction.annotation.Transactional;\nimport org.springframework.web.bind.annotation.*;\n\n@RestController\n@RequestMapping(\"/api/v1/bookings/{id}/payment\")",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 8,
+      "secondFile": {
+        "end": 30,
+        "endLoc": {
+          "column": 16,
+          "line": 30,
+          "position": 1195
+        },
+        "name": "com\\hoopr\\ride\\GroupHoldController.java",
+        "start": 23,
+        "startLoc": {
+          "column": 54,
+          "line": 23,
+          "position": 909
+        }
+      },
+      "tokens": 56
+    },
+    {
+      "firstFile": {
+        "end": 12,
+        "endLoc": {
+          "column": 27,
+          "line": 12,
+          "position": 457
+        },
+        "name": "com\\hoopr\\ride\\ChatController.java",
+        "start": 6,
+        "startLoc": {
+          "column": 24,
+          "line": 6,
+          "position": 157
+        }
+      },
+      "format": "java",
+      "fragment": "import java.time.Instant;\nimport java.util.*;\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.transaction.annotation.Transactional;\nimport org.springframework.validation.annotation.Validated;",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 7,
+      "secondFile": {
+        "end": 11,
+        "endLoc": {
+          "column": 27,
+          "line": 11,
+          "position": 436
+        },
+        "name": "com\\hoopr\\ride\\ChatGroupsController.java",
+        "start": 5,
+        "startLoc": {
+          "column": 39,
+          "line": 5,
+          "position": 136
+        }
+      },
+      "tokens": 61
+    },
+    {
+      "firstFile": {
+        "end": 12,
+        "endLoc": {
+          "column": 27,
+          "line": 12,
+          "position": 457
+        },
+        "name": "com\\hoopr\\ride\\ChatController.java",
+        "start": 7,
+        "startLoc": {
+          "column": 18,
+          "line": 7,
+          "position": 178
+        }
+      },
+      "format": "java",
+      "fragment": "import java.util.*;\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.transaction.annotation.Transactional;\nimport org.springframework.validation.annotation.Validated;",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 6,
+      "secondFile": {
+        "end": 12,
+        "endLoc": {
+          "column": 27,
+          "line": 12,
+          "position": 523
+        },
+        "name": "com\\hoopr\\wallet\\DemoWalletController.java",
+        "start": 7,
+        "startLoc": {
+          "column": 57,
+          "line": 7,
+          "position": 244
+        }
+      },
+      "tokens": 54
+    },
+    {
+      "firstFile": {
+        "end": 13,
+        "endLoc": {
+          "column": 15,
+          "line": 13,
+          "position": 477
+        },
+        "name": "com\\hoopr\\ride\\ChatGroupsController.java",
+        "start": 3,
+        "startLoc": {
+          "column": 33,
+          "line": 3,
+          "position": 60
+        }
+      },
+      "format": "java",
+      "fragment": "import com.hoopr.auth.AuthService;\nimport jakarta.validation.Valid;\nimport jakarta.validation.constraints.*;\nimport java.util.*;\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.transaction.annotation.Transactional;\nimport org.springframework.web.bind.annotation.*;\n\n@RestController @RequestMapping(\"/api/v1/chat/groups\")",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 11,
+      "secondFile": {
+        "end": 13,
+        "endLoc": {
+          "column": 15,
+          "line": 13,
+          "position": 455
+        },
+        "name": "com\\hoopr\\user\\TravelRoutesController.java",
+        "start": 3,
+        "startLoc": {
+          "column": 23,
+          "line": 3,
+          "position": 48
+        }
+      },
+      "tokens": 87
+    },
+    {
+      "firstFile": {
+        "end": 26,
+        "endLoc": {
+          "column": 50,
+          "line": 26,
+          "position": 1093
+        },
+        "name": "com\\hoopr\\ride\\GroupHoldController.java",
+        "start": 21,
+        "startLoc": {
+          "column": 46,
+          "line": 21,
+          "position": 775
+        }
+      },
+      "format": "java",
+      "fragment": "import org.springframework.http.HttpStatusCode;\nimport org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;\nimport org.springframework.jdbc.core.simple.JdbcClient;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.transaction.annotation.Transactional;",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 6,
+      "secondFile": {
+        "end": 16,
+        "endLoc": {
+          "column": 50,
+          "line": 16,
+          "position": 639
+        },
+        "name": "com\\hoopr\\ride\\GroupOfferController.java",
+        "start": 11,
+        "startLoc": {
+          "column": 21,
+          "line": 11,
+          "position": 321
+        }
+      },
+      "tokens": 62
+    },
+    {
+      "firstFile": {
+        "end": 30,
+        "endLoc": {
+          "column": 16,
+          "line": 30,
+          "position": 1195
+        },
+        "name": "com\\hoopr\\ride\\GroupHoldController.java",
+        "start": 21,
+        "startLoc": {
+          "column": 46,
+          "line": 21,
+          "position": 775
+        }
+      },
+      "format": "java",
+      "fragment": "import org.springframework.http.HttpStatusCode;\nimport org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;\nimport org.springframework.jdbc.core.simple.JdbcClient;\nimport org.springframework.security.core.annotation.AuthenticationPrincipal;\nimport org.springframework.security.oauth2.jwt.Jwt;\nimport org.springframework.transaction.annotation.Transactional;\nimport org.springframework.web.bind.annotation.*;\n\n@RestController\n@RequestMapping(\"/api/v1/group/holds\")",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 10,
+      "secondFile": {
+        "end": 25,
+        "endLoc": {
+          "column": 16,
+          "line": 25,
+          "position": 1017
+        },
+        "name": "com\\hoopr\\wallet\\WalletController.java",
+        "start": 16,
+        "startLoc": {
+          "column": 45,
+          "line": 16,
+          "position": 597
+        }
+      },
+      "tokens": 82
+    },
+    {
+      "firstFile": {
+        "end": 243,
+        "endLoc": {
+          "column": 48,
+          "line": 243,
+          "position": 14318
+        },
+        "name": "com\\hoopr\\ride\\GroupHoldController.java",
+        "start": 238,
+        "startLoc": {
+          "column": 54,
+          "line": 238,
+          "position": 14002
+        }
+      },
+      "format": "java",
+      "fragment": "            validateStripe(id, payment.order(), amount, session);\n            if (!\"paid\".equals(session.path(\"payment_status\").asText())) return null;\n            if (!\"complete\".equals(session.path(\"status\").asText())) throw mismatch();\n            return reference(session, \"payment_intent\", \"pi_\", 80);\n        }\n        JsonNode items = razorpay.orderPayments(payment.order());",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 6,
+      "secondFile": {
+        "end": 215,
+        "endLoc": {
+          "column": 48,
+          "line": 215,
+          "position": 11661
+        },
+        "name": "com\\hoopr\\wallet\\WalletController.java",
+        "start": 210,
+        "startLoc": {
+          "column": 68,
+          "line": 210,
+          "position": 11345
+        }
+      },
+      "tokens": 70
+    },
+    {
+      "firstFile": {
+        "end": 287,
+        "endLoc": {
+          "column": 69,
+          "line": 287,
+          "position": 17145
+        },
+        "name": "com\\hoopr\\ride\\GroupHoldController.java",
+        "start": 280,
+        "startLoc": {
+          "column": 85,
+          "line": 280,
+          "position": 16722
+        }
+      },
+      "format": "java",
+      "fragment": "        return \"HELD\".equals(hold.status()) || \"PAYMENT_PENDING\".equals(hold.status());\n    }\n\n    private static void validateStripe(UUID id, String order, long amount, JsonNode session) {\n        if (!order.equals(session.path(\"id\").asText()) ||\n                !id.toString().equals(session.path(\"client_reference_id\").asText()) ||\n                !session.path(\"livemode\").isBoolean() || session.path(\"livemode\").asBoolean() ||\n                !\"payment\".equals(session.path(\"mode\").asText()) || !amountMatches(session, \"amount_total\", amount, \"inr\"))",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 8,
+      "secondFile": {
+        "end": 250,
+        "endLoc": {
+          "column": 69,
+          "line": 250,
+          "position": 13734
+        },
+        "name": "com\\hoopr\\wallet\\WalletController.java",
+        "start": 244,
+        "startLoc": {
+          "column": 100,
+          "line": 244,
+          "position": 13328
+        }
+      },
+      "tokens": 107
+    },
+    {
+      "firstFile": {
+        "end": 302,
+        "endLoc": {
+          "column": 11,
+          "line": 302,
+          "position": 17802
+        },
+        "name": "com\\hoopr\\ride\\GroupHoldController.java",
+        "start": 293,
+        "startLoc": {
+          "column": 36,
+          "line": 293,
+          "position": 17476
+        }
+      },
+      "format": "java",
+      "fragment": "                currency.equals(node.path(\"currency\").asText());\n    }\n\n    private static String reference(JsonNode node, String field, String prefix, int limit) {\n        String value = node.path(field).asText();\n        if (value.length() > limit || !value.matches(prefix + \"[A-Za-z0-9_]+\")) throw mismatch();\n        return value;\n    }\n\n    private static Failure mismatch() {",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 10,
+      "secondFile": {
+        "end": 265,
+        "endLoc": {
+          "column": 11,
+          "line": 265,
+          "position": 14395
+        },
+        "name": "com\\hoopr\\wallet\\WalletController.java",
+        "start": 256,
+        "startLoc": {
+          "column": 37,
+          "line": 256,
+          "position": 14069
+        }
+      },
+      "tokens": 75
+    },
+    {
+      "firstFile": {
+        "end": 361,
+        "endLoc": {
+          "column": 5,
+          "line": 361,
+          "position": 20996
+        },
+        "name": "com\\hoopr\\ride\\GroupHoldController.java",
+        "start": 344,
+        "startLoc": {
+          "column": 106,
+          "line": 344,
+          "position": 20409
+        }
+      },
+      "format": "java",
+      "fragment": "    private static Failure missing() { return new Failure(404, \"NOT_FOUND\", \"Seat hold or ride not found.\"); }\n\n    @ExceptionHandler(Failure.class)\n    ProblemDetail problem(Failure failure) {\n        var detail = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(failure.status), failure.getMessage());\n        detail.setProperty(\"code\", failure.code);\n        return detail;\n    }\n\n    private static final class Failure extends RuntimeException {\n        final int status;\n        final String code;\n        Failure(int status, String code, String message) {\n            super(message);\n            this.status = status;\n            this.code = code;\n        }\n    }",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 18,
+      "secondFile": {
+        "end": 285,
+        "endLoc": {
+          "column": 5,
+          "line": 285,
+          "position": 15226
+        },
+        "name": "com\\hoopr\\wallet\\WalletController.java",
+        "start": 267,
+        "startLoc": {
+          "column": 112,
+          "line": 267,
+          "position": 14634
+        }
+      },
+      "tokens": 102
+    },
+    {
+      "firstFile": {
+        "end": 15,
+        "endLoc": {
+          "column": 1,
+          "line": 15,
+          "position": 579
+        },
+        "name": "com\\hoopr\\ride\\GroupPaymentReconciliation.java",
+        "start": 6,
+        "startLoc": {
+          "column": 77,
+          "line": 6,
+          "position": 187
+        }
+      },
+      "format": "java",
+      "fragment": "import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;\nimport org.springframework.jdbc.core.simple.JdbcClient;\nimport org.springframework.scheduling.annotation.EnableScheduling;\nimport org.springframework.scheduling.annotation.Scheduled;\n\n@Configuration(proxyBeanMethods = false)\n@EnableScheduling\n@ConditionalOnProperty(name = \"hoopr.group.reconcile-enabled\", havingValue = \"true\", matchIfMissing = true)",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 10,
+      "secondFile": {
+        "end": 13,
+        "endLoc": {
+          "column": 1,
+          "line": 13,
+          "position": 502
+        },
+        "name": "com\\hoopr\\wallet\\WalletWithdrawalWorker.java",
+        "start": 4,
+        "startLoc": {
+          "column": 57,
+          "line": 4,
+          "position": 110
+        }
+      },
+      "tokens": 70
+    },
+    {
+      "firstFile": {
+        "end": 37,
+        "endLoc": {
+          "column": 5,
+          "line": 37,
+          "position": 2120
+        },
+        "name": "com\\hoopr\\ride\\RideDtos.java",
+        "start": 32,
+        "startLoc": {
+          "column": 17,
+          "line": 32,
+          "position": 1758
+        }
+      },
+      "format": "java",
+      "fragment": "            this(origin, destination, pickupDescription, dropoffDescription, departureAt, timeZone, totalSeats,\n                    pricePerSeat, currency, vehicleDetails, notes, null);\n        }\n        @com.fasterxml.jackson.annotation.JsonAnySetter\n        public void unknown(String name, Object value) { throw new IllegalArgumentException(\"Unknown ride field\"); }\n    }",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 6,
+      "secondFile": {
+        "end": 60,
+        "endLoc": {
+          "column": 5,
+          "line": 60,
+          "position": 3624
+        },
+        "name": "com\\hoopr\\ride\\RideDtos.java",
+        "start": 55,
+        "startLoc": {
+          "column": 26,
+          "line": 55,
+          "position": 3262
+        }
+      },
+      "tokens": 56
+    },
+    {
+      "firstFile": {
+        "end": 249,
+        "endLoc": {
+          "column": 79,
+          "line": 249,
+          "position": 15445
+        },
+        "name": "com\\hoopr\\ride\\RideService.java",
+        "start": 243,
+        "startLoc": {
+          "column": 160,
+          "line": 243,
+          "position": 15036
+        }
+      },
+      "format": "java",
+      "fragment": "        return new RidePreferences(boarding, dropping, true, value.ac(), value.flexibleDropoff(), value.womenOnly(), value.routeType(), value.requiresApproval());\n    }\n    @Transactional(readOnly = true)\n    public Results search(String origin, String destination, LocalDate date, String timeZone,\n            int minimumSeats, BigDecimal maximumPrice, int page, int size, String sort,\n            String departureTime, String timeFrom, String timeTo, boolean womenOnly, boolean ac,\n            boolean flexibleDropoff, String boardingPoint, String droppingPoint) {",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 7,
+      "secondFile": {
+        "end": 253,
+        "endLoc": {
+          "column": 306,
+          "line": 253,
+          "position": 15989
+        },
+        "name": "com\\hoopr\\ride\\RideService.java",
+        "start": 250,
+        "startLoc": {
+          "column": 187,
+          "line": 250,
+          "position": 15637
+        }
+      },
+      "tokens": 64
+    },
+    {
+      "firstFile": {
+        "end": 33,
+        "endLoc": {
+          "column": 5,
+          "line": 33,
+          "position": 1712
+        },
+        "name": "app\\layouts\\AppLayout.tsx",
+        "start": 28,
+        "startLoc": {
+          "column": 95,
+          "line": 28,
+          "position": 1487
+        }
+      },
+      "format": "tsx",
+      "fragment": "    for(const [name,content] of [['description',metadata.description],['robots',metadata.robots]]) {\n      let tag=document.head.querySelector<HTMLMetaElement>(`meta[name=\"${name}\"]`);\n      if(!tag){tag=document.createElement('meta');tag.name=name;document.head.append(tag);}\n      tag.content=content;\n    }\n  },[location.pathname]);",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 6,
+      "secondFile": {
+        "end": 13,
+        "endLoc": {
+          "column": 384,
+          "line": 13,
+          "position": 905
+        },
+        "name": "features\\admin\\AdminPage.tsx",
+        "start": 13,
+        "startLoc": {
+          "column": 194,
+          "line": 13,
+          "position": 715
+        }
+      },
+      "tokens": 62
+    },
+    {
+      "firstFile": {
+        "end": 31,
+        "endLoc": {
+          "column": 15,
+          "line": 31,
+          "position": 2033
+        },
+        "name": "features\\bookings\\BookSeats.tsx",
+        "start": 26,
+        "startLoc": {
+          "column": 73,
+          "line": 26,
+          "position": 1723
+        }
+      },
+      "format": "tsx",
+      "fragment": "      const unique = new Map<string, JourneyDetails['passengers'][number]>();\n      page.content.flatMap(booking => booking.details?.passengers || []).forEach(person => unique.set(JSON.stringify(person), person));\n      setRecent([...unique.values()]);\n    }).catch(() => { /* Manual passenger entry remains available. */ });\n    return () => controller.abort();\n  }, [user?.id, started]);",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 6,
+      "secondFile": {
+        "end": 29,
+        "endLoc": {
+          "column": 15,
+          "line": 29,
+          "position": 1915
+        },
+        "name": "seatBooking.tsx",
+        "start": 24,
+        "startLoc": {
+          "column": 46,
+          "line": 24,
+          "position": 1582
+        }
+      },
+      "tokens": 82
+    },
+    {
+      "firstFile": {
+        "end": 11,
+        "endLoc": {
+          "column": 36,
+          "line": 11,
+          "position": 1162
+        },
+        "name": "features\\chat\\Community.tsx",
+        "start": 2,
+        "startLoc": {
+          "column": 51,
+          "line": 2,
+          "position": 140
+        }
+      },
+      "format": "tsx",
+      "fragment": "import { authenticatedRequest } from '../auth/auth';\nexport interface ChatGroup {id:number;name:string;muted:boolean;joined?:boolean;pinned?:boolean;joinedAt?:string;memberCount?:number;unreadCount:number;latest:null|{id:number;senderName:string;senderId?:string;mobileNumber?:string|null;body:string;createdAt?:string}}\ninterface Toast {id:string;title:string;body:string;link:string}\nexport function useCommunityState(user?:string,activeGroup?:number){\n const[groups,setGroups]=useState<ChatGroup[]>([]),[toast,setToast]=useState<Toast|null>(null),[error,setError]=useState('');\n const mutations=useRef(new Map<number,boolean>());\n const active=useRef(activeGroup);active.current=activeGroup;const pollRef=useRef<(()=>Promise<void>)|null>(null);\n const refresh=useCallback(()=>{void pollRef.current?.();},[]);\n useEffect(()=>{setGroups([]);setToast(null);setError('');if(!user)return;let alive=true,running=false,initialized=false,ticks=0;const seen=new Map<number,number>(),notices=new Set<string>(),c=new AbortController();\n  async function poll(){if(running||document.visibilityState==='hidden')return;running=true;try{",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 10,
+      "secondFile": {
+        "end": 12,
+        "endLoc": {
+          "column": 36,
+          "line": 12,
+          "position": 1204
+        },
+        "name": "community.tsx",
+        "start": 3,
+        "startLoc": {
+          "column": 39,
+          "line": 3,
+          "position": 182
+        }
+      },
+      "tokens": 315
+    },
+    {
+      "firstFile": {
+        "end": 18,
+        "endLoc": {
+          "column": 111,
+          "line": 18,
+          "position": 2599
+        },
+        "name": "features\\chat\\Community.tsx",
+        "start": 11,
+        "startLoc": {
+          "column": 71,
+          "line": 11,
+          "position": 1197
+        }
+      },
+      "format": "tsx",
+      "fragment": "  async function poll(){if(running||document.visibilityState==='hidden')return;running=true;try{\n   const received=await authenticatedRequest<ChatGroup[]>('/chat/groups',{signal:c.signal});if(!alive)return;const next=received.map(g=>mutations.current.has(g.id)?{...g,muted:mutations.current.get(g.id)!}:g);\n   let alert:Toast|null=null;for(const g of next){if(initialized&&g.joined!==false&&g.latest&&g.latest.senderId!==user&&g.latest.id>(seen.get(g.id)||0)&&g.unreadCount&&!g.muted&&active.current!==g.id)alert={id:'chat:'+g.latest.id,title:'New message',body:'Open Chat to read it.',link:'/chat?group='+g.id};seen.set(g.id,g.latest?.id||seen.get(g.id)||0);}\n   setGroups(previous=>JSON.stringify(previous)===JSON.stringify(next)?previous:next);setError('');if(alert)setToast(alert);\n   if(ticks++%5===0){const list=await authenticatedRequest<{id:string;kind:string;origin:string;destination:string;link:string}[]>('/notifications',{signal:c.signal});if(!alive)return;for(const n of list){if(initialized&&!notices.has(n.id)&&n.kind.startsWith('TRAVEL_')&&!alert)setToast({id:n.id,title:n.kind==='TRAVEL_RIDE'?'Ride on your regular route':'Travel buddy available',body:n.origin+' → '+n.destination,link:n.link});notices.add(n.id);}}\n   initialized=true;\n  }catch{if(alive)setError('Chat updates are unavailable. Retrying…');}finally{running=false;}}\n  pollRef.current=poll;void poll();const timer=setInterval(()=>void poll(),3000);const visible=()=>void poll();document.addEventListener('visibilitychange',visible);",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 8,
+      "secondFile": {
+        "end": 19,
+        "endLoc": {
+          "column": 111,
+          "line": 19,
+          "position": 2638
+        },
+        "name": "community.tsx",
+        "start": 12,
+        "startLoc": {
+          "column": 68,
+          "line": 12,
+          "position": 1236
+        }
+      },
+      "tokens": 457
+    },
+    {
+      "firstFile": {
+        "end": 32,
+        "endLoc": {
+          "column": 1,
+          "line": 32,
+          "position": 4296
+        },
+        "name": "features\\chat\\Community.tsx",
+        "start": 22,
+        "startLoc": {
+          "column": 323,
+          "line": 22,
+          "position": 3253
+        }
+      },
+      "format": "tsx",
+      "fragment": " async function mute(id:number,muted:boolean){if(mutations.current.has(id))return;const old=groups.find(g=>g.id===id)?.muted||false;mutations.current.set(id,muted);setGroups(prev=>prev.map(g=>g.id===id?{...g,muted}:g));try{await authenticatedRequest(`/chat/groups/${id}/settings`,{method:'POST',body:JSON.stringify({muted})});mutations.current.delete(id);setGroups(prev=>[...prev]);refresh();}catch(e){mutations.current.delete(id);setGroups(prev=>prev.map(g=>g.id===id?{...g,muted:old}:g));throw e;}}\n return {groups,toast,mute,muting:[...mutations.current.keys()],dismiss:()=>setToast(null),refresh,error,unread:groups.filter(g=>!g.muted).reduce((n,g)=>n+g.unreadCount,0)};\n}\nexport type CommunityState=ReturnType<typeof useCommunityState>;\nexport const CommunityContext=createContext<CommunityState|null>(null);\nexport function useCommunity(){const c=useContext(CommunityContext);if(!c)throw Error('Community context missing');return c;}\nexport function chatDay(value:string,now=new Date()){\n const day=(date:Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(date);\n const date=new Date(value);if(day(date)===day(now))return 'Today';if(day(date)===day(new Date(now.getTime()-86400000)))return 'Yesterday';\n return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'}).format(date);\n}",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 11,
+      "secondFile": {
+        "end": 33,
+        "endLoc": {
+          "column": 1,
+          "line": 33,
+          "position": 4293
+        },
+        "name": "community.tsx",
+        "start": 23,
+        "startLoc": {
+          "column": 307,
+          "line": 23,
+          "position": 3250
+        }
+      },
+      "tokens": 322
+    },
+    {
+      "firstFile": {
+        "end": 8,
+        "endLoc": {
+          "column": 2,
+          "line": 8,
+          "position": 659
+        },
+        "name": "features\\rides\\namedRides.ts",
+        "start": 1,
+        "startLoc": {
+          "column": 0,
+          "line": 1,
+          "position": 0
+        }
+      },
+      "format": "typescript",
+      "fragment": "export const namedRides = [\n {value:'office-ujjain',label:'Indore → Ujjain',origin:'Indore',destination:'Ujjain',routeType:''},\n {value:'home-indore',label:'Ujjain → Indore',origin:'Ujjain',destination:'Indore',routeType:''},\n {value:'indore-dewas',label:'Indore → Dewas',origin:'Indore',destination:'Dewas',routeType:''},\n {value:'dewas-indore',label:'Dewas → Indore',origin:'Dewas',destination:'Indore',routeType:''},\n {value:'indore-pithampur',label:'Indore → Pithampur',origin:'Indore',destination:'Pithampur',routeType:''},\n {value:'pithampur-indore',label:'Pithampur → Indore',origin:'Pithampur',destination:'Indore',routeType:''},\n];",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 8,
+      "secondFile": {
+        "end": 8,
+        "endLoc": {
+          "column": 2,
+          "line": 8,
+          "position": 659
+        },
+        "name": "namedRides.ts",
+        "start": 1,
+        "startLoc": {
+          "column": 0,
+          "line": 1,
+          "position": 0
+        }
+      },
+      "tokens": 139
+    },
+    {
+      "firstFile": {
+        "end": 8,
+        "endLoc": {
+          "column": 1,
+          "line": 8,
+          "position": 807
+        },
+        "name": "features\\rides\\nearbyCity.ts",
+        "start": 2,
+        "startLoc": {
+          "column": 0,
+          "line": 2,
+          "position": 84
+        }
+      },
+      "format": "typescript",
+      "fragment": "const cities=[{name:'Indore',lat:22.7196,lon:75.8577},{name:'Ujjain',lat:23.1765,lon:75.7885},{name:'Dewas',lat:22.9676,lon:76.0534},{name:'Pithampur',lat:22.6197,lon:75.6933}];\nexport function nearbyCity(latitude:number,longitude:number):string|null {\n if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180)return null;\n const rad=Math.PI/180;let closest:string|null=null,distance=25;\n for(const city of cities){const a=Math.sin((city.lat-latitude)*rad/2)**2+Math.cos(latitude*rad)*Math.cos(city.lat*rad)*Math.sin((city.lon-longitude)*rad/2)**2;const km=12742*Math.asin(Math.sqrt(Math.min(1,a)));if(km<distance){distance=km;closest=city.name;}}\n return closest;\n}",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 7,
+      "secondFile": {
+        "end": 8,
+        "endLoc": {
+          "column": 1,
+          "line": 8,
+          "position": 807
+        },
+        "name": "nearbyCity.ts",
+        "start": 2,
+        "startLoc": {
+          "column": 0,
+          "line": 2,
+          "position": 84
+        }
+      },
+      "tokens": 255
+    }
+  ],
+  "statistics": {
+    "detectionDate": "2026-12-17T06:30:11.399Z",
+    "formats": {
+      "css": {
+        "clones": 0,
+        "duplicatedLines": 0,
+        "duplicatedTokens": 0,
+        "lines": 498,
+        "newClones": 0,
+        "newDuplicatedLines": 0,
+        "percentage": 0.0,
+        "percentageTokens": 0.0,
+        "sources": 6,
+        "tokens": 21690
+      },
+      "java": {
+        "clones": 20,
+        "duplicatedLines": 167,
+        "duplicatedTokens": 1386,
+        "lines": 5125,
+        "newClones": 0,
+        "newDuplicatedLines": 0,
+        "percentage": 3.258536585365854,
+        "percentageTokens": 2.051509769094139,
+        "sources": 77,
+        "tokens": 67560
+      },
+      "tsx": {
+        "clones": 5,
+        "duplicatedLines": 41,
+        "duplicatedTokens": 1238,
+        "lines": 3583,
+        "newClones": 0,
+        "newDuplicatedLines": 0,
+        "percentage": 1.1442924923248674,
+        "percentageTokens": 1.5092039497744727,
+        "sources": 71,
+        "tokens": 82030
+      },
+      "typescript": {
+        "clones": 2,
+        "duplicatedLines": 15,
+        "duplicatedTokens": 394,
+        "lines": 1036,
+        "newClones": 0,
+        "newDuplicatedLines": 0,
+        "percentage": 1.4478764478764479,
+        "percentageTokens": 2.736111111111111,
+        "sources": 30,
+        "tokens": 14400
+      }
+    },
+    "total": {
+      "clones": 27,
+      "duplicatedLines": 223,
+      "duplicatedTokens": 3018,
+      "lines": 10242,
+      "newClones": 0,
+      "newDuplicatedLines": 0,
+      "percentage": 2.177309119312634,
+      "percentageTokens": 1.6253769926755708,
+      "sources": 184,
+      "tokens": 185680
+    }
+  }
+}

@@ -111,10 +111,10 @@ export function errorMessage(error: unknown): string {
 }
 export function validateCredentials(email: string, password: string, registering = false): string | null {
   const validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.trim().length<=254;
-  const validMobile=/^(?:[6-9][0-9]{9}|\+[1-9][0-9]{7,14})$/.test(email.replace(/[ ()-]/g,''));
+  const validMobile=/^(?:[6-9][0-9]{9}|\+[1-9][0-9]{7,14})$/.test(email.replace(/[ ()-]/g,'').replace(/^00/,'+').replace(/^0(?=[6-9][0-9]{9}$)/,''));
   if(!validEmail && (registering || !validMobile))return registering?'Enter a valid email address.':'Enter a valid email address or mobile number.';
   if (!password.trim()) return 'Enter your password.';
-  if (registering && password.length < 12) return 'Use at least 12 characters for your password.';
+  if (registering && [...password].length < 15) return 'Use at least 15 characters for your password.';
   if (new TextEncoder().encode(password).length > 72) return 'Password must be at most 72 UTF-8 bytes.';
   return null;
 }

@@ -23,14 +23,16 @@ describe('auth session client', () => {
   it('validates email, length and BCrypt byte boundaries', async () => {
     const { validateCredentials } = await import('./auth');
     expect(validateCredentials('bad', 'long-password', true)).toContain('email');
-    expect(validateCredentials('a@example.test', 'short', true)).toContain('12');
+    expect(validateCredentials('a@example.test', 'short', true)).toContain('15');
     expect(validateCredentials('a@example.test', 'é'.repeat(37), true)).toContain('72');
-    expect(validateCredentials('a@example.test', 'long-password', true)).toBeNull();
+    expect(validateCredentials('a@example.test', 'long-password-123', true)).toBeNull();
   });
   it('accepts registered mobile identifiers only for password login', async () => {
     const { validateCredentials } = await import('./auth');
     expect(validateCredentials('9876543210', 'long-password', false)).toBeNull();
     expect(validateCredentials('+91 98765-43210', 'long-password', false)).toBeNull();
+    expect(validateCredentials('09876543210', 'long-password', false)).toBeNull();
+    expect(validateCredentials('00919876543210', 'long-password', false)).toBeNull();
     expect(validateCredentials('1234', 'long-password', false)).toContain('mobile');
     expect(validateCredentials('9876543210', 'long-password', true)).toContain('email');
   });

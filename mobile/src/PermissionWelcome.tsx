@@ -1,5 +1,6 @@
+import {Modal} from './AppModal';
 import {useEffect,useRef,useState} from 'react';
-import {Linking,Modal,Platform,Switch,View} from 'react-native';
+import {Linking, Platform, Switch, View} from 'react-native';
 import * as Contacts from 'expo-contacts';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';

@@ -14,6 +14,9 @@ Start the database, backend and web frontend from PowerShell 7:
 
 Open http://localhost:5173. Backend health: http://localhost:8081/actuator/health.
 Private generated database credentials, database files, process IDs and logs live in ignored `.local/`.
+Chat-storage keys also stay in `.local/chat-storage-key-ring.json`. Keep this file
+across restarts and back it up privately. Backend startup requires its active key
+ID and key-map environment variables; see docs/chat-storage-encryption-2026-11-22.txt.
 The script creates only its own local database cluster and the hoopr and hoopr_test databases.
 
 Build backend:

@@ -1,0 +1,82 @@
+CODE QUALITY AND BUNDLE ANALYSIS
+17 December 2026 | app_v1 working tree (includes pre-existing uncommitted changes)
+
+COMMANDS RUN
+- npx knip --reporter json: frontend and mobile; mobile rerun with explicit Expo entry.
+- npx vite-bundle-visualizer --open false --output ../docs/analysis-bundle.html
+- npx madge --extensions ts,tsx --ts-config tsconfig.json --circular --json ...
+  Frontend src; mobile App.tsx + src; rerun with type-only imports excluded.
+- npx jscpd frontend/src mobile/src backend/src/main/java --reporters json --output docs/analysis-duplicates
+  User's nps jscpd interpreted as npx jscpd.
+- react-scan init: requested npm CLI package hit extraction errors in shared cache.
+  Retried isolated cache, then ran its installed bin/cli.js init. Framework
+  detection succeeded and proposed adding a CDN script to index.html. The apply
+  prompt was not accepted because it would instrument production too.
+  Equivalent integration implemented as an opt-in Vite serve-only plugin.
+
+RESULTS
+Knip frontend: 1 unused file, 3 unused exports and 2 unused exported types.
+- src/features/wallet/DemoCard.tsx: disconnected demo wallet.
+- RegularRoutes.tsx: cities, periods exports used only internally.
+- BookingPayment.tsx: loadCheckout export used only internally.
+- rides/api.ts: Point and RidePreferences types used within their own module.
+These are candidates, not proof of defects. No dead-code deletion performed.
+
+Knip mobile after Expo config: 1 unused file, 1 unused export.
+- src/demoWallet.tsx: disconnected demo wallet.
+- src/push.tsx: NotificationWelcome export (older onboarding).
+Default scan incorrectly marked App.tsx and active screens unused. Corrected
+with mobile/knip.json including App.tsx and test entry points. No dependency
+removals warranted by this result.
+
+Madge: zero runtime cycles in frontend and mobile after excluding type imports.
+Initial frontend report showed auth -> RegularRoutes -> auth and rides/api ->
+demoData -> api, involving type-only edges. Initial mobile showed api ->
+regularRoutes -> api. Type-only references are excluded by .madgerc.
+This checks static imports, not all dynamic runtime dependencies.
+
+jscpd: 27 clone blocks, 223 duplicated lines / 10,242 analyzed lines (2.18%),
+184 analyzed source files, under tool defaults. No minimum threshold selected;
+a successful exit is not an acceptance gate. Inspect JSON per-format coverage
+before treating this as a whole-repository duplication percentage.
+Several Java controller annotations/signatures trigger short matches; review
+before extracting abstractions. Prioritize repeated business logic over boilerplate.
+
+Vite bundle: main JS 473.08 kB uncompressed / 143.71 kB gzip in analyzed build.
+HTML treemap: docs/analysis-bundle.html. Report source paths are local development
+information; do not deploy analysis HTML to the public app.
+Consider route-level lazy loading for admin and rarely used screens after profiling.
+Do not treat bundle byte size as measured user interaction latency.
+
+REACT SCAN USAGE
+cd frontend
+npm run dev:scan
+Open the local app and exercise search, results, booking and group chat.
+Normal npm run dev and production builds do not enable the script.
+Pinned script: https://unpkg.com/react-scan@0.5.7/dist/auto.global.js
+Dev scanning requires network access to this CDN and exposes a third-party
+script to that local dev session; use test data. No production instrumentation.
+This browser setup does not profile native Expo Android screens.
+No real-browser rerender/interaction timings were captured in this task.
+
+APPLIED CONFIGURATION
+- mobile/knip.json: actual Expo entry point and tests.
+- frontend/.madgerc, mobile/.madgerc: ignore type-only dependency edges.
+- frontend/vite.config.ts: serve-only scan-mode HTML injection.
+- frontend/package.json: dev:scan command.
+- scripts/analyze-code.ps1: reusable Knip/Madge runner for either JS project.
+- docs/code-analysis/: normalized JSON findings and usage notes.
+
+VALIDATION
+- Frontend production build passed (includes TypeScript).
+- Frontend existing tests passed; details in .local/analysis-verified-tests.log.
+- Programmatic Vite HTML transformation: scan mode includes script;
+  normal development excludes script. Built production index excludes it.
+- No app source fixes, dependency removals, backend changes or deployment made.
+- These tools are code quality/performance diagnostics, not a security audit.
+
+REFERENCES
+https://knip.dev/reference/cli
+https://knip.dev/guides/troubleshooting
+https://github.com/KusStar/vite-bundle-visualizer
+https://react-scan.com/

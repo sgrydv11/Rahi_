@@ -4,9 +4,9 @@ import { findDemoRide, searchDemoRides } from './demoData';
 
 export const demoMode = import.meta.env.VITE_DEMO_MODE === 'true';
 
-export interface Point { latitude: number; longitude: number }
+interface Point { latitude: number; longitude: number }
 export interface RoutePins { pickup: Point; dropoff: Point }
-export interface RidePreferences {
+interface RidePreferences {
   boardingPoints: string[]; droppingPoints: string[]; hasCar: boolean | null; ac: boolean | null;
   requiresApproval?: boolean;
   flexibleDropoff: boolean; womenOnly: boolean; routeType: 'HOME_TO_OFFICE' | 'OFFICE_TO_HOME' | 'OTHER';

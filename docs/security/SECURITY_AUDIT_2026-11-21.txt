@@ -1,0 +1,235 @@
+FLEXIRIDES — SIX-AREA SECURITY AND IP AUDIT
+Date: 21 November 2026
+Scope: repository source, local test/build artifacts, limited anonymous live API
+checks. This is not a penetration-test certificate or proof of full protection.
+Changes from this audit are LOCAL until a later explicit release/deployment.
+
+STATUS SUMMARY
+1. Backend isolation: PARTIAL — application isolation exists; hosting/database
+   network isolation remains unverified; live runtime-role excess privileges found.
+2. Build obfuscation: PARTIAL — release settings implemented; new APK not built
+   or device-tested because the existing signing key is still missing locally.
+3. Anti-tamper / RASP: PARTIAL — offline signer/release gate implemented; no
+   runtime attestation/RASP integration or provider-backed enforcement.
+4. Anti-LLM trap: REVIEW COMPLETED / LLM-specific controls NOT APPLICABLE — no
+   application LLM execution pipeline found. No hidden prompt traps were added.
+5. Network/assets: PARTIAL — transport/config/header/asset controls implemented;
+   full script policy is report-only, dependency findings and device tests remain.
+6. Legal/brand IP: PARTIAL — inventory/notices reviewed; trademark clearance,
+   rights confirmation and approved legal policies remain owner work.
+
+1 — BACKEND ISOLATION
+
+Completed / existing protections reviewed:
+- Default-deny API routes; authenticated business endpoints; independently
+  enforced staff permissions and owner/private driver-document access.
+- Session-bound JWT validation, refresh rotation/replay handling and revocation.
+- Explicit browser origins, cookie-auth CSRF protections, and separate native
+  bearer authentication. CORS is not a boundary against arbitrary native clients.
+- Booking inventory remains transactional with row locks, retry idempotency and
+  ownership checks. Clients cannot assign staff permissions or approve documents.
+- Only health is exposed through Actuator; environment/management endpoints are
+  not public. Errors do not intentionally expose stack traces.
+- Local integration tests target the dedicated hoopr_test database/schema, not
+  production. The first run found PostgreSQL stopped; it was restarted locally.
+- Added scripts/audit-db-isolation.sql: read-only role/schema privilege audit.
+- Live read-only audit confirmed the configured role has CREATEDB, CREATEROLE,
+  schema CREATE and owns 33 public tables. It is not superuser/replication/
+  BYPASSRLS. This is a confirmed least-privilege gap, not an unverified concern.
+- Added operator-only provision-runtime-role.sql and optional Spring profile
+  application-isolated.yml to support distinct runtime and migration credentials.
+  Neither is applied to the live database/configuration by this audit.
+
+Not completed / required next:
+- Verify Render's private database network path and external access restrictions.
+  This audit did not change firewall rules, database sharing or public endpoints.
+- Separate migration DDL ownership from runtime DML credentials. Startup Flyway
+  currently uses the configured application datasource; merely switching off
+  Flyway without a migration deployment step would break future upgrades.
+- Complete the runtime-role migration and secret rotation; confirm
+  backup/restore drills and environment separation in hosting configuration.
+- A shared web/API process remains a modular monolith, not independently isolated
+  backend/web services. Splitting hosting requires a deliberate deployment change.
+
+2 — BUILD OBFUSCATION
+
+Implemented locally:
+- SDK-compatible expo-build-properties ~1.0.10 installed and configured using the
+  installed SDK 54 plugin's actual option names.
+- enableMinifyInReleaseBuilds=true enables release R8 Java/Kotlin shrinking and
+  obfuscation; enableShrinkResourcesInReleaseBuilds=true removes unused resources.
+- Hermes explicitly selected. Hermes bytecode is not source-code encryption.
+- Production web build explicitly minifies and disables public source maps.
+- Development profiles remain distinct from release/preview profiles. Development
+  builds intentionally contain debugging tools and do not pass the release gate.
+- Keystores, credential JSON and R8 mappings excluded from Git/EAS archive scope;
+  matching Docker exclusions are also present in the working tree.
+- Production profile explicitly uses the HTTPS production API and disables demo
+  mode. Release config fails when its Firebase file is absent rather than silently
+  distributing a release with incomplete Firebase setup.
+
+Not completed / required next:
+- Recover/import the original signer and migrate required Firebase/EAS files to
+  the new TRH project, then compile a release APK. No new key was generated.
+- Inspect generated Gradle settings/mapping and test Google sign-in, Razorpay,
+  notifications, contacts, documents and navigation under actual R8 shrinking.
+- Do not claim that R8 hides all React Native JavaScript, API endpoints, assets
+  or protocol details. Never embed server secrets in either client.
+- No iOS native obfuscation/hardening or device build was completed.
+
+3 — ANTI-TAMPER AND RASP
+
+Implemented locally:
+- scripts/verify-android-release.py runs apksigner verification, compares the
+  trusted certificate SHA-256 and checks manifest debugging, backups and cleartext.
+- It prints an artifact SHA-256 for distribution verification. The trusted signer
+  must come from the owner/existing release, not from the APK being evaluated.
+- The known 0.2.8 artifact matches the original signer but fails the new release
+  gate because allowBackup is not explicitly disabled. This is an expected audit
+  finding on the OLD binary; the new source setting has not changed that APK.
+- App-server authorization remains authoritative even for a modified client.
+
+Not completed / required next:
+- No runtime debugger/root/hook detection or server-verified Play Integrity/App
+  Attest integration. No protection against arbitrary runtime instrumentation is
+  claimed. Client-only integrity flags would be bypassable.
+- Decide sideloaded APK versus Google Play distribution before selecting verdict
+  policy. Current development/sideload workflows must not be accidentally locked
+  out by a Play-installed-only requirement.
+- Provision the provider, configure package/trusted signing identities, obtain
+  bound integrity tokens and verify them server-side with replay prevention.
+- Begin in observation mode, evaluate false positives, define recovery behavior,
+  then enforce appropriate high-risk actions. Test altered/re-signed APKs,
+  replayed/wrong-project tokens, emulator/rooted devices and provider outages.
+- Add iOS App Attest if iOS becomes an actual supported distribution target.
+
+4 — ANTI-LLM / UNTRUSTED CONTENT
+
+Completed:
+- Source review found no application LLM agent/tool execution pipeline. Matching
+  occurrences of 'prompt' are normal permission prompts, not an AI integration.
+- SECURITY.md records that messages, ride notes, passenger data, uploaded files
+  and third-party responses are untrusted data, not operational instructions.
+- Existing server permissions/rate limits apply independently of caller identity
+  as a human, script or AI client. Secrets remain outside client source/assets.
+- No hidden prompts, poisoned files, fake credentials or destructive traps added.
+
+Limits:
+- No mechanism can guarantee that an LLM or a person cannot inspect distributed
+  client code. Obfuscation only raises cost; backend isolation protects secrets.
+- If an AI feature is added later, it needs a separate threat model: instruction/
+  data separation, action allowlists, schema validation, scoped tools, output
+  escaping, audit and approval rules. Those are not implemented for a nonexistent
+  feature and are not claimed as delivered protections.
+
+5 — NETWORK AND ASSETS
+
+Implemented / reviewed:
+- Native API requests already require HTTPS and use bounded request timeouts.
+- Release Android cleartext traffic and app backup are disabled in source.
+- New enforced browser CSP blocks object embedding, hostile base changes and
+  framing. Existing nosniff/frame denial retained. Referrer-Policy and a minimal
+  Permissions-Policy restrict camera/microphone while allowing own-origin city
+  geolocation. Picker uploads do not depend on browser camera capture.
+- Full script/connect/frame CSP is initially REPORT-ONLY to avoid breaking Google
+  Identity/Razorpay without browser/provider acceptance tests. No report collector
+  is configured; browser diagnostics must be reviewed before enforcement.
+- Added protected-response/header and untrusted-Origin regression tests.
+- scripts/security-audit.mjs checks release settings, common credential patterns,
+  release API configuration, exposed source maps/private file types and records
+  npm metadata plus SHA-256 hashes of public/mobile assets with --inventory.
+- CI runs the baseline after client checks. It does not replace a full secret
+  history scanner, dependency scanner, penetration test or provider audit.
+- Legal/font/icon notices are not stripped as part of asset shrinking.
+
+Not completed / required next:
+- Confirm newly built native manifest/network behavior and all external SDKs.
+- Strict full CSP enforcement after Google/payment browser acceptance.
+- Certificate pinning is not added: pinning a rotating Render certificate without
+  backup pins and an operational rotation plan risks locking out every user.
+- No claim of WAF/bot management, distributed edge throttling or DDoS protection.
+- Dependency audit initially found 17 mobile findings (15 moderate, 2 high) and
+  zero web findings. Compatible npm audit fix did not eliminate the mobile
+  findings and produced undesirable lockfile churn; it was not retained. The
+  original compatible graph was restored with only the intended plugin/client
+  additions. Do not use audit fix --force as an untested SDK upgrade.
+- High mobile findings include image-size and PostCSS tooling. Their reachability
+  and a tested compatible patch/SDK upgrade remain open; no clean audit claimed.
+- Native/Maven transitive vulnerabilities were not fully assessed by npm audit.
+
+6 — LEGAL AND BRAND IP
+
+Completed:
+- dependency-and-asset-inventory.json records npm package versions/license
+  metadata and hashes of shipped public/mobile assets. It is not a legal opinion
+  or proof that every transitive/native dependency is cleared.
+- Existing Inter OFL and icon license notices are retained in the web assets.
+- Missing lockfile license metadata is checked against the installed package's
+  matching version; unresolved entries remain clearly marked for review.
+- Source policy explicitly avoids invented owner identities, trademarks,
+  licenses, testimonials or business claims.
+- Existing signup consent/version history and clearly marked draft terms/privacy
+  pages remain intact; this audit does not convert drafts into approved policies.
+
+Not completed / owner requirements:
+- Confirm the legal operator, rights to contributions/logo/photos and agreements
+  with contributors; approve the repository's intended distribution license.
+- Conduct trademark/name/logo clearance for FlexiRides in the intended markets.
+  No trademark application, registration, fee or legal agreement was submitted.
+- Approve final Terms/Privacy and driver-document retention/deletion procedures.
+- Review npm/native/Maven license obligations and include required notices in
+  actual binary distributions, not only repository documentation.
+
+VERIFICATION RESULTS
+Completed locally:
+- 71 web tests, TypeScript and Vite production build passed; no public .map files.
+- 37 mobile logic tests and TypeScript passed again after reproducible npm ci.
+- Expo config introspection confirmed generated Gradle R8/resource-shrink flags,
+  Hermes, Android allowBackup=false and usesCleartextTraffic=false. This resolves
+  config plugins; it does not compile or install an APK.
+- Source/artifact security baseline passed. Inventory: 945 npm package entries,
+  12 assets, zero missing license-metadata fields after installed metadata lookup.
+  All licenses still require obligation review; zero missing fields is not legal
+  clearance. Native/Maven dependencies are outside that npm inventory.
+- Web npm audit: zero reported findings. Mobile npm audit/clean install: 17
+  findings (15 moderate, 2 high), notably image-size and postcss in tooling.
+  Compatible npm audit fix was attempted but did not resolve them; its unrelated
+  lockfile churn was removed and the compatible graph restored with npm ci.
+  No forced SDK-major upgrade or unsupported override was retained.
+- Backend full run: 205 tests, zero assertion failures, one concurrent-login
+  PostgreSQL lock-timeout error during resource pressure. Unchanged focused
+  AuthenticationIT rerun: all 12 tests passed. The full run itself is not claimed
+  clean; review contention/capacity before production scale claims. Newly added
+  health/header/CORS tests passed (5-test health controller suite).
+- Live read-only smoke: health 200; user/chat/admin/Actuator-env anonymous access
+  401; untrusted Origin rejected with 403/no allowed-origin header. An initial
+  live request timed out; warming the free-hosted instance and retry succeeded.
+- Live role audit ran BEGIN READ ONLY/ROLLBACK: confirmed elevated role flags and
+  table ownership described above. No production roles, records or credentials
+  were modified. Nothing was deployed by this audit.
+- Old 0.2.8 APK: cryptographic signer check passed, new manifest release gate
+  correctly rejected its enabled/default backup behavior. It remains the old
+  artifact; no current APK is represented as passing the new release gate.
+- Temporary Windows keep-awake helper was verified active during work. It uses
+  SetThreadExecutionState, not permanent power-plan edits; normal behavior is
+  restored when the task ends.
+
+Detailed transient logs are private in
+.local/security-audit-*. These logs may contain test fixture data; do not publish
+them wholesale. The public audit intentionally omits secrets and private records.
+
+REFERENCES
+- Expo build properties: https://docs.expo.dev/versions/latest/sdk/build-properties/
+  Exact SDK 54 flags were verified against the installed plugin definitions.
+- Android Play Integrity: https://developer.android.com/google/play/integrity/overview
+- Android network security: https://developer.android.com/privacy-and-security/security-config
+- Trademark search entry point: https://ipindia.gov.in/trade-marks-before-you-apply-search-existing-trademarks
+- Copyright information: https://ipindia.gov.in/pages/copyright/learn/faqs
+
+NEXT RELEASE GATES
+1. Resolve/review dependency findings and compile with the retained signing key.
+2. Confirm production DB networking/role isolation and runtime credentials.
+3. Verify R8-generated release on a real phone, including Google/push/documents.
+4. Choose and implement provider-backed runtime attestation if required.
+5. Complete strict CSP acceptance and owner legal/IP decisions.
+Do not mark the entire six-area program complete until these gates have evidence.

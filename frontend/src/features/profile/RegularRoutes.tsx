@@ -1,8 +1,8 @@
 import { useEffect,useState } from 'react';
 import { authenticatedRequest,errorMessage } from '../auth/auth';
 export type RegularRoute={origin:string;destination:string;period:'MORNING'|'AFTERNOON'|'EVENING'|'NIGHT'};
-export const cities=['Indore','Ujjain','Dewas','Pithampur'];
-export const periods={MORNING:'Morning · 5 AM–12 PM',AFTERNOON:'Afternoon · 12–5 PM',EVENING:'Evening · 5–9 PM',NIGHT:'Night · 9 PM–5 AM'};
+const cities=['Indore','Ujjain','Dewas','Pithampur'];
+const periods={MORNING:'Morning · 5 AM–12 PM',AFTERNOON:'Afternoon · 12–5 PM',EVENING:'Evening · 5–9 PM',NIGHT:'Night · 9 PM–5 AM'};
 export function RegularRoutesEditor({value,change,disabled=false}:{value:RegularRoute[];change:(routes:RegularRoute[])=>void;disabled?:boolean}) {
  function edit(index:number,key:keyof RegularRoute,next:string){change(value.map((r,i)=>i===index?{...r,[key]:next}:r));}
  return <fieldset disabled={disabled} className="regular-routes"><legend>Regular travel routes (optional)</legend><p>Get in-app matches for rides and travel buddies at your usual times (India time).</p>

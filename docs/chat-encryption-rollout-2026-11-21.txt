@@ -1,0 +1,113 @@
+OWNER CLARIFICATION — 22 November 2026
+Backend encryption at rest was selected instead of E2EE. Earlier pending E2EE
+questions below are historical and no longer block this task. See
+docs/chat-storage-encryption-2026-11-22.txt for the current implementation.
+
+FLEXIRIDES — CHAT END-TO-END ENCRYPTION WORK RECORD
+21 November 2026
+
+REQUIREMENT
+Only authorized participants' clients should decrypt message content. Database,
+hosting operator, administrators and notification provider should not possess
+plaintext or message-decryption keys for new encrypted messages.
+
+CURRENT STATE — NOT END-TO-END ENCRYPTED
+chat_messages.body and quoted bodies are currently plaintext. Server-side disk
+encryption or AES with a server-held key would not meet this requirement.
+There is no E2EE badge or completed-encryption claim in this change.
+
+INDEPENDENT PRIVACY CHANGES IMPLEMENTED LOCALLY
+- Backend notification collector no longer selects chat body/sender contact data.
+- Chat push title/body are generic; dispatch also sanitizes pre-existing queued
+  chat notification text before returning it to the provider worker.
+- V32 rewrites copied chat notification text in existing outbox rows. It does
+  not delete messages/receipts or encrypt the legacy chat table/backups.
+- Web/native in-app banners no longer include message text or phone numbers.
+- Admin chat response contains only operational metadata, no body/email/phone.
+  Admin UI explicitly identifies the metadata-only view. This is API data
+  minimization, not protection against someone with direct database access.
+- No live data, hosting configuration or installed APK was changed by this work.
+
+USER CHOICES PENDING
+1. New device: future messages only, or trusted-device transfer before chat use?
+2. Route groups: open joining with explicit membership/future-message access,
+   or invite-only/approved membership?
+3. Legacy history: clearly labelled legacy alongside newly encrypted messages,
+   or a separate encrypted-chat rollout with an explicit migration plan?
+These change key distribution/history guarantees; do not silently pick a policy
+or delete old messages while these questions are unanswered.
+
+IMPLEMENTATION BOUNDARIES FOR THE E2EE PHASE
+Use a maintained, reviewed group-messaging implementation and verify web/native
+compatibility. Matrix's Rust-backed E2EE implementation is one candidate; its
+official guide covers device keys, session distribution and verification:
+https://matrix.org/docs/matrix-concepts/end-to-end-encryption/
+https://matrix-org.github.io/matrix-rust-sdk/matrix_sdk/encryption/index.html
+No custom group cryptographic protocol or shared server-known chat key is added.
+
+Required work before enabling encrypted chat:
+- Select/validate the maintained SDK, native bridge and transport/server deployment
+  with actual Expo compatibility; do not assume a WASM web SDK runs on Hermes.
+- Device key generation/storage stays client-side: protected native keystore and
+  appropriate browser crypto persistence. Server stores public material only.
+- Authenticate/verify devices and membership/key changes. A backend-substituted
+  public key or injected member must not silently receive message keys.
+- Define join/leave/device-revoke behavior; rotate session keys and prevent new
+  members/revoked devices from receiving inappropriate future/history keys.
+- Encrypt message body, reply snapshot and any private attachment payload before
+  POST; reject plaintext writes after encrypted mode is activated. Keep only
+  routing/cursor/receipt metadata needed by the service.
+- Define allowed plaintext metadata (identities, group ID, timestamps, public
+  ride IDs, sizes). Encryption of chat text does not hide existing ride/account
+  records from the backend or all traffic-analysis metadata.
+- Decrypt only inside authorized chat UI. Keep notification payloads generic and
+  prevent plaintext logs, telemetry, admin views, previews outside Chat or caches
+  surviving account changes. Unread routing must not require decryption.
+- No silent plaintext fallback. Missing keys/authenticity failures produce an
+  explicit unavailable/unverified state, not a misleading encrypted badge.
+- Multi-device transfer/recovery must follow selected policy. Email OTP alone
+  must not unlock private chat history by giving the backend decryption keys.
+- Upgrade compatibility: stage backend/client contracts, require capable clients,
+  migrate safely and keep explicit status for legacy plaintext. Old APKs cannot
+  gain E2EE through a database change alone.
+
+LEGACY DATA LIMIT
+Previously stored/delivered plaintext may remain in old backups or devices.
+Encryption cannot retroactively undo prior access. Any re-encryption/deletion
+plan must distinguish live storage, backups, retention and client copies.
+
+SECURITY ACCEPTANCE CASES
+- Two real clients exchange/decrypt messages/replies; DB/export/provider payload
+  contains ciphertext only for newly encrypted content.
+- Wrong/nonmember/revoked device cannot decrypt; tampering/truncation/wrong room
+  or key fails authentication; retries do not reuse encryption nonces unsafely.
+- Verify key substitution/member injection, device change and replay behavior.
+- Join/leave/offline/multiple devices/reinstall/lost device match selected policy.
+- Admin/message search/moderation cannot retrieve plaintext through another route.
+- Chat banners/outbox/logs/crash reports remain content-free.
+- Browser and signed Android build interoperable; independent cryptographic
+  review and actual-device acceptance before privacy/security promises.
+
+LIMITS THAT MUST BE EXPLAINED TO USERS
+Authorized recipients can copy/screenshot/share content. An unlocked compromised
+device can expose decrypted messages. A hostile update/web origin can modify its
+client code; device verification/trusted distribution still matter. Do not promise
+that encryption forces all participants to read only through this screen.
+
+TEST/RELEASE STATUS
+Verification of independent privacy changes is recorded below after tests.
+Full E2EE implementation is pending the choices and SDK/deployment integration.
+No new APK/build/deployment or legacy-history conversion is claimed.
+
+PRIVACY-PHASE VERIFICATION — COMPLETED 22 NOVEMBER 2026 IST
+- 33 targeted PostgreSQL integration tests passed: chat, push and administration,
+  including new checks that fresh/legacy notification dispatch never exposes body
+  and that admin chat responses omit message/contact content.
+- 71 web tests, web TypeScript/production build, 37 native tests and native
+  TypeScript passed. Source/artifact baseline and diff whitespace checks passed.
+- Existing browser communities test now expects a generic banner and asserts the
+  message body is absent from it; that browser script was not executed in this run.
+- Master checklist updated to 258 cases in 21 categories, including 15 E2EE cases.
+- Changes remain local. No live migration/deployment, APK, key provisioning or
+  history conversion performed. E2EE itself remains NOT IMPLEMENTED, pending
+  user choices and maintained SDK/deployment integration described above.

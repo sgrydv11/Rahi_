@@ -1,0 +1,431 @@
+FLEXIRIDES - DEPLOYMENT READINESS & SECURITY REVIEW CATALOG
+Prepared: 10 December 2026 | Checklist definition, not a completed audit
+Scope: Android/iOS app, responsive web, Java API, PostgreSQL, admin portal and cloud/provider configuration.
+
+HOW TO USE
+Each numbered child is a test ID. Record: ID | environment | release hash/build ID | preconditions | steps | expected/actual result | evidence | status | severity | owner | retest date.
+Status: NOT RUN, PASS, FAIL, PARTIAL, BLOCKED, or N/A (with justification). No item is PASS merely because source code or a setting exists. Tests must assess the deployed/signed artifact.
+For every listed check: pass means the described boundary works in positive, negative and relevant concurrent/failure tests, with redacted reproducible evidence. Capture expected vs actual results, not screenshots alone.
+Run destructive, tamper, load and adversarial tests only in owned isolated staging with authorized fixtures. Production smoke tests must be bounded; do not message real users, change roles or move money without explicit authorization.
+Priority: P0 launch blocker = exposed secrets, broken auth, data leakage, overselling/funds corruption, failed migration/recovery. P1 = material abuse/reliability/privacy defect. P2 = lower-risk hardening/usability. Assign actual severity from observed impact; optional RASP/pinning is not automatically P0.
+
+01. BACKEND ISOLATION AND LEAST PRIVILEGE
+Public clients use only authenticated APIs; database, private storage and keys stay server-side. Separate staging/production, migration/runtime DB roles and administrative access.
+
+  01.01 - Private database exposure
+  Review/test: Verify only approved server/admin paths reach PostgreSQL; remove broad ingress and test denial from outside the allowlist.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  01.02 - Runtime DB permissions
+  Review/test: Runtime account cannot alter schema, grant roles or modify audit history. Migration account is separate and unavailable to routine requests.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  01.03 - Server boundaries
+  Review/test: Non-root runtime, restricted files, private management endpoints, bounded outbound access and no debug console. Test all externally reachable ports/endpoints.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  01.04 - Tenant/object isolation
+  Review/test: Using two users, attempt cross-user booking, ride, document, wallet and chat access. Every read/write must enforce ownership or permitted membership.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+02. BUILD OBFUSCATION AND RELEASE ARTIFACT PROTECTION
+Inspect the actual signed APK/web release, not only development configuration. Obfuscation raises reverse-engineering cost; it is not encryption.
+
+  02.01 - Android release hardening
+  Review/test: Verify release signing, debuggable=false, R8/minification/resource shrinking, cleartext disabled and backups disabled or safely excluded. Retain private mapping files for crash diagnosis.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  02.02 - JavaScript and web assets
+  Review/test: Hermes bytecode/minification do not hide secrets. Inspect packaged bundles, source maps, manifests, logs and assets for credentials, private URLs and embedded personal data.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  02.03 - Signing continuity
+  Review/test: Record package/version/build ID and certificate fingerprint. Verify installation/update against the intended key; securely back up key and recovery information.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  02.04 - Build reproducibility
+  Review/test: Pin dependencies/actions/images, record source commit plus dirty-tree manifest, lockfiles, SBOM, artifact SHA256 and CI run. Ensure the built code contains the intended UI fixes.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+03. ANTI-TAMPER, INTEGRITY AND RASP
+RASP means Runtime Application Self-Protection. Integrity controls are defense in depth and do not replace API authorization.
+
+  03.01 - Tampered artifact
+  Review/test: On owned test devices, alter/re-sign a test APK and verify the documented integrity response without affecting live users.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  03.02 - Runtime instrumentation
+  Review/test: Assess debugger/hooking and root/emulator signals; test bypasses and false positives. Do not claim complete prevention.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  03.03 - Server attestation
+  Review/test: If Play Integrity or equivalent is selected, verify tokens server-side, bind to request/session and freshness, reject replay and document outage/recovery behavior.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  03.04 - Resilience policy
+  Review/test: Specify sensitive actions restricted by risk level, accessible user messaging and support recovery. Avoid unconditional denial based on unreliable device heuristics.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+04. ANTI-AUTOMATION, SCRAPING AND AI/LLM ABUSE
+There is no standardized anti-LLM trap that makes an application uncopyable or secure. Treat this as abuse resistance and IP exposure review.
+
+  04.01 - Bot and bulk extraction
+  Review/test: Test per-account/IP/action budgets, pagination limits, search/export caps and credential-stuffing defenses. Distributed throttling survives restarts and multiple instances.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  04.02 - Honeypots and deception
+  Review/test: Optional canary tokens/endpoints may detect scraping; never serve malware or intentionally dangerous content. Measure alerts, accessibility and false positives.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  04.03 - AI prompt injection - conditional
+  Review/test: If an AI feature is added, treat chat/documents/tool outputs as untrusted. Test prompt injection, tool authorization, cross-user retrieval and secret exfiltration. Otherwise mark this test N/A with rationale.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  04.04 - Public-code boundary
+  Review/test: Assume shipped client code and public content can be inspected by humans and AI. Protect sensitive logic/data on the server and use appropriate licences/contracts.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+05. NETWORK, TLS AND ASSET SECURITY
+Review mobile and web traffic plus public/private asset delivery.
+
+  05.01 - TLS validation
+  Review/test: Reject expired, mismatched and untrusted certificates; no permissive trust managers or production HTTP fallback. Test redirects and release configuration.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  05.02 - Certificate pinning - risk decision
+  Review/test: If used, test current/backup pins, certificate rotation, expiry and recovery. Record why pinning is used or omitted; do not introduce an untested availability failure.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  05.03 - Web controls
+  Review/test: Exact CORS allowlist, HTTPS, CSP, HSTS after HTTPS readiness, frame restrictions, content-type protection and safe referrer policy. Test preflight and hostile origins; CORS is not authorization.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  05.04 - Assets and caching
+  Review/test: Private documents never public or indexed. Test signed URL expiry, authorization, cache-control, MIME types, CDN behavior and no sensitive data in URLs/source maps.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+06. LEGAL, PRIVACY AND BRAND/IP REVIEW
+Product/legal acceptance work, not a penetration test or a legal opinion. Obtain qualified review for applicable jurisdictions.
+
+  06.01 - Brand and ownership
+  Review/test: Review name/logo availability, asset licences, source ownership and contributor agreements. Do not assume trademark protection from owning a domain.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  06.02 - Terms and privacy
+  Review/test: Owner-approved published terms/privacy, accurate support identity, policy versions and recorded consent. Draft policy pages are not launch-ready approvals.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  06.03 - Permissions and retention
+  Review/test: Explain contact/location/notification use; consent must be meaningful and revocable. Define retention, export/deletion and backup handling; reconcile seven-day chat visibility with actual storage retention.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  06.04 - Transport and merchant obligations
+  Review/test: Have counsel review carpool operation, insurance/verification representations, complaints/refunds, taxation and payments eligibility. Recheck official law/provider requirements at launch.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+07. AUTHENTICATION, OTP AND ACCOUNT RECOVERY
+Test password, email OTP, Google and phone-related flows independently, including direct API calls.
+
+  07.01 - OTP lifecycle
+  Review/test: Random codes, protected storage, short expiry, one-time consumption, finite verify attempts, resend cooldown and hourly/daily budgets. Never expose codes in API/logs; prevent concurrent replay.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  07.02 - Enumeration and email abuse
+  Review/test: Comparable public responses/timing for existing/missing accounts; cap email sends and test provider failures without granting verified status.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  07.03 - Passwords and lockout
+  Review/test: Agreed length policy, breached-password screening, modern salted hashing, constant-time verification where relevant, bounded progressive lockout and recovery without denial-of-service abuse.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  07.04 - Signup and recovery
+  Review/test: No verified account/session before successful required verification. Recovery links are random, expiring and single-use. Password/email changes require reauthentication and revoke appropriate sessions.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  07.05 - Google and phone login
+  Review/test: Validate issuer/audience/signature/expiry; bind OAuth state and PKCE where that flow requires them. Register actual Android signing certificate. Only verified phone numbers qualify for phone login; demo display numbers never authenticate.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+08. TOKENS, SESSIONS AND DEVICE STORAGE
+Review native/web storage, refresh flows and revocation under concurrency.
+
+  08.01 - JWT checks
+  Review/test: Verify signature and allowed algorithm, issuer/audience/expiry. Strong non-default keys; no decode-only trust or client-controlled admin flag.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  08.02 - Refresh rotation
+  Review/test: One-time rotation with replay detection and atomic updates; test simultaneous refresh and stolen older token reuse.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  08.03 - Logout and revocation
+  Review/test: Logout, suspension, password reset and role changes invalidate appropriate sessions and push registrations; documented access-token revocation window.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  08.04 - Client storage
+  Review/test: Native secrets in SecureStore/Keychain/Keystore as appropriate. Assess web token XSS exposure; prefer protected cookie design where suitable and test CSRF. No credentials in localStorage merely by habit.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+09. API AUTHORIZATION AND INPUT SECURITY
+Cover OWASP API risks on every endpoint, including old/undocumented routes.
+
+  09.01 - Object/function/property authorization
+  Review/test: Test IDOR/BOLA, restricted staff actions, over-posting roles/status/fare and excessive response fields. Deny by default.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  09.02 - Injection and unsafe input
+  Review/test: Parameterized SQL; test XSS, template/command injection, malicious JSON, nested payloads, oversized bodies and unexpected fields.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  09.03 - SSRF and external calls
+  Review/test: Prevent arbitrary internal/cloud-metadata requests, validate URLs/redirects, bound timeouts and handle compromised provider responses.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  09.04 - Resource and business-flow abuse
+  Review/test: Pagination/upload/body/connection limits, expensive query budgets, booking spam and inventory hoarding. Rate-limit shared infrastructure correctly behind Render proxy.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+10. ADMIN PORTAL, STAFF ROLES AND AUDIT
+Review Owner, Operations, Support, Moderator, Finance Viewer, Analyst and Security Auditor permissions.
+
+  10.01 - Role matrix
+  Review/test: Test each role against every admin endpoint and export; regular users cannot promote themselves or gain access through hidden navigation.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  10.02 - Admin authentication
+  Review/test: Require additional verification and recent reauthentication for sensitive changes; test expiry/replay/lockout and independence of factors where true MFA is claimed.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  10.03 - Owner safeguards
+  Review/test: Two-person staff approval where configured, no self-elevation, last-owner protection, approval expiry and old session revocation.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  10.04 - Audit accountability
+  Review/test: Record actor, action, target, reason, timestamp and correlation ID without secrets/message bodies. Runtime account cannot rewrite/delete audit history. Test external retention/alerting if required.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  10.05 - Analytics correctness
+  Review/test: Counts and route/seat metrics reconcile with database fixtures. Booking value is not collected revenue; exports are bounded and privacy-filtered.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+11. CHAT CONFIDENTIALITY, MEMBERSHIP AND MODERATION
+Preserve the agreed backend storage encryption model; screenshots and copying remain allowed.
+
+  11.01 - Encryption at rest
+  Review/test: Unique secure nonces, authenticated encryption, correct context binding and private key ring. DB-only dump does not reveal bodies; modified ciphertext fails closed.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  11.02 - Key lifecycle
+  Review/test: Stable persistent keys across deploys, historical-key reads, rotation, backup/restore and missing-key failure tested. No keys in Expo/public env or Git.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  11.03 - Chat access
+  Review/test: Nonmembers, departed/suspended users and unrelated ride users cannot read/send. Test group preview, quotes, attachments, reply lookup and websocket/poll paths.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  11.04 - Notifications and logs
+  Review/test: No message body in push/email/admin/logs under the selected privacy policy. Verify actual provider payload, crash reports and backups.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  11.05 - Chat behavior
+  Review/test: Reply gesture/icon, one-line quote, membership menu, mute/pin, dates, seven-day visibility, unread/read state, ordering, duplicate sends and offline retry. Sender does not receive their own new-message banner.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  11.06 - Display identity
+  Review/test: Real number disclosure follows approved product/privacy policy. Contact names resolved locally; generated identities limited to demo/test users and explicitly non-callable.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+12. RIDE, BOOKING AND DATABASE CONSISTENCY
+Exercise Driver/Passenger/Both workflows with realistic route/date fixtures.
+
+  12.01 - Search and offer
+  Review/test: Named route fills cities; supported city lookup; dates/timezones and 12-hour display; 1-4 seats; sorting/clear filters; driver/vehicle details. No boarding/drop selectors on Find Ride.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  12.02 - Booking lifecycle
+  Review/test: Stops selected during booking, valid passenger details/genders, authoritative server fare, approval/expiry/cancellation and ratings eligibility.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  12.03 - Concurrency and idempotency
+  Review/test: Parallel bookings cannot oversell; repeated submissions do not double-book/charge. Test cancellation vs confirmation, stale versions and transaction rollback.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  12.04 - DB constraints and indexes
+  Review/test: Foreign keys/checks/unique constraints support invariants. Test query plans and pagination with realistic volume; UTC storage/local display boundaries.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  12.05 - Demo data isolation
+  Review/test: Demo fixtures labelled and excluded from real analytics/payment/verification where needed. Date shifts preserve linked bookings, seats, times and audit history.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+13. DATABASE MIGRATION, BACKUP AND RECOVERY
+A release can pass unit tests and still fail its live migration.
+
+  13.01 - Flyway history
+  Review/test: Compare every applied checksum to release source. Reconcile the known V31 mismatch before rollout; do not blindly repair production history.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  13.02 - Encryption cutover
+  Review/test: Back up DB and keys separately; stop incompatible old chat writers; apply migrations/backfill; verify no legacy plaintext rows before reopening.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  13.03 - Restore rehearsal
+  Review/test: Restore to isolated staging, confirm users/bookings/chat readability and key availability. Measure and agree recovery point/time objectives.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  13.04 - Rollback compatibility
+  Review/test: Test forward-fix or restore plan and old/new schema compatibility. Never direct an old plaintext-only backend at encrypted message storage.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+14. PAYMENTS AND WALLET - CONDITIONAL
+Currently wallet is Coming soon. Real money testing becomes mandatory before enabling a gateway.
+
+  14.01 - Coming-soon boundary
+  Review/test: No callable credit/withdraw API for ordinary users just because buttons are hidden. Dummy card data cannot move real funds.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  14.02 - Gateway integrity
+  Review/test: If enabled, server derives amount/currency; verify webhook signatures, replay protection, idempotency and payment status with provider.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  14.03 - Ledger and reconciliation
+  Review/test: No client-written balances; atomic immutable ledger, refund/failure/race tests and settlement reconciliation. Test negative/overflow amounts and duplicate webhooks.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  14.04 - Card privacy
+  Review/test: Do not store/log PAN or CVV. Use provider tokenized/hosted flows and validate applicable compliance scope with provider; never call a fake balance real money.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+15. MOBILE PERMISSIONS, PUSH AND DEEP LINKS
+Use signed release builds and real devices, including denied permissions.
+
+  15.01 - Permission UX
+  Review/test: Optional consent, ask at suitable context, app works if denied, no repeated nagging; settings recovery. No background location without an approved need.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  15.02 - Push delivery
+  Review/test: Correct Firebase project, package, signing setup, EAS project and FCM sending credential. Test foreground/background/terminated app, offline, logout, token rotation, mute and revoked permissions.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  15.03 - Deep link access
+  Review/test: Validate host/path/parameters and enforce login/membership before opening ride/chat/admin destinations. No link can grant authorization.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  15.04 - Privacy on device
+  Review/test: Contacts remain local, no unnecessary collection; app-switcher/cache/file/backups reviewed. Copy/screenshots remain permitted per user instruction.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+16. UPLOADS, DOCUMENTS AND PRIVATE FILES
+Licence, RC and insurance contain sensitive identity data.
+
+  16.01 - File validation
+  Review/test: Server checks actual MIME/magic bytes, size/dimensions and extension; sanitize images/metadata and reject executable/polyglot/path traversal payloads.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  16.02 - Access and lifecycle
+  Review/test: Private storage, bounded signed links, download authorization, reviewer permissions and expiry/deletion policy. No document URLs or data in public logs.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  16.03 - Malware and processing
+  Review/test: Choose scanning/sandbox policy; guard decompression/image bombs and parser vulnerabilities. Record unimplemented scanning as a gap rather than a pass.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+17. SUPPLY CHAIN, SECRETS AND CI/CD
+Evaluate source history and deployed dependencies, not only direct packages.
+
+  17.01 - Secret review
+  Review/test: Scan full Git history, CI logs, bundles and artifacts. Rotate previously disclosed provider credentials; a clean current scan does not revoke old secrets.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  17.02 - Dependency review
+  Review/test: Java/npm/native transitive SCA with supported versions, licence inventory and SBOM. Review moderate/conditional findings with documented rationale and expiry.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  17.03 - Pipeline permissions
+  Review/test: Least-privilege tokens, protected branches, trusted actions pinned appropriately, untrusted PR isolation and environment approval boundaries.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  17.04 - Artifact integrity
+  Review/test: Only reviewed code deployed; signed APK hash and backend image/source manifest recorded. Private maps/keystores/service keys excluded from repository and public artifacts.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+18. WEB/MOBILE UI, ACCESSIBILITY AND FUNCTIONAL REGRESSION
+Security controls must remain usable, including denial and recovery cases.
+
+  18.01 - Dropdowns and popups
+  Review/test: Verify actual release on physical Android: every label/option visible in navy/black, selection callbacks work, lists scroll and Close/Back dismiss. Specifically retest the reported blank sheets.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  18.02 - Responsive layout
+  Review/test: Check 320/768/1440px, keyboard visibility, footer insets, touch sizes, text scaling, orientation, contrast and no horizontal overflow.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  18.03 - Navigation and content
+  Review/test: Working logo/footer/menu/contact links, page titles/meta/favicon/404, current copyright, success/error messages and no dead buttons.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  18.04 - Accessibility
+  Review/test: Screen reader labels, focus order/trapping/return, keyboard operation, selectable errors and adequate touch targets. Font/icons load in offline/cold-start conditions.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+19. PERFORMANCE, RELIABILITY AND RECOVERY
+Agree numeric performance/capacity targets before judging pass/fail.
+
+  19.01 - Load and saturation
+  Review/test: Staging-only ramp/soak/spike tests for search/chat/bookings; record p95/p99, error rate, DB locks/pool, CPU/memory and configured instance limits.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  19.02 - Failure injection
+  Review/test: Provider outages, DB timeout, network loss, background/resume, cold starts and process restarts. No duplicate writes or silent data loss.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  19.03 - Observability
+  Review/test: Structured redacted logs, correlation IDs, actionable alerts and crash reports. Test alert delivery and trace user-visible failures without exposing PII.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  19.04 - Health and availability
+  Review/test: Separate liveness/readiness; migrations/key loading complete before traffic. Confirm hosting sleep behavior and capacity against product promises.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+20. FINAL RELEASE AND OPERATIONAL READINESS
+Independent review of the exact artifacts and configuration that will be distributed.
+
+  20.01 - Environment parity
+  Review/test: Correct API URL, production provider modes, demo disabled, secrets scoped and migrations confirmed. Verify live endpoint responses and version, not dashboard status alone.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  20.02 - Release acceptance
+  Review/test: Fresh install and update tests, signed-in/out flows, two-user booking/chat/push, compatibility with current backend and release notes.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  20.03 - Operational response
+  Review/test: Named on-call owner, incident/credential-revocation runbook, rollback authority, restore access and customer support path.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+  20.04 - Release evidence
+  Review/test: Record all test IDs/statuses, source/artifact hashes, dates, environment, tester and unresolved risk approvals. No release based solely on a test-count percentage.
+  Required evidence: release/environment ID, reproducible steps, observed result and redacted logs/screenshots or automated assertions.
+
+RELEASE DECISION RULES
+1. No unresolved critical/high security or data-integrity defects without explicit accountable risk acceptance; exposed active secrets must be revoked/rotated, not merely hidden.
+2. Auth, object/role access, booking concurrency, private documents, chat confidentiality, migration/key availability and recovery must pass for enabled features.
+3. Conditional features are disabled server-side until their gates pass. N/A requires a verified disabled/not-present condition.
+4. Independent QA/UAT on the final APK and current backend, with real-device popup and push verification. Do not confuse bundle export with phone testing.
+5. Every blocked item has an owner, unblock action and target; record residual risk and rollout/rollback decision.
+6. Publish counts by status and severity, with fixed denominator; security is not represented by one average score.
+
+PROJECT-SPECIFIC RETEST PRIORITIES - HISTORICAL NOTES, NOT CURRENT LIVE VERIFICATION
+- Last recorded backend deployment blocker: live Flyway V31 checksum differs from current source; recheck before release.
+- Pending backend encrypted-storage changes require private persistent keys and a controlled compatible migration/backfill.
+- New Expo signing key/project requires Google OAuth certificate review and verification of FCM sending credentials.
+- Reported blank Android dropdowns/popups have source mitigations and an APK build; physical-device acceptance remains unconfirmed.
+- Wallet is Coming soon; real gateway/payout eligibility and configuration must not be implied.
+- Prior reports distinguish local checks from live checks; do not carry their PASS values forward without release-specific evidence.
+- Previously shared credentials require rotation review. Never put actual secrets, OTPs, documents or customer messages into reports.
+
+REFERENCE FRAMEWORKS (consulted 10 December 2026)
+OWASP ASVS: web/API verification requirements - https://asvs.owasp.org/
+OWASP MASVS: mobile storage, crypto, auth, network, platform, code, resilience and privacy - https://mas.owasp.org/MASVS/
+OWASP API Security Top 10: API risk coverage - https://api-security.owasp.org/editions/2023/en/0x00-header/
+This project-specific catalog is not an exhaustive certification or a claim of OWASP compliance. Map formal requirement IDs and applicability during the assessment. Legal sections are review tasks, not jurisdiction-specific legal conclusions.
+
+CATALOG TOTAL: 20 review areas / 84 individual checks. All require assessment; no new testing status assigned by this document.

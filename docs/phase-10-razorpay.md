@@ -14,7 +14,7 @@ before showing the receipt. The existing refund flow uses the stored Stripe
 PaymentIntent. [Stripe Checkout Sessions](https://docs.stripe.com/api/checkout/sessions/create) ·
 [Stripe refunds](https://docs.stripe.com/api/refunds/create)
 
-Hoopr enables checkout when the backend receives both `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` and the key ID starts with `rzp_test_`. Set them in the local `backend/.env` using your Razorpay test dashboard, then restart the backend using the environment-loading steps in [SETUP.md](../SETUP.md). Keep the secret local. The frontend receives the public test key ID when checkout is configured.
+Hoopr enables checkout when the backend receives both `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` and the key ID starts with `rzp_test_`. Set them in the local `backend/.env` using your Razorpay test dashboard, then restart the backend using the environment-loading steps in [SETUP.md](SETUP.md). Keep the secret local. The frontend receives the public test key ID when checkout is configured.
 
 Use automatic capture in the Razorpay test dashboard for this walkthrough. Hoopr records payment only once the provider reports a captured fare.
 

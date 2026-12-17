@@ -196,6 +196,7 @@ If you already keep the documented KEY=value settings in backend/.env, this non-
 ```powershell
 $hooprAllowedKeys = @(
   'DB_URL', 'DB_USERNAME', 'DB_PASSWORD', 'JWT_SECRET', 'JWT_ISSUER',
+  'CHAT_ENCRYPTION_ACTIVE_KEY_ID', 'CHAT_ENCRYPTION_KEYS',
   'SERVER_PORT', 'FRONTEND_ORIGINS', 'AUTH_COOKIE_SECURE',
   'AUTH_COOKIE_SAME_SITE', 'AUTH_REFRESH_LIFETIME'
 )

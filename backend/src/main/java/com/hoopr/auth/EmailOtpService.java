@@ -21,14 +21,16 @@ public class EmailOtpService {
     private final byte[] key;
     private final com.fasterxml.jackson.databind.ObjectMapper mapper=new com.fasterxml.jackson.databind.ObjectMapper();
     private final org.springframework.security.crypto.password.PasswordEncoder passwords;
+    private final PasswordSafety passwordSafety;
     public EmailOtpService(JdbcTemplate jdbc, OtpMailer mailer, AuthService auth, UserRepository users, Clock clock, AuthSettings settings,
-                           org.springframework.security.crypto.password.PasswordEncoder passwords) {
+                           org.springframework.security.crypto.password.PasswordEncoder passwords,PasswordSafety passwordSafety) {
         this.jdbc = jdbc; this.mailer = mailer; this.auth = auth; this.users = users; this.clock = clock;
         this.key = Base64.getDecoder().decode(settings.jwtSecret());
         this.passwords = passwords;
+        this.passwordSafety=passwordSafety;
     }
     public void requireLegacyRegistrationAllowed() {
-        if (mailer.enabled()) throw new AuthFailure(409,"Verify your email with a code to create an account. Update the app if needed.");
+        throw new AuthFailure(409,"Verify your email with a code to create an account. Update the app if needed.");
     }
     @Transactional
     public Challenge requestRegistration(String email, String password, String mobile, TravelPreference preference) {
@@ -37,8 +39,7 @@ public class EmailOtpService {
     @Transactional
     public Challenge requestRegistration(String email,String password,String mobile,TravelPreference preference,List<TravelRoutesController.Route> routes) {
         routes=TravelRoutesController.normalize(routes);
-        AuthService.validatePassword(password);
-        if (password.isBlank() || password.length()<12) throw new AuthFailure(400,"Use a password of at least 12 characters.");
+        passwordSafety.validateNewPassword(password);
         if (mobile==null || mobile.isBlank()) throw new AuthFailure(400,"Enter your mobile number.");
         var challenge=challenge(email,mobile,preference,passwords.encode(password),true);
         jdbc.update("UPDATE email_otp_challenges SET regular_routes=?::jsonb,consent_version=?,consent_at=? WHERE id=?",routeJson(routes),LegalConsent.VERSION,clock.instant().atOffset(ZoneOffset.UTC),challenge.challengeId());
@@ -47,8 +48,11 @@ public class EmailOtpService {
     public static String mobile(String value) {
         if (value == null || value.isBlank()) return null;
         String number = value.replaceAll("[ ()-]", "");
+        if (number.matches("0[6-9][0-9]{9}")) number = number.substring(1);
+        if (number.startsWith("00")) number = "+" + number.substring(2);
         if (number.matches("[6-9][0-9]{9}")) number = "+91" + number;
-        if (!number.matches("\\+[1-9][0-9]{7,14}")) throw new AuthFailure(400, "Enter a valid mobile number with country code.");
+        if (!number.matches("\\+[1-9][0-9]{7,14}") || (number.startsWith("+91") && !number.matches("\\+91[6-9][0-9]{9}")))
+            throw new AuthFailure(400, "Enter a valid mobile number with country code.");
         return number;
     }
     @Transactional
@@ -107,7 +111,7 @@ public class EmailOtpService {
         String mobile = (String) challenge.get("mobile_number");
         if (mobile != null && user.mobileNumber == null) { user.mobileNumber = mobile; users.saveAndFlush(user); }
         jdbc.update("UPDATE email_otp_challenges SET consumed=true WHERE id=?", id);
-        return auth.newSession(user);
+        return auth.newSession(user,"EMAIL_OTP");
     }
     private String routeJson(List<TravelRoutesController.Route> routes) {
         try{return mapper.writeValueAsString(routes);}catch(com.fasterxml.jackson.core.JsonProcessingException e){throw new AuthFailure(400,"Invalid regular routes.");}
