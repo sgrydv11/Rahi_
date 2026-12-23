@@ -112,6 +112,9 @@ export function errorMessage(error: unknown): string {
       && typeof error.body.detail === 'string') return error.body.detail;
   return 'Unable to connect. Please try again.';
 }
+export function googleConsentRequired(error:unknown):boolean {
+  return error instanceof ApiError&&error.status===409&&/Terms & Conditions.*Privacy Policy/.test(errorMessage(error));
+}
 export function validateCredentials(email: string, password: string, registering = false): string | null {
   const validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.trim().length<=254;
   const validMobile=/^(?:[6-9][0-9]{9}|\+[1-9][0-9]{7,14})$/.test(email.replace(/[ ()-]/g,'').replace(/^00/,'+').replace(/^0(?=[6-9][0-9]{9}$)/,''));

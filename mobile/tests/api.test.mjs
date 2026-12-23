@@ -35,6 +35,12 @@ const session = {
   accessToken: 'access', refreshToken: 'rotated', expiresIn: 3600,
   user: { id: 'test-user', fullName: 'Test Rider' },
 };
+test('Google consent requirement is recoverable and never establishes an unverified session',async()=>{
+  const f=fixture(async()=>Response.json({detail:'Open Create account and accept the Terms & Conditions and Privacy Policy first.'},{status:409}));
+  let failure;try{await f.client.loginWithGoogle('credential');}catch(e){failure=e;}
+  assert.equal(f.client.googleConsentRequired(failure),true);assert.equal(f.token(),undefined);
+  assert.equal(f.client.googleConsentRequired(new Error('Other error')),false);
+});
 test('guest checkout needs no password and only saves a session after email verification',async()=>{
   const f=fixture(async url=>url.endsWith('/guest/request')?Response.json({challengeId:'guest',expiresIn:300,delivery:'EMAIL'}):Response.json(session));
   await f.client.requestGuestOtp('guest@example.test',true,true);

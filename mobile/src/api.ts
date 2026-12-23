@@ -43,6 +43,9 @@ type Options = { method?: 'POST' | 'PATCH' | 'PUT'; body?: unknown; key?: string
 class ApiError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
+export function googleConsentRequired(error:unknown):boolean {
+  return error instanceof ApiError&&error.status===409&&/Terms & Conditions.*Privacy Policy/.test(error.message);
+}
 
 const baseUrl = process.env.EXPO_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, '');
 const sessionKey = 'hoopr.refresh';

@@ -45,7 +45,11 @@ Validation completed so far:
   EAS build d8ad15b5-81c2-4673-b302-c756cdc23dbd.
   SHA-256 d80a2621dd26c8eb3de8c8c94cfd2637b76515400489ef946bb020d0506fbc95.
   https://expo.dev/artifacts/eas/R35vGEpKq42KsLrjVZQU5D08ZLJLEm2CKRw94rlY0oE.apk
-- Final deployment pending.
+- Guest release is LIVE: commit 3f72610, Render deploy dep-dclrfiuc6qcc73ec7oe0
+  succeeded in 3m 41s. Six live guest endpoint/security checks passed with zero
+  emails sent (invalid consent/email, native browser rejection, invalid OTP and
+  protected bookings). Browser Google follow-up and header download improvements
+  are tracked separately in google-and-download-0.2.12.txt.
 
 Owner explicitly chose local mail tests; no live OTP email test will be sent.
 Mock mail capture/server are private .local files, excluded from Git/builds.

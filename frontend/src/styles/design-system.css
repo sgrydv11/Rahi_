@@ -20,6 +20,8 @@ a {text-decoration-thickness:1px;text-underline-offset:4px}
 .site-header {padding:24px 0;gap:24px;flex-wrap:nowrap;border-color:var(--line)}
 .brand {font-size:26px;letter-spacing:-1px;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
 .brand span {padding:0;color:var(--brand-blue)}
+.header-download{margin-left:auto;white-space:nowrap;font-size:12px;padding:8px 10px;min-height:40px}
+@media(max-width:700px){.site-header{gap:10px!important}.site-header .brand{font-size:20px}.site-header .brand .icon{display:none}.site-header .menu-toggle{min-width:40px;min-height:40px;padding:8px}.header-download{padding:8px;font-size:12px}}
 .primary-navigation {gap:8px;font-size:14px;flex-wrap:nowrap}
 .primary-navigation>a {padding:12px;min-height:48px;border-radius:var(--radius)}
 .primary-navigation a.active:not(.button) {background:var(--surface-tint);color:var(--brand-blue);text-decoration:none}

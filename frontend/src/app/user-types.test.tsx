@@ -11,5 +11,6 @@ describe('user-type action visibility',()=>{
   state.user={id:'qa',email:'qa@example.test',fullName:'QA',role:'USER',travelPreference};
   const html=renderToString(<MemoryRouter><Routes><Route element={<AppLayout/>}><Route path="/" element={<HomePage/>}/></Route></Routes></MemoryRouter>);
   const main=html.match(/<main[^>]*>([\s\S]*?)<\/main>/)![1];expect(main.includes('Offer a ride')).toBe(offer);expect(main.includes('Explore rides')).toBe(book);
+  expect(html).toContain('Download app');expect(html).toContain('Download Android app');
  });
 });

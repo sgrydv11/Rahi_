@@ -65,6 +65,7 @@ export function AppLayout() {
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header">
       <Link className="brand" to="/" aria-label="FlexiRides home">FlexiRides<Icon name="arrow-forward-outline"/></Link>
+      {!Capacitor.isNativePlatform()&&<a className="button button-small header-download" href={androidRelease.url} target="_blank" rel="noopener noreferrer" aria-label={`Download Android app ${androidRelease.version}`}>Download app</a>}
       <button ref={menuButton} type="button" className="menu-toggle" aria-label={menuOpen?'Close menu':'Open menu'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={()=>setMenuOpen(value=>!value)}><Icon name={menuOpen?'close-outline':'menu-outline'}/></button>
       <nav id="primary-navigation" className={`primary-navigation${menuOpen?' is-open':''}`} aria-label="Main navigation">
         {canBook(user)&&<NavLink to="/rides" end>Find a ride</NavLink>}

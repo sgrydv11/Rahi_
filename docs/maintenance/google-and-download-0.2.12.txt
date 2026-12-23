@@ -1,0 +1,38 @@
+FlexiRides website download and Google sign-in follow-up / 0.2.12 (code 14)
+
+Verified live: Google account selection and identity verification succeed.
+First-time login then returned HTTP 409 because consent existed only on the
+separate signup page. No real account or policy acceptance was fabricated.
+
+Implemented on web and Android:
+- Recognize the consent-specific 409 while preserving other account errors.
+- Keep the verified Google credential in component memory for at most five
+  minutes; never persist it or log it.
+- Present explicit, initially unchecked policy controls on the login screen.
+- Continue Google onboarding only after both policies are accepted, using the
+  existing backend Google signature/audience/email verification and consent log.
+- Existing Google account sign-in retains its normal flow.
+- Website header adds Download app on every page, outside main navigation.
+  Homepage/footer use the same central verified APK URL.
+
+Tests: web 74 passed plus production build; mobile 46 passed plus TypeScript.
+Backend unchanged since the successful 241-test guest release.
+
+Android configuration blocker, verified in Firebase console and APK:
+Project flexiridetest; package com.hoopr.app.
+Firebase currently registers SHA-1:
+2e:e9:73:f7:5e:b9:68:c0:8e:f7:bd:0e:4e:81:81:00:e3:0e:82:f7
+Current APK signer SHA-1:
+33:5b:6b:e1:a0:78:fa:de:39:bc:95:5b:ab:fe:a0:ba:2d:e3:16:88
+Current signer SHA-256:
+2a4c8269add4855c0128e7014f694f69d4624d38fa58b0b4c746898967e2184c
+
+The new fingerprint is filled in Firebase and validated as SHA1, but NOT saved.
+Saving authorizes the current signed APK for this project's Android Google
+identity and requires action-time approval under browser confirmation rules.
+No existing certificate or private key has been deleted or exposed.
+Complete Google account creation testing also requires the owner's actual
+policy consent; local Google service/client tests use fixtures only.
+
+APK 0.2.12 build: 5aeb0da9-18cc-4643-9b90-75f974d261b4 (pending verification).
+Final website deployment pending. Live OTP email testing explicitly skipped.

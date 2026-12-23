@@ -1,7 +1,7 @@
 import {Icon} from '../../app/Icon';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { errorMessage, login, requestRegistrationOtp, verifyEmailOtp, validateCredentials, loginWithGoogle, travelPreferenceLabels, type TravelPreference } from './auth';
+import { errorMessage, googleConsentRequired, login, requestRegistrationOtp, verifyEmailOtp, validateCredentials, loginWithGoogle, travelPreferenceLabels, type TravelPreference } from './auth';
 import { GoogleSignIn } from './GoogleSignIn';
 import { RegularRoutesEditor,type RegularRoute } from '../profile/RegularRoutes';
 import { OtpSignIn } from './OtpSignIn';
@@ -9,6 +9,8 @@ import { demoMode } from '../rides/api';
 
 function AuthForm({ registering = false }: { registering?: boolean }) {
   const[acceptedTerms,setAcceptedTerms]=useState(false),[acceptedPrivacy,setAcceptedPrivacy]=useState(false);
+  const[pendingGoogle,setPendingGoogle]=useState<string|null>(null);
+  useEffect(()=>{if(!pendingGoogle)return;const timer=setTimeout(()=>setPendingGoogle(null),300000);return()=>clearTimeout(timer);},[pendingGoogle]);
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [regularRoutes,setRegularRoutes]=useState<RegularRoute[]>([]);
@@ -34,8 +36,8 @@ function AuthForm({ registering = false }: { registering?: boolean }) {
     if (busy) return;
     if(registering&&(!acceptedTerms||!acceptedPrivacy)){setError('Accept both draft policies to create an account.');return;}
     setBusy(true); setError('');
-    try { await loginWithGoogle(credential, preference,registering?{acceptedTerms,acceptedPrivacy}:undefined); finish(); }
-    catch (failure) { setError(errorMessage(failure)); }
+    try { await loginWithGoogle(credential, preference,{acceptedTerms,acceptedPrivacy});setPendingGoogle(null); finish(); }
+    catch (failure) { if(!registering&&googleConsentRequired(failure)){setPendingGoogle(credential);setError('');}else setError(errorMessage(failure)); }
     finally { setBusy(false); }
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -68,8 +70,9 @@ function AuthForm({ registering = false }: { registering?: boolean }) {
     {location.state?.message==='You have been logged out.' && <p role="status">You have been logged out.</p>}
     <div className="panel">
       {demoMode ? <p>Accounts are disabled in sample mode. <Link to="/rides">Browse rides</Link></p> : <>
-        {registering&&!challenge&&<fieldset className="legal-checks"><legend>Draft policies · owner review pending</legend><label><input type="checkbox" checked={acceptedTerms} onChange={e=>setAcceptedTerms(e.target.checked)} disabled={busy}/><span>I accept the <Link target="_blank" rel="noopener" to="/terms">Terms & Conditions (draft)</Link></span></label><label><input type="checkbox" checked={acceptedPrivacy} onChange={e=>setAcceptedPrivacy(e.target.checked)} disabled={busy}/><span>I accept the <Link target="_blank" rel="noopener" to="/privacy">Privacy Policy (draft)</Link></span></label></fieldset>}
-        {!challenge && <GoogleSignIn registering={registering} busy={busy||(registering&&(!acceptedTerms||!acceptedPrivacy))} onCredential={credential => void google(credential)} />}
+        {pendingGoogle&&<p role="status">Your Google email is verified. Review both policies to finish creating your account here. No password is needed.</p>}
+        {(registering||pendingGoogle)&&!challenge&&<fieldset className="legal-checks"><legend>Draft policies · owner review pending</legend><label><input type="checkbox" checked={acceptedTerms} onChange={e=>setAcceptedTerms(e.target.checked)} disabled={busy}/><span>I accept the <Link target="_blank" rel="noopener" to="/terms">Terms & Conditions (draft)</Link></span></label><label><input type="checkbox" checked={acceptedPrivacy} onChange={e=>setAcceptedPrivacy(e.target.checked)} disabled={busy}/><span>I accept the <Link target="_blank" rel="noopener" to="/privacy">Privacy Policy (draft)</Link></span></label></fieldset>}
+        {pendingGoogle?<><button className="button" disabled={busy||!acceptedTerms||!acceptedPrivacy} onClick={()=>void google(pendingGoogle)}>Agree and continue with Google</button><button type="button" disabled={busy} onClick={()=>{setPendingGoogle(null);setAcceptedTerms(false);setAcceptedPrivacy(false);}}>Cancel Google sign-in</button></>:!challenge&&<GoogleSignIn registering={registering} busy={busy||(registering&&(!acceptedTerms||!acceptedPrivacy))} onCredential={credential => void google(credential)} />}
         {!registering && <div className="ride-actions" aria-label="Sign-in method"><button type="button" aria-pressed={!emailCodeLogin} onClick={()=>{setEmailCodeLogin(false);setError('');}}>Password</button><button type="button" aria-pressed={emailCodeLogin} onClick={()=>{setEmailCodeLogin(true);setError('');}}>Email code</button></div>}
         {emailCodeLogin && !registering ? <OtpSignIn registering={false} onAuthenticated={finish}/> : <form key={String(registering)} className="auth-form" onSubmit={submit} aria-busy={busy}>
           {challenge ? <div className="signup-verification">

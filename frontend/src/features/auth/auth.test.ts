@@ -5,6 +5,12 @@ describe('auth session client', () => {
   const user = { id: 'test-user', email: 'a@example.test', fullName: 'Alice', role: 'USER', travelPreference: 'BOTH' };
   const csrf = () => Response.json({ token: 'csrf-value', headerName: 'X-XSRF-TOKEN' });
   const session = () => Response.json({ accessToken: 'access-value', expiresIn: 900, user });
+  it('recognizes the first-Google-login consent requirement without treating account conflicts as consent',async()=>{
+    const {googleConsentRequired}=await import('./auth');const {ApiError}=await import('../../lib/api/client');
+    expect(googleConsentRequired(new ApiError(409,{detail:'Open Create account and accept the Terms & Conditions and Privacy Policy first.'}))).toBe(true);
+    expect(googleConsentRequired(new ApiError(409,{detail:'This email already has an account.'}))).toBe(false);
+    expect(googleConsentRequired(new ApiError(401,{detail:'Google sign-in could not be verified.'}))).toBe(false);
+  });
   it('guest checkout sends consent without credentials and verifies into a booking session',async()=>{
     const fetcher=vi.fn<typeof fetch>().mockResolvedValueOnce(csrf()).mockResolvedValueOnce(Response.json({challengeId:'guest',expiresIn:300,delivery:'EMAIL'})).mockResolvedValueOnce(session());
     vi.stubGlobal('fetch',fetcher);const auth=await import('./auth');
