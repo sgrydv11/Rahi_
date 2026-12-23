@@ -20,12 +20,30 @@ Completed before rollout:
 - Local test message stored with encryption version 1; plaintext absent in body.
   Chat is server-managed encryption at rest, not end-to-end encryption.
 
-Release delivery and live verification: record final outcome after deployment.
+Release delivery and live verification:
+- Security rollout 53e93ed succeeded on Render, deploy dep-dclpkmvlot8c7384nef0.
+- Live database now at V38: 100 users, 180 rides, 360 bookings preserved.
+- Live health, locations, search, demo login, own bookings, chat groups/history,
+  logout and revoked-token rejection passed (15 HTTP checks).
+- Browser verified live ride results, sort menu, driver and vehicle details.
+- Search form/dropdown text and overflow checked at 320, 768 and 1440 pixels.
+- APK download completed; signature matches the existing new-project signing key.
+  Debugging, Android backups and cleartext traffic explicitly disabled.
+  Package com.hoopr.app; version 0.2.10; code 12; min SDK 24; target SDK 36.
+  SHA-256 b1a2d409788d6398b6f4b310094f48004bd3f8bdcd57d50b367d81e9685c911c.
+  https://expo.dev/artifacts/eas/l9jeN_TmvXSi-DmL_g2nyJ__0tMPVJSG_5c4xG9ERXM.apk
+- Follow-up website download link updated to this verified APK.
+- Fresh audit found newer tooling advisories; Vite updated to 8.4.5 and compatible
+  lockfile patches applied without force. Web tests 71/71 and production build
+  passed again. Runtime npm audit: zero findings. Full web audit: 5 high entries
+  in Capacitor/plist tooling; no critical findings. Breaking upgrades deferred.
+- Final website download-link/tooling revision requires rollout after commit.
 EAS build: f7ddc296-076b-44ba-a866-c1400cb9cc52 (0.2.10, code 12).
 
 Known limitations:
-- Prior SDK-compatible mobile audit has 1 high and 32 moderate package entries;
-  no claim of complete vulnerability remediation. See mobile review report.
+- Refreshed mobile audit: 0 critical, 16 high, 3 moderate package entries,
+  including transitive Expo tooling propagation. This supersedes earlier counts.
+  SDK-breaking suggested changes were not applied. No all-clear security claim.
 - Installed-device testing and real Google/push credential validation outstanding.
 - Fresh demo database does not recover original real accounts or admin access.
 - Render free database expiry shown as January 22, 2027; backup/migration needed.
