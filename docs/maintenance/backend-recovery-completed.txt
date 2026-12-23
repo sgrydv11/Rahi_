@@ -1,0 +1,47 @@
+BACKEND RECOVERY - COMPLETED
+
+Public website: https://rahi-1-c3vn.onrender.com
+API base: https://rahi-1-c3vn.onrender.com/api/v1
+Render web service: srv-dbmrvumgekts73earsag
+Recovery deploy: dep-dclpagflk1mc73blgup0
+Running source: a77a1f65d52725f8134fde2aaa2996270e9d22f3 (existing release 0.2.9).
+Recovery was an environment update using existing build, not a latest-source rollout.
+Latest pushed source 8277922 and its V32-V38 security/encryption changes are NOT
+claimed deployed by this recovery. Plan their separate rollout before production use.
+
+Cause: old PostgreSQL internal hostname unavailable, failing startup connection.
+Action authorized by owner: fresh FREE database and demo initialization.
+Created flexirides-demo in Ohio, PostgreSQL 15.20, 1 GB, $0/month.
+Database ID: dpg-dclp82flk1mc73bl8dq0-a
+Render displayed expiry: January 22, 2027. Plan backup/migration before expiration.
+Replaced DB_URL, DB_USERNAME, DB_PASSWORD privately in the existing service.
+No credentials, private connection URLs or backup contents included in this report.
+
+Fresh schema migrations V1-V31 completed automatically. No Flyway repair performed.
+Applied backend/seed/demo-data.sql to this new DB only:
+100 fictional users; 30 vehicles/drivers; 180 scheduled rides; 360 bookings.
+30 rides per direction: Indore <-> Ujjain, Indore <-> Dewas,
+Indore <-> Pithampur. Departure dates: December 24-26, 2026 (IST).
+Four cities and four community groups available.
+These are fresh fixtures, not recovery of original accounts/chat/history.
+No real user/admin was recreated or elevated automatically.
+
+Verification:
+- Website / HTTP 200, JS-rendered homepage and search page verified in browser.
+- /actuator/health HTTP 200 UP.
+- /api/v1/health HTTP 200 UP.
+- /api/v1/locations HTTP 200, four cities.
+- Indore->Ujjain December 24 search HTTP 200, 10 rides for that day.
+- Browser displayed 10 matching cards, fare/time/driver/seats and Book ride links.
+- Unauthenticated /api/v1/bookings/me HTTP 401 as expected.
+- Demo passenger email/password login HTTP 200.
+- Authenticated own bookings HTTP 200; chat groups HTTP 200 (four groups).
+- Demo session logout HTTP 204. No messages or additional bookings sent.
+- Fresh full backup saved privately to .local/recovery-demo-full.dump if backup
+  command completed successfully; verify private backup metadata in local output.
+
+Private operational files are ignored by Git. Preserve database backup securely.
+Remaining: latest security migration deployment, real account/admin onboarding,
+Google certificate/push verification, full device/UAT and recurring backup strategy.
+
+Backup export completed successfully: 168,409 bytes; pg_restore --list succeeded. Private local live-db connection now targets the new database; previous connection retained privately.

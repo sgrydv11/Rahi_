@@ -1,0 +1,41 @@
+BACKEND OUTAGE - VERIFIED RENDER LOG DIAGNOSIS
+
+Observed service: Rahi_-1 / srv-dbmrvumgekts73earsag
+Public URL: https://rahi-1-c3vn.onrender.com
+Last successful deployed revision shown in Render: a77a1f6.
+Latest pushed revision 8277922 was intentionally marked [skip render].
+
+Observed runtime error:
+PostgreSQL connection attempt failed, SQL state 08001.
+Root exception: java.net.UnknownHostException for the configured internal DB host.
+The instance fails during Flyway connection initialization and restarts.
+This occurs before schema checksum validation, so the known V31 discrepancy is
+not the currently observed exception.
+
+Database discovery:
+No hoopr database found in current workspace overview/project inventory or workspace search.
+No complete live database dump found among .local backup/dump/snapshot files.
+Available local snapshots contain selected demo rides/bookings only; they cannot
+restore all original users, sessions, documents, chat or audit history.
+Original database expiration/deletion is plausible but not independently confirmed.
+Render free Postgres policy: expires after 30 days, with 14-day upgrade grace.
+Reference: https://render.com/docs/free
+
+Restoration paths:
+A. Recover the original database through its owner/provider, if available; reconnect
+   existing service, verify current schema/checksum and restore connectivity.
+B. Provision a fresh database and restore a complete owner-supplied backup.
+C. Provision a fresh free database and initialize a fresh/demo application, explicitly
+   accepting that the earlier users/chat/bookings cannot be recovered from current
+   partial snapshots alone. Free database has another expiration deadline.
+Paid capacity requires separate cost approval; no paid plan purchased.
+
+Before deploying latest source:
+- Reconcile historical V31 if restoring old schema; do not blindly Flyway repair.
+- Preserve/configure backend chat encryption keys; controlled V33/backfill cutover.
+- Use correct private DB connection and credentials; never commit them.
+- Verify health 200, website/assets 200, public ride query 200 and protected API 401.
+- Test authorized chat/booking with approved fixtures after restoring data.
+
+No production database created/replaced/deleted or env values changed in diagnosis.
+Awaiting owner's choice between data recovery and fresh initialization.
