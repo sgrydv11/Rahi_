@@ -161,7 +161,7 @@ export function Route({ pins }: { pins: Pins }) {
   </Card>;
 }
 
-export function RideDetails({ id, requestedSeats = 1, user, go }: { id: string; requestedSeats?: number; user: User | null; go: Navigate }) {
+export function RideDetails({ id, requestedSeats = 1, user, go, onUser }: { id: string; requestedSeats?: number; user: User | null; go: Navigate; onUser:(user:User)=>void }) {
   const path = ridePath(id);
   const result = useQuery(path, async signal => demoMode ? demoRide(id) : api<Ride>(path, { auth: Boolean(user), signal }));
   const action = useAction();
@@ -205,7 +205,8 @@ export function RideDetails({ id, requestedSeats = 1, user, go }: { id: string; 
         ])} />
       </>}
     </Card>}
-    {!demoMode && user?.travelPreference!=='DRIVER' && !owner && future(ride) && ride.availableSeats > 0 && <SeatBooking ride={ride} requestedSeats={requestedSeats} user={user} go={go} />}
+    {user?.travelPreference==='DRIVER'&&!owner&&<Copy>This email belongs to a driver account. Choose Passenger or Both in Account to book seats.</Copy>}
+    {!demoMode && user?.travelPreference!=='DRIVER' && !owner && future(ride) && ride.availableSeats > 0 && <SeatBooking ride={ride} requestedSeats={requestedSeats} user={user} go={go} onUser={onUser} />}
     <Button label="Refresh ride" onPress={result.reload} disabled={action.busy} />
   </>;
 }

@@ -1,0 +1,42 @@
+FlexiRides guest booking / 0.2.11 (Android code 13)
+
+Requested behaviour:
+Passengers book without a separate signup/login page or a password. They verify
+email within the selected ride's checkout. Direct payment to driver is allowed.
+This does not mark a booking paid or collect money online.
+
+Implementation:
+- Browser POST /api/v1/auth/guest/request requires allowed Origin, CSRF and both
+  policy consents. Native POST /api/v1/mobile/auth/guest/request rejects browser
+  Origin/fetch metadata and uses existing durable IP rate limits.
+- Existing OTP verifier/session management is reused: five-minute expiry,
+  five attempts, one-use codes, 60-second resend and hourly email limits.
+  No OTP or session credential is added to public responses or logs.
+- V39 adds GUEST challenge purpose. New users are created only after verified
+  email and recorded consent. Passenger preference is assigned by the server;
+  an existing account is reused, with its role/preferences preserved.
+- A secure authenticated session is established after verification. Booking
+  APIs stay protected; passengers cannot reserve seats before verification.
+- Web stays on the ride and retains checkout across the session refresh.
+  Native uses SecureStore and updates the current ride without navigation away.
+- Existing stop selection, passenger validation, server pricing, idempotency,
+  seat allocation, driver approval and cancellation checks remain in use.
+- Guest review selects DIRECT payment. Confirmation says pay driver directly,
+  no online payment collected. No paid record is fabricated.
+
+Validation completed so far:
+- Web 73 tests passed and production build passed.
+- Mobile 45 tests passed and TypeScript passed.
+- New four backend guest integration tests passed after matching the existing
+  CSRF rejection and cancellation status contracts. Test fixture cleanup added
+  after a broader run exposed interference with unrelated date/route tests.
+- Browser/local backend with mocked mail: anonymous search, Book Seat, consent,
+  OTP request/resend countdown, successful verification without signup/password,
+  preserved checkout, stops/passenger entry, DIRECT review, confirmed booking
+  and cancellation succeeded. A real reset-on-verification UI bug was found
+  and fixed during this test. Only the isolated local database was modified.
+- Fresh-schema full backend rerun, final deployment and final APK pending.
+
+Owner explicitly chose local mail tests; no live OTP email test will be sent.
+Mock mail capture/server are private .local files, excluded from Git/builds.
+Prior dependency findings and installed-device testing limitations still apply.

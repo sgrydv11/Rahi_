@@ -5,6 +5,15 @@ describe('auth session client', () => {
   const user = { id: 'test-user', email: 'a@example.test', fullName: 'Alice', role: 'USER', travelPreference: 'BOTH' };
   const csrf = () => Response.json({ token: 'csrf-value', headerName: 'X-XSRF-TOKEN' });
   const session = () => Response.json({ accessToken: 'access-value', expiresIn: 900, user });
+  it('guest checkout sends consent without credentials and verifies into a booking session',async()=>{
+    const fetcher=vi.fn<typeof fetch>().mockResolvedValueOnce(csrf()).mockResolvedValueOnce(Response.json({challengeId:'guest',expiresIn:300,delivery:'EMAIL'})).mockResolvedValueOnce(session());
+    vi.stubGlobal('fetch',fetcher);const auth=await import('./auth');
+    await auth.requestGuestOtp('guest@example.test',true,true);
+    expect(fetcher.mock.calls[1][0]).toBe('/api/v1/auth/guest/request');
+    expect(JSON.parse(fetcher.mock.calls[1][1]?.body as string)).toEqual({identifier:'guest@example.test',acceptedTerms:true,acceptedPrivacy:true});
+    expect(auth.authStore.snapshot()).toBeNull();
+    await auth.verifyEmailOtp('guest','123456');expect(auth.authStore.snapshot()).toEqual(user);
+  });
   it('requests an email code and verifies it with CSRF before establishing a session', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(csrf())
       .mockResolvedValueOnce(Response.json({ challengeId: 'challenge', expiresIn: 300, delivery: 'EMAIL' }))

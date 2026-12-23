@@ -98,7 +98,7 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(r -> "POST".equals(r.getMethod()) &&
                                 Set.of("/api/v1/mobile/auth/register", "/api/v1/mobile/auth/login",
                                         "/api/v1/mobile/auth/refresh", "/api/v1/mobile/auth/logout",
-                                        "/api/v1/mobile/auth/otp/request", "/api/v1/mobile/auth/otp/verify", "/api/v1/mobile/auth/registration/request", "/api/v1/mobile/auth/google")
+                                        "/api/v1/mobile/auth/otp/request", "/api/v1/mobile/auth/otp/verify", "/api/v1/mobile/auth/registration/request", "/api/v1/mobile/auth/guest/request", "/api/v1/mobile/auth/google")
                                         .contains(r.getRequestURI().substring(r.getContextPath().length())))
                         // Only bearer-authenticated business requests bypass CSRF, never cookie auth routes.
                         .ignoringRequestMatchers(r -> !r.getRequestURI().startsWith(r.getContextPath() + "/api/v1/auth/")
@@ -134,11 +134,11 @@ public class SecurityConfig {
                         .requestMatchers(com.hoopr.config.WebAppRoutes::browserPage).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/mobile/auth/register", "/api/v1/mobile/auth/login",
                                 "/api/v1/mobile/auth/refresh", "/api/v1/mobile/auth/logout",
-                                "/api/v1/mobile/auth/otp/request", "/api/v1/mobile/auth/otp/verify", "/api/v1/mobile/auth/registration/request", "/api/v1/mobile/auth/google").permitAll()
+                                "/api/v1/mobile/auth/otp/request", "/api/v1/mobile/auth/otp/verify", "/api/v1/mobile/auth/registration/request", "/api/v1/mobile/auth/guest/request", "/api/v1/mobile/auth/google").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/health", "/actuator/health", "/api/v1/auth/csrf", "/api/v1/auth/google/config", "/api/v1/locations").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
                                 "/api/v1/auth/refresh", "/api/v1/auth/logout", "/api/v1/auth/google",
-                                "/api/v1/auth/otp/request", "/api/v1/auth/otp/verify", "/api/v1/auth/registration/request").permitAll()
+                                "/api/v1/auth/otp/request", "/api/v1/auth/otp/verify", "/api/v1/auth/registration/request", "/api/v1/auth/guest/request").permitAll()
                         .requestMatchers("/api/v1/admin/**", "/api/v1/admin-auth/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/me").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/users/me", "/api/v1/vehicles/{id}").hasAnyRole("USER", "ADMIN")

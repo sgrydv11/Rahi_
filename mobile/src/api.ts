@@ -141,6 +141,11 @@ export function requestRegistrationOtp(identifier:string,password:string,mobileN
 export async function verifyEmailOtp(challengeId: string, code: string) {
   return (await save(await request<Session>('/mobile/auth/otp/verify', { method: 'POST', body: { challengeId, code } }))).user;
 }
+export function requestGuestOtp(identifier:string,acceptedTerms:boolean,acceptedPrivacy:boolean) {
+  return request<{challengeId:string;expiresIn:number;delivery:string}>('/mobile/auth/guest/request',{
+    method:'POST',body:{identifier,acceptedTerms,acceptedPrivacy},
+  });
+}
 export async function logout() {
   if (pending) await pending.catch(() => {});
   const refreshToken = await SecureStore.getItemAsync(sessionKey);

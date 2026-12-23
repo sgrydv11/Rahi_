@@ -35,6 +35,13 @@ const session = {
   accessToken: 'access', refreshToken: 'rotated', expiresIn: 3600,
   user: { id: 'test-user', fullName: 'Test Rider' },
 };
+test('guest checkout needs no password and only saves a session after email verification',async()=>{
+  const f=fixture(async url=>url.endsWith('/guest/request')?Response.json({challengeId:'guest',expiresIn:300,delivery:'EMAIL'}):Response.json(session));
+  await f.client.requestGuestOtp('guest@example.test',true,true);
+  assert.equal(f.calls[0].url,'https://example.test/api/v1/mobile/auth/guest/request');
+  assert.deepEqual(JSON.parse(f.calls[0].options.body),{identifier:'guest@example.test',acceptedTerms:true,acceptedPrivacy:true});
+  assert.equal(f.token(),undefined);await f.client.verifyEmailOtp('guest','123456');assert.equal(f.token(),'rotated');
+});
 
 test('email OTP signs in without a password and persists the issued session', async () => {
   const f = fixture(async url => url.endsWith('/request')

@@ -1,4 +1,5 @@
 import {SelectField} from './SelectField';
+import {GuestCheckout} from './GuestCheckout';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
@@ -7,8 +8,9 @@ import type { Navigate } from './navigation';
 import { Button, Card, Choice, Copy, ErrorText, Field, styles, useAction } from './ui';
 
 interface DraftPassenger { name: string; age: string; gender: string }
-export function SeatBooking({ ride, requestedSeats = 1, user, go }: { ride: Ride; requestedSeats?: number; user: User | null; go: Navigate }) {
+export function SeatBooking({ ride, requestedSeats = 1, user, go, onUser }: { ride: Ride; requestedSeats?: number; user: User | null; go: Navigate; onUser:(user:User)=>void }) {
   const [stage, setStage] = useState<'start' | 'stops' | 'passengers' | 'review'>('start');
+  const guestCheckout=useRef(!user);
   const [payment,setPayment]=useState<'DIRECT'|'QR'|'OTHER'>('DIRECT');
   const [boarding, setBoarding] = useState('');
   const [dropping, setDropping] = useState('');
@@ -40,9 +42,11 @@ export function SeatBooking({ ride, requestedSeats = 1, user, go }: { ride: Ride
   if (stage === 'start') return <>
     {requestedSeats > ride.availableSeats && <Copy>Only {ride.availableSeats} seats remain. You can choose a smaller group.</Copy>}
     <Button label={ride.preferences?.requiresApproval ? 'Request seats' : 'Book Seat'} onPress={() => {
-      if (!user) go({ kind: 'register' }); else setStage('stops');
+      guestCheckout.current=!user;
+      setStage('stops');
     }} />
   </>;
+  if(!user)return <GuestCheckout onVerified={onUser}/>;
   function edit(index: number, field: keyof DraftPassenger, value: string) {
     setPassengers(previous => previous.map((person, position) => position === index ? { ...person, [field]: value } : person));
   }
@@ -71,9 +75,9 @@ export function SeatBooking({ ride, requestedSeats = 1, user, go }: { ride: Ride
       <Button label="Review booking" onPress={() => void action.run(async () => { details(); setStage('review'); })} />
     </>}
     {stage === 'review' && <>
-      <Choice label="Demo payment method" values={[{value:'DIRECT',label:'Direct payment to driver'},{value:'QR',label:'QR code (demo)'},{value:'OTHER',label:'Other (demo)'}]} selected={payment} change={v=>{if(!action.busy&&!request.current)setPayment(v as typeof payment);}}/>
+      {!guestCheckout.current&&<Choice label="Demo payment method" values={[{value:'DIRECT',label:'Direct payment to driver'},{value:'QR',label:'QR code (demo)'},{value:'OTHER',label:'Other (demo)'}]} selected={payment} change={v=>{if(!action.busy&&!request.current)setPayment(v as typeof payment);}}/>}
       {payment==='QR'&&<View accessibilityLabel="Demo QR placeholder, not scannable" style={{padding:20,backgroundColor:'#EDF3FF'}}><Copy>▦ DEMO QR ▦</Copy><Copy>No payment QR code is generated.</Copy></View>}
-      <Copy>Demo selection only. No money is collected or marked paid.</Copy>
+      <Copy>{guestCheckout.current?'Payment: pay the driver directly. No online payment is collected and this booking is not marked paid.':'Demo selection only. No money is collected or marked paid.'}</Copy>
       <Copy>{boarding} → {dropping}</Copy>
       {passengers.map((person, index) => <Copy key={index}>{person.name} · {person.age} · {person.gender}</Copy>)}
       <Copy>Total: {ride.currency} {(passengers.length * ride.pricePerSeat).toFixed(2)}. No convenience fees or hidden charges.</Copy>

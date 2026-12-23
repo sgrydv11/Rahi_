@@ -40,7 +40,7 @@ export function RideDetailsPage() {
     }
   }
   return <section className="page"><Link to="/rides">← Find rides</Link>
-    {loading ? <p role="status">Loading ride…</p> : error ? <p role="alert">{error}</p> : ride && <>
+    {loading && ride?.id !== id ? <p role="status">Loading ride…</p> : error ? <p role="alert">{error}</p> : ride && <>
       <p className="eyebrow">{ride.status}</p><h1>{ride.origin} → {ride.destination}</h1>
       {message && <p role="status">{message}</p>}
       {transitionError && <p role="alert">{transitionError}</p>}

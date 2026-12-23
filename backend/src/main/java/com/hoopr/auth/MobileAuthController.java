@@ -59,6 +59,11 @@ public class MobileAuthController {
         requireNativeRequest(request); limiter.check(request.getRemoteAddr());
         return otp.requestRegistration(body.identifier,body.password,body.mobileNumber,body.travelPreference,body.regularRoutes);
     }
+    @PostMapping("/guest/request")
+    public EmailOtpService.Challenge requestGuest(@Valid @RequestBody OtpRequests.Guest body,HttpServletRequest request) {
+        requireNativeRequest(request); limiter.check(request.getRemoteAddr());
+        return otp.requestGuest(body.identifier);
+    }
     @PostMapping("/otp/verify")
     public ResponseEntity<Session> verifyOtp(@Valid @RequestBody OtpRequests.Verify body, HttpServletRequest request) {
         requireNativeRequest(request); limiter.check(request.getRemoteAddr());

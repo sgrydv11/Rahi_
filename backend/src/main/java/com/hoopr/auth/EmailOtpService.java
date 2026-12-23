@@ -59,7 +59,16 @@ public class EmailOtpService {
     public Challenge request(String identifier, String mobileNumber, TravelPreference preference) {
         return challenge(identifier,mobileNumber,preference,null,false);
     }
+    @Transactional
+    public Challenge requestGuest(String email) {
+        var result=challenge(email,null,TravelPreference.PASSENGER,null,false,true);
+        jdbc.update("UPDATE email_otp_challenges SET consent_version=?,consent_at=? WHERE id=?",LegalConsent.VERSION,clock.instant().atOffset(ZoneOffset.UTC),result.challengeId());
+        return result;
+    }
     private Challenge challenge(String identifier, String mobileNumber, TravelPreference preference, String passwordHash, boolean registering) {
+        return challenge(identifier,mobileNumber,preference,passwordHash,registering,false);
+    }
+    private Challenge challenge(String identifier, String mobileNumber, TravelPreference preference, String passwordHash, boolean registering, boolean guest) {
         String email = AuthService.normalize(identifier);
         if (!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+") || email.length() > 254)
             throw new AuthFailure(400, "Enter a valid email address. Mobile OTP will be available after SMS setup.");
@@ -67,6 +76,7 @@ public class EmailOtpService {
         jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtext(?))", "otp:" + email);
         var account=users.findByEmail(email).orElse(null);
         String purpose=registering ? (account==null?"REGISTER":"DECOY") : (account!=null && "ACTIVE".equals(account.status)?"LOGIN":"DECOY");
+        if(guest && account==null) purpose="GUEST";
         var recent = jdbc.queryForObject("SELECT count(*) FROM email_otp_challenges WHERE email=? AND created_at>?", Integer.class,
                 email, clock.instant().minusSeconds(60).atOffset(ZoneOffset.UTC));
         if (recent != null && recent > 0) throw new AuthFailure(429, "Please wait 60 seconds before requesting another code.");
@@ -99,15 +109,16 @@ public class EmailOtpService {
         String signupHash = (String) challenge.get("registration_password_hash");
         if ("REGISTER".equals(challenge.get("purpose")) && (user!=null||challenge.get("consent_version")==null||challenge.get("consent_at")==null)) throw invalid();
         if ("LOGIN".equals(challenge.get("purpose")) && user==null) throw invalid();
+        if ("GUEST".equals(challenge.get("purpose")) && (challenge.get("consent_version")==null || challenge.get("consent_at")==null)) throw invalid();
         if (user == null) {
             var profile = auth.register(email, UUID.randomUUID().toString(), "FlexiRides member", TravelPreference.valueOf(challenge.get("travel_preference").toString()), (String)challenge.get("mobile_number"));
             user = users.findById(profile.id()).orElseThrow();
             if (signupHash!=null) { user.passwordHash=signupHash; users.saveAndFlush(user); }
-            if(challenge.get("consent_version")!=null)LegalConsent.record(jdbc,user.id,challenge.get("consent_version").toString(),((java.sql.Timestamp)challenge.get("consent_at")).toInstant(),"EMAIL");
             for(var route:readRoutes(challenge.get("regular_routes").toString()))
                 jdbc.update("INSERT INTO user_travel_routes(user_id,origin,destination,time_period) VALUES(?,?,?,?) ON CONFLICT DO NOTHING",user.id,route.origin(),route.destination(),route.period().name());
         }
         if (!"ACTIVE".equals(user.status)) throw invalid();
+        if(challenge.get("consent_version")!=null)LegalConsent.record(jdbc,user.id,challenge.get("consent_version").toString(),((java.sql.Timestamp)challenge.get("consent_at")).toInstant(),"EMAIL");
         String mobile = (String) challenge.get("mobile_number");
         if (mobile != null && user.mobileNumber == null) { user.mobileNumber = mobile; users.saveAndFlush(user); }
         jdbc.update("UPDATE email_otp_challenges SET consumed=true WHERE id=?", id);

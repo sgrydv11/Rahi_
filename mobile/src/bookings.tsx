@@ -125,7 +125,7 @@ export function BookingDetails({ id, user, go }: { id: string; user: User; go: N
       <Copy>Fare: {booking.currency} {booking.totalPrice}</Copy>
       {booking.cancellationReason && <Copy>Cancellation: {booking.cancellationReason}</Copy>}
       {booking.rating && <Copy>Driver rating: {booking.rating.score} / 5</Copy>}
-      {booking.details?.demoPaymentMethod && <Copy>Demo payment: {booking.details.demoPaymentMethod} · No payment collected.</Copy>}
+      {booking.details?.demoPaymentMethod && <Copy>{booking.details.demoPaymentMethod==='DIRECT'?'Payment: pay the driver directly. No online payment collected.':`Demo payment: ${booking.details.demoPaymentMethod} · No payment collected.`}</Copy>}
       {booking.details && <><Copy>Boarding: {booking.details.boardingPoint} · Dropping: {booking.details.droppingPoint}</Copy>
         {booking.details.passengers.map((person, index) => <Copy key={index}>{person.name} · {person.age} · {person.gender}</Copy>)}</>}
       <Button label="View ride" onPress={() => go({ kind: 'ride', id: booking.ride.id })} />

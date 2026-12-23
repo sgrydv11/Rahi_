@@ -61,6 +61,10 @@ public class AuthController {
         limiter.check(request.getRemoteAddr());
         return otp.request(body.identifier, body.mobileNumber, body.travelPreference);
     }
+    @PostMapping("/guest/request") public EmailOtpService.Challenge requestGuest(@Valid @RequestBody OtpRequests.Guest body, HttpServletRequest request) {
+        limiter.check(request.getRemoteAddr());
+        return otp.requestGuest(body.identifier);
+    }
     @PostMapping("/registration/request") public EmailOtpService.Challenge requestRegistration(@Valid @RequestBody OtpRequests.Registration body, HttpServletRequest request) {
         limiter.check(request.getRemoteAddr());
         return otp.requestRegistration(body.identifier,body.password,body.mobileNumber,body.travelPreference,body.regularRoutes);

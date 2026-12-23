@@ -76,6 +76,9 @@ export async function loginWithGoogle(credential: string, travelPreference: Trav
 export function requestEmailOtp(identifier: string, mobileNumber?: string, travelPreference: TravelPreference = 'PASSENGER') {
   return mutate<{ challengeId: string; expiresIn: number; delivery: string }>('/auth/otp/request', { identifier, mobileNumber, travelPreference });
 }
+export function requestGuestOtp(identifier:string,acceptedTerms:boolean,acceptedPrivacy:boolean) {
+  return mutate<{challengeId:string;expiresIn:number;delivery:string}>('/auth/guest/request',{identifier,acceptedTerms,acceptedPrivacy});
+}
 export function requestRegistrationOtp(identifier:string,password:string,mobileNumber:string,travelPreference:TravelPreference,regularRoutes:import('../profile/RegularRoutes').RegularRoute[]=[],consent?:{acceptedTerms:boolean;acceptedPrivacy:boolean}) {
   return mutate<{challengeId:string;expiresIn:number;delivery:string}>('/auth/registration/request',{identifier,password,mobileNumber,travelPreference,regularRoutes,acceptedTerms:consent?.acceptedTerms===true,acceptedPrivacy:consent?.acceptedPrivacy===true});
 }

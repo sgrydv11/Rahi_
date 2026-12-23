@@ -1,4 +1,5 @@
 import {canBook} from '../auth/capabilities';
+import {GuestCheckout} from './GuestCheckout';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
@@ -8,8 +9,8 @@ import { canManage, demoMode, type Ride } from '../rides/api';
 import { bookingsApi, type JourneyDetails } from './api';
 
 export function BookSeats({ ride, requestedSeats = 1 }: { ride: Ride; requestedSeats?: number }) {
-  const returnPath = `/rides/${ride.id}${requestedSeats > 1 ? `?seats=${requestedSeats}` : ''}`;
   const { user } = useAuth(); const navigate = useNavigate();
+  const guestCheckout=useRef(!user);
   const [seats, setSeats] = useState(() => Math.max(1, Math.min(4,requestedSeats, ride.availableSeats))); const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const [demoPaymentMethod,setDemoPaymentMethod]=useState<'DIRECT'|'QR'|'OTHER'>('DIRECT');
@@ -37,17 +38,15 @@ export function BookSeats({ ride, requestedSeats = 1 }: { ride: Ride; requestedS
       if (input) input.value = String(person[key]);
     }
   }
-  if (!canBook(user) || user?.id === ride.driver.id || !canManage(ride)) return null;
+  if(!canBook(user))return <p className="notice">This email belongs to a driver account. Choose Passenger or Both in <Link to="/profile">Account</Link> to book seats.</p>;
+  if (user?.id === ride.driver.id || !canManage(ride)) return null;
   if (!ride.availableSeats) return <p className="notice">This ride is fully booked.</p>;
   if (demoMode) return <p className="notice">Seat booking is not available in this sample app.</p>;
   if (!started) return <>
     {requestedSeats > ride.availableSeats && <p className="notice">Only {ride.availableSeats} seats remain. You can choose a smaller group.</p>}
-    <button className="button" onClick={() => setStarted(true)}>{ride.preferences?.requiresApproval ? 'Request seats' : 'Book Seat'}</button>
+    <button className="button" onClick={() => {guestCheckout.current=!user;setStarted(true);}}>{ride.preferences?.requiresApproval ? 'Request seats' : 'Book Seat'}</button>
   </>;
-  if (!user) return <section className="panel"><h2>Sign in to book</h2><div className="ride-actions">
-    <Link to="/login" state={{ from: returnPath }}>Log in</Link>
-    <Link to="/register" state={{ from: returnPath }}>Create account</Link>
-  </div></section>;
+  if (!user) return <GuestCheckout/>;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!Number.isInteger(seats) || seats < 1 || seats > ride.availableSeats) { setError('Choose a valid number of available seats.'); return; }
@@ -87,7 +86,8 @@ export function BookSeats({ ride, requestedSeats = 1 }: { ride: Ride; requestedS
       <label>Gender<select name={`gender${index}`} required defaultValue=""><option value="">Select gender</option><option value="FEMALE">Female</option>{!ride.preferences?.womenOnly && <><option value="MALE">Male</option><option value="OTHER">Other</option><option value="NOT_SPECIFIED">Prefer not to say</option></>}</select></label>
     </fieldset>)}
     <p>Total: <strong>{ride.currency} {(Number(ride.pricePerSeat) * seats).toFixed(2)}</strong>. No payment is collected here.</p>
-    {confirm && <fieldset disabled={busy || Boolean(request.current)}><legend>Payment choice · demo only</legend><label>Payment option<select aria-label="Demo payment option" value={demoPaymentMethod} onChange={e=>setDemoPaymentMethod(e.target.value as 'DIRECT'|'QR'|'OTHER')}><option value="DIRECT">Direct payment to driver (demo)</option><option value="QR">QR code (demo)</option><option value="OTHER">Other method (demo)</option></select></label>{demoPaymentMethod==='QR'&&<div className="demo-qr" role="img" aria-label="Demo QR placeholder, not a payment code">DEMO</div>}<p>No money is collected. This records a preference only; it does not mark the booking paid.</p></fieldset>}
+    {confirm && guestCheckout.current && <p>Payment: pay the driver directly. This booking is not marked paid; no online payment is collected.</p>}
+    {confirm && !guestCheckout.current && <fieldset disabled={busy || Boolean(request.current)}><legend>Payment choice · demo only</legend><label>Payment option<select aria-label="Demo payment option" value={demoPaymentMethod} onChange={e=>setDemoPaymentMethod(e.target.value as 'DIRECT'|'QR'|'OTHER')}><option value="DIRECT">Direct payment to driver (demo)</option><option value="QR">QR code (demo)</option><option value="OTHER">Other method (demo)</option></select></label>{demoPaymentMethod==='QR'&&<div className="demo-qr" role="img" aria-label="Demo QR placeholder, not a payment code">DEMO</div>}<p>No money is collected. This records a preference only; it does not mark the booking paid.</p></fieldset>}
     {confirm && <p role="status">{ride.preferences?.requiresApproval
       ? `Request ${seats} seat${seats > 1 ? 's' : ''}. The driver must accept before seats are reserved.`
       : `Confirm ${seats} seat${seats > 1 ? 's' : ''}. Availability is checked when you confirm.`}</p>}

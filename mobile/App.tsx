@@ -132,7 +132,7 @@ function NativeApp() {
       case 'login': case 'register': return <SignIn key={screen.kind} create={screen.kind === 'register'} onUser={signedIn} go={go} />;
       case 'search': if(!canBook)return <Card><Copy>Select Passenger or Both in Account to book rides.</Copy></Card>;return <Rides user={user} go={go} onResultsChange={setSearchResults}/>;
       case 'rides': return <Rides user={user} mine={screen.kind === 'rides'} go={go} />;
-      case 'ride': return <RideDetails id={screen.id} requestedSeats={screen.requestedSeats} user={user} go={go} />;
+      case 'ride': return <RideDetails id={screen.id} requestedSeats={screen.requestedSeats} user={user} go={go} onUser={setUser} />;
       case 'rideForm': if(!canOffer)return <Card><Copy>Select Driver or Both in Account to offer rides.</Copy></Card>;return <RideForm id={screen.id} go={next => setStack(previous => [...previous.slice(0, -1), next])} />;
       case 'pins': return <PinsForm id={screen.id} back={back} />;
       case 'bookings': return <Bookings go={go} />;
