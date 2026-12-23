@@ -37,7 +37,15 @@ Release delivery and live verification:
   lockfile patches applied without force. Web tests 71/71 and production build
   passed again. Runtime npm audit: zero findings. Full web audit: 5 high entries
   in Capacitor/plist tooling; no critical findings. Breaking upgrades deferred.
-- Final website download-link/tooling revision requires rollout after commit.
+- Final website/tooling revision dcb7102 is LIVE on Render:
+  dep-dclq63ek1f9s738nafig, succeeded in 3m 36s.
+  Browser reload confirmed homepage and footer link to the verified 0.2.10 APK.
+  All 15 live HTTP smoke assertions passed again.
+- Browser demo login/account version, chat groups-first navigation, group menu,
+  member dialog, unsent composer enable/clear and Back to groups passed.
+  Demo test session logged out. No live chat messages or bookings created.
+- Post-upgrade full backup completed privately (181,135 bytes); archive listing
+  succeeded. Backup/keyring are excluded from Git.
 EAS build: f7ddc296-076b-44ba-a866-c1400cb9cc52 (0.2.10, code 12).
 
 Known limitations:
