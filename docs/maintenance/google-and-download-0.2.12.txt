@@ -38,4 +38,18 @@ APK 0.2.12 build: 5aeb0da9-18cc-4643-9b90-75f974d261b4 FINISHED.
 Downloaded and passed trusted signer, debugging/backup/cleartext checks.
 SHA-256 199c9b9e4d7142bd140031de8121b0c4dead9e5a24d1e4ae29f49f09c9b5804b.
 https://expo.dev/artifacts/eas/ee06YmglSaZKx2Pc2P4_K1udmFU0ucNWeE1CWudD3es.apk
-Final website deployment pending. Live OTP email testing explicitly skipped.
+Final website/backend deployment LIVE: 2e56a4a,
+Render dep-dclro4s0916s73abni3g succeeded in 3m 27s.
+- Live header and homepage both link to the verified APK 0.2.12.
+- Header verified visible in a 592-pixel mobile browser layout, no horizontal
+  overflow (document width 577). Explicit viewport overrides did not apply to
+  the local preview tab, so no new 320/768/1440 claim is made here.
+- Live Google provider verified the TRH identity; the corrected login screen
+  displayed two unchecked policy controls and a disabled Agree and continue
+  button. Cancel cleared the pending credential. No real Google account was
+  created and no policies were accepted on the owner's behalf.
+- Fifteen live API smoke checks and six guest security checks passed. No live
+  OTP emails sent. Backend health UP after deployment; schema at V39.
+- Native Google certificate registration is still UNSAVED, pending approval.
+  Native installed-device runtime and completed real-account onboarding remain
+  unverified. Previous dependency-audit limitations still apply.
