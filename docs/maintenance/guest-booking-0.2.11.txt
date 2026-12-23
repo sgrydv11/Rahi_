@@ -35,7 +35,17 @@ Validation completed so far:
   preserved checkout, stops/passenger entry, DIRECT review, confirmed booking
   and cancellation succeeded. A real reset-on-verification UI bug was found
   and fixed during this test. Only the isolated local database was modified.
-- Fresh-schema full backend rerun, final deployment and final APK pending.
+- Fresh-schema full backend rerun: 241 tests passed, zero failures/errors/skips;
+  Maven verify/package succeeded. The fixture interference is resolved.
+- Local V39 rehearsal retained all 180 rides; browser test cancellation restored
+  the original two available seats. Zero paid payment records were fabricated.
+- Render EMAIL_OTP_ENABLED confirmed true; Brevo configuration remains present.
+- APK completed and downloaded; trusted signer matched; debugging, backup and
+  cleartext traffic disabled. Version 0.2.11, code 13, min SDK 24, target SDK 36.
+  EAS build d8ad15b5-81c2-4673-b302-c756cdc23dbd.
+  SHA-256 d80a2621dd26c8eb3de8c8c94cfd2637b76515400489ef946bb020d0506fbc95.
+  https://expo.dev/artifacts/eas/R35vGEpKq42KsLrjVZQU5D08ZLJLEm2CKRw94rlY0oE.apk
+- Final deployment pending.
 
 Owner explicitly chose local mail tests; no live OTP email test will be sent.
 Mock mail capture/server are private .local files, excluded from Git/builds.

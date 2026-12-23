@@ -2,8 +2,8 @@ import {Icon} from '../../app/Icon';
 
 // Update only after a replacement APK has finished and its download is verified.
 export const androidRelease={
-  version:'0.2.10',
-  url:'https://expo.dev/artifacts/eas/l9jeN_TmvXSi-DmL_g2nyJ__0tMPVJSG_5c4xG9ERXM.apk',
+  version:'0.2.11',
+  url:'https://expo.dev/artifacts/eas/R35vGEpKq42KsLrjVZQU5D08ZLJLEm2CKRw94rlY0oE.apk',
 };
 
 export function AndroidDownload(){
