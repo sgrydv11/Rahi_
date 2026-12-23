@@ -34,5 +34,8 @@ No existing certificate or private key has been deleted or exposed.
 Complete Google account creation testing also requires the owner's actual
 policy consent; local Google service/client tests use fixtures only.
 
-APK 0.2.12 build: 5aeb0da9-18cc-4643-9b90-75f974d261b4 (pending verification).
+APK 0.2.12 build: 5aeb0da9-18cc-4643-9b90-75f974d261b4 FINISHED.
+Downloaded and passed trusted signer, debugging/backup/cleartext checks.
+SHA-256 199c9b9e4d7142bd140031de8121b0c4dead9e5a24d1e4ae29f49f09c9b5804b.
+https://expo.dev/artifacts/eas/ee06YmglSaZKx2Pc2P4_K1udmFU0ucNWeE1CWudD3es.apk
 Final website deployment pending. Live OTP email testing explicitly skipped.
